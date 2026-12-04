@@ -356,11 +356,14 @@
   box-shadow: none;
 }
 
+/* 125% of the sprite's own box, so the walls fit and nothing (sprite, shadow,
+   owner glow) gets cut; the negative margin keeps its place in the layout. */
 .tile-sprite-container {
   position: relative;
-  height: calc(var(--sprite-size) / 2);
-  width: calc(var(--sprite-size) / 2);
-  overflow: hidden;
+  height: calc(var(--sprite-size) * 0.625);
+  width: calc(var(--sprite-size) * 0.625);
+  margin: calc(var(--sprite-size) * -0.0625);
+  overflow: visible;
   display: flex;
   flex-direction: column;
   justify-content: center;
