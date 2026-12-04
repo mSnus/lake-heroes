@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { GameState } from '../../game/GameState';
 import groupsData from '../../settings/groups.json';
 
-import { TILE_LEVEL_SCALE } from '../../game/constants';
 import type { BoardMap } from '../../game/mapgen/generateMap';
 import { cqiToPct, dragonLair, layerSizeCqi, slotPosition, CELL_CQI, TILE_CQI } from './mapGeometry';
 import { RoadMap } from './RoadMap';
@@ -474,7 +473,10 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
 
     const owner = tile.owner ? board.players.find((p) => p.id === tile.owner) : null;
     const ownerColor = owner?.color || '#444';
-    const ownerShadow = tile.isOwned() ? ownerColor + ' 0px 0px 0px 4px inset' : 'none';
+    // Ownership: a dense glow in the owner's colour around the sprite and its walls.
+    const ownerGlow = tile.isOwned()
+      ? `drop-shadow(0 0 0.3cqi ${ownerColor}) drop-shadow(0 0 0.3cqi ${ownerColor}) drop-shadow(0 0 1cqi ${ownerColor})`
+      : undefined;
 
     return (
       <div
@@ -534,18 +536,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
                     </div>
                   )}
                   {(tile.spriteImage || isFogged) && (
-                    <div
-                      className="tile-sprite-container"
-                      // Only ownable tiles have a level; specials stay full size.
-                      style={
-                        tile.isOwnable
-                          ? {
-                              transform: `scale(${TILE_LEVEL_SCALE[tile.level] ?? 1})`,
-                              transition: 'transform 0.4s ease',
-                            }
-                          : undefined
-                      }
-                    >
+                    <div className="tile-sprite-container" style={ownerGlow ? { filter: ownerGlow } : undefined}>
                       <div
                         className={`tile-sprite ${ownedClass}`}
                         style={
@@ -555,10 +546,15 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
                                 backgroundImage: `url(${tile.spriteImage})`,
                                 backgroundSize: 'cover',
                                 backgroundPosition: 'center',
-                                boxShadow: ownerShadow,
                               }
                         }
                       ></div>
+                      {tile.isOwned() && !isFogged && (
+                        <div
+                          className="tile-walls"
+                          style={{ backgroundImage: `url(assets/sprites/walls-l${tile.level}.png)` }}
+                        />
+                      )}
                     </div>
                   )}
                 </>

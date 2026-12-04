@@ -357,6 +357,7 @@
 }
 
 .tile-sprite-container {
+  position: relative;
   height: calc(var(--sprite-size) / 2);
   width: calc(var(--sprite-size) / 2);
   overflow: hidden;
@@ -364,6 +365,16 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
+}
+
+/* An owned tile's level: wattle, palisade or stone walls around its sprite. */
+.tile-walls {
+  position: absolute;
+  inset: 0;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
 }
 
 .tile-title {
