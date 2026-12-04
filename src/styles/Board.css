@@ -367,7 +367,6 @@
   align-items: center;
 }
 
-/* An owned tile's level: wattle, palisade or stone walls around its sprite. */
 .tile-walls {
   position: absolute;
   inset: 0;
@@ -375,6 +374,7 @@
   background-position: center;
   background-repeat: no-repeat;
   pointer-events: none;
+  z-index: 102;
 }
 
 .tile-title {
