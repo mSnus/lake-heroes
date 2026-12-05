@@ -31,6 +31,9 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // SPA fallback so deep navigations work offline. Excludes plain files
         // like version.txt, which should be served as-is, not the app shell.
+        // Take over an already-open tab as soon as installed, so even a first
+        // visit's tab reads images from the precache once it goes offline.
+        clientsClaim: true,
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/version\.txt$/],
         // Safety net for offline play: any image fetched outside the precache

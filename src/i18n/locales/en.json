@@ -210,7 +210,8 @@
     "mapEditOn": "Map edit: ON (click a tile or player icon to adjust)",
     "mapEditOff": "Map edit: OFF",
     "saveSlots": "Saved Games",
-    "eruda": "Eruda (mobile devtools)"
+    "eruda": "Eruda (mobile devtools)",
+    "offlineStatus": "Offline status"
   },
   "kingsCastle": {
     "title": "The King's Castle",
@@ -1353,5 +1354,15 @@
     "t11": "Oh, to be at the King's feast!",
     "t12": "It itches under my armour",
     "t13": "Horse to the stable, soul to heaven!"
+  },
+  "offlineStatus": {
+    "title": "Offline status",
+    "online": "Online",
+    "registered": "Service worker installed",
+    "controlled": "This page uses it",
+    "precached": "Precached: {total} files, {images} images",
+    "runtimeImages": "Extra cached images: {count}",
+    "persisted": "Storage protected from eviction",
+    "storage": "Storage used: {used} MB of {quota} MB"
   }
 }

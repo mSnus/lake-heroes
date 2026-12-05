@@ -28,6 +28,9 @@ export function registerServiceWorker(): void {
       .register(`./sw.js?v=${version}`, { scope: './' })
       .catch((err) => console.error('Service worker registration failed', err));
 
+    // Ask Chrome not to evict the offline cache under storage pressure.
+    navigator.storage?.persist?.().catch(() => {});
+
     if (!hadController) return;
 
     let reloaded = false;

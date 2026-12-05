@@ -10,6 +10,7 @@ import { useShakeToRoll } from '../../utils/useShakeToRoll';
 import HelpScreen from '../screens/HelpScreen';
 import CheatScreen from '../godmode/CheatScreen';
 import OverridesScreen from '../godmode/OverridesScreen';
+import OfflineStatusScreen from '../godmode/OfflineStatusScreen';
 import SettingsScreen from '../menu/SettingsScreen';
 import StatsScreen from '../menu/StatsScreen';
 import BattleSimScreen from '../godmode/BattleSimScreen';
@@ -264,6 +265,17 @@ export const ShieldColumn: React.FC<ShieldColumnProps> = ({
                   className="shield-button"
                 >
                   ♻️
+                </button>
+              </div>
+              <div className="shield-button-container" title={t('shieldColumn.offlineStatus')}>
+                <button
+                  onClick={() => {
+                    closeMenu();
+                    showScreen({ content: <OfflineStatusScreen /> });
+                  }}
+                  className="shield-button"
+                >
+                  📶
                 </button>
               </div>
               <div className="shield-button-container" title={t('shieldColumn.cheat')}>

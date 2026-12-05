@@ -209,7 +209,8 @@
     "mapEditOn": "Edición de mapa: ACTIVADA (haz clic en una casilla o icono de jugador para ajustar)",
     "mapEditOff": "Edición de mapa: DESACTIVADA",
     "saveSlots": "Partidas Guardadas",
-    "eruda": "Eruda (herramientas móviles)"
+    "eruda": "Eruda (herramientas móviles)",
+    "offlineStatus": "Estado sin conexión"
   },
   "kingsCastle": {
     "title": "El Castillo del Rey",
@@ -1326,5 +1327,15 @@
     "t11": "¡Ojalá estar en el banquete del rey!",
     "t12": "Me pica debajo de la armadura",
     "t13": "¡El caballo al establo y el alma al cielo!"
+  },
+  "offlineStatus": {
+    "title": "Estado sin conexión",
+    "online": "En línea",
+    "registered": "Service worker instalado",
+    "controlled": "Esta página lo usa",
+    "precached": "En caché previa: {total} archivos, {images} imágenes",
+    "runtimeImages": "Imágenes extra en caché: {count}",
+    "persisted": "Almacenamiento protegido del borrado",
+    "storage": "Almacenamiento usado: {used} MB de {quota} MB"
   }
 }
