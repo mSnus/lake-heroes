@@ -522,7 +522,7 @@
     },
     "ruins": {
       "title": "Ruinas Antiguas 🏚️",
-      "item1": "Caer en la casilla de las Ruinas siempre desencadena una lucha contra sus ocupantes monstruosos — no hay forma de rechazarla.",
+      "item1": "Caer en la casilla de las Ruinas siempre desencadena una lucha contra sus ocupantes monstruosos — no hay forma de rechazarla. Sin ejército pasas a hurtadillas: ni lucha ni efecto.",
       "item2": "La fuerza de los monstruos equivale a entre el <strong>90% y el 105%</strong> de tu propio ejército, así que siempre es una lucha reñida e impredecible.",
       "item3": "Las unidades perdidas en la batalla se pierden de todos modos, ya sea victoria, empate o derrota.",
       "item4": "Una victoria o un empate tienen un <strong>80% de probabilidad</strong> de encontrar un artefacto sin dueño entre los escombros, además del resultado habitual de la batalla."
@@ -1049,7 +1049,10 @@
     "defeatMessage": "¡Derrotado! Las ruinas siguen en poder de los monstruos.{lossStr}",
     "defeatGameMessage": "¡{playerName} es expulsado de las ruinas!{lossStr}",
     "foundArtifact": "\n\n¡Mira lo que hay ahí! No puede ser... ¡Es {artifact} {emoji}!",
-    "foundArtifactToast": "¡{playerName} encontró {artifactName} {emoji} entre las ruinas!"
+    "foundArtifactToast": "¡{playerName} encontró {artifactName} {emoji} entre las ruinas!",
+    "sneakMessage": "{playerSpan} atraviesa en silencio las antiguas ruinas sin molestar a los monstruos",
+    "sneakGameMessage": "{playerName} atraviesa en silencio las antiguas ruinas sin molestar a los monstruos",
+    "sneakBy": "🐀 Pasar a hurtadillas"
   },
   "caravanEncounter": {
     "bringingChains": "trayendo a {prize}🧍 encadenados",

@@ -477,7 +477,7 @@
     },
     "ruins": {
       "title": "Ancient Ruins 🏚️",
-      "item1": "Landing on the Ruins tile always triggers a fight against its monster occupants — there's no way to decline.",
+      "item1": "Landing on the Ruins tile always triggers a fight against its monster occupants — there's no way to decline. Without an army you sneak by instead: no fight and no effect.",
       "item2": "The monster force is sized at <strong>90%-105%</strong> of your own army, so it's always a close, unpredictable fight.",
       "item3": "Units lost in the battle are gone either way, win, tie, or defeat.",
       "item4": "A win or a tie has an <strong>80% chance</strong> of turning up an unowned artifact among the rubble, on top of the usual battle outcome."
@@ -1011,7 +1011,10 @@
     "defeatMessage": "Routed! The ruins remain monster-held.{lossStr}",
     "defeatGameMessage": "{playerName} is driven out of the ruins!{lossStr}",
     "foundArtifact": "\n\nLook what's in there! It's the {artifact} {emoji}!",
-    "foundArtifactToast": "{playerName} found the {artifactName} {emoji} among the ruins!"
+    "foundArtifactToast": "{playerName} found the {artifactName} {emoji} among the ruins!",
+    "sneakMessage": "{playerSpan} silently passes through the ancient ruins without disturbing the monsters",
+    "sneakGameMessage": "{playerName} silently passes through the ancient ruins without disturbing the monsters",
+    "sneakBy": "🐀 Sneak by"
   },
   "caravanEncounter": {
     "bringingChains": "bringing {prize}🧍 in chains",
