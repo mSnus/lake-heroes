@@ -123,3 +123,20 @@
   color: #ffe066;
   font-size: 0.85em;
 }
+
+/* "Trade with …" under another player's name, and the buy/sell block it opens. */
+.realm-trade-button {
+  margin: 2px 0 6px;
+  padding: 4px 10px;
+  border: 1px solid #c9a35a;
+  border-radius: 6px;
+  background: rgba(201, 163, 90, 0.15);
+  color: #f6d381;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.realm-trade {
+  margin-bottom: 8px;
+  padding: 6px 0;
+}

@@ -1337,5 +1337,10 @@
     "runtimeImages": "Imágenes extra en caché: {count}",
     "persisted": "Almacenamiento protegido del borrado",
     "storage": "Almacenamiento usado: {used} MB de {quota} MB"
+  },
+  "playerTrade": {
+    "tradeWith": "Comerciar con {name}",
+    "bought": "{playerName} compró {items} a {otherName} por {gold}🟡",
+    "sold": "{playerName} vendió {items} a {otherName} por {gold}🟡"
   }
 }

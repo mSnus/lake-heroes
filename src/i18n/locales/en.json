@@ -1364,5 +1364,10 @@
     "runtimeImages": "Extra cached images: {count}",
     "persisted": "Storage protected from eviction",
     "storage": "Storage used: {used} MB of {quota} MB"
+  },
+  "playerTrade": {
+    "tradeWith": "Trade with {name}",
+    "bought": "{playerName} bought {items} from {otherName} for {gold}🟡",
+    "sold": "{playerName} sold {items} to {otherName} for {gold}🟡"
   }
 }

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Karma } from '../snippets/Karma';
 import { GameState } from '../../game/GameState';
 import { Tower } from '../snippets/Tower';
@@ -15,11 +15,18 @@ import { PlayerLabel } from '../snippets/PlayerLabel';
 import { Gold } from '../snippets/Gold';
 import { DecoratedButton } from '../ui/DecoratedButton';
 import { useT } from '../../i18n';
+import { ResourceTradeBlock } from './ResourceTradeBlock';
+import { Resource } from '../../game/resources';
+import { playerTradeBuyPrice, playerTradeSellPrice, tradedDirection, recordTradeDirection } from '../../game/playerTrade';
+import { isLocalTurn } from '../../game/seats';
+import { say } from '../../utils/say';
 import '../../styles/GameMenu.css';
 import '../../styles/RealmOverviewScreen.css';
 
 interface RealmOverviewScreenProps {
   gameState: GameState;
+  /** Given when opened by the player whose turn it is -- trading with others needs it. */
+  updateGameState?: (gameState: GameState) => void;
 }
 
 /** "+N" only when there is actually something coming in -- a permanent
@@ -78,8 +85,29 @@ const annualBreakdown = (t: (k: string, v?: any) => string, a: KingsGraceReward)
  * player isn't standing on it (see BoardCanvas), so it never competes with
  * the Castle's own recruiting screen.
  */
-const RealmOverviewScreen: React.FC<RealmOverviewScreenProps> = ({ gameState }) => {
+const RealmOverviewScreen: React.FC<RealmOverviewScreenProps> = ({ gameState, updateGameState }) => {
   const t = useT();
+  const me = gameState.activePlayer;
+  const canTrade = !!updateGameState && !me.isComputer && isLocalTurn(gameState) && !gameState.harvest;
+  const [tradingWith, setTradingWith] = useState<number | null>(null);
+  const [, rerender] = useState(0);
+
+  const logTrade = (other: Player, traded?: Partial<Record<Resource, number>>) => {
+    for (const r of ['food', 'arms'] as Resource[]) {
+      const n = traded?.[r] ?? 0;
+      if (n === 0) continue;
+      recordTradeDirection(gameState, other.id, r, n > 0 ? 'buy' : 'sell');
+      const items = `${Math.abs(n)}${r === 'food' ? '🥙' : '⚔️'}`;
+      const gold = Math.abs(n) * (n > 0 ? playerTradeBuyPrice(r) : playerTradeSellPrice(r));
+      say(
+        t(n > 0 ? 'playerTrade.bought' : 'playerTrade.sold', { playerName: me.name, otherName: other.name, items, gold }),
+        'info'
+      );
+    }
+
+    updateGameState?.(gameState);
+    rerender((v) => v + 1);
+  };
 
   // Strongest first -- the screen leads with the power score, so it reads as
   // a standings table rather than an arbitrary turn-order list.
@@ -104,6 +132,31 @@ const RealmOverviewScreen: React.FC<RealmOverviewScreenProps> = ({ gameState }) 
               <div className="realm-player-name">
                 <PlayerLabel player={player} showImage bold /> <Karma karma={player.karma} />
               </div>
+              {canTrade && player.id !== me.id && (
+                <button
+                  className="realm-trade-button"
+                  onClick={() => setTradingWith(tradingWith === player.id ? null : player.id)}
+                >
+                  {t('playerTrade.tradeWith', { name: player.name })}
+                </button>
+              )}
+              {canTrade && tradingWith === player.id && (
+                <div className="realm-trade">
+                  <ResourceTradeBlock
+                    key={player.id}
+                    player={me}
+                    counterparty={player}
+                    modes={['buy', 'sell']}
+                    buyPrice={playerTradeBuyPrice}
+                    sellPrice={playerTradeSellPrice}
+                    rowLimit={(mode, r) => {
+                      const done = tradedDirection(gameState, player.id, r);
+                      return done && done !== mode ? 0 : Infinity;
+                    }}
+                    onTrade={(traded) => logTrade(player, traded)}
+                  />
+                </div>
+              )}
               {player.artifacts.length > 0 && (
                 <div className="realm-artifacts" title={artifactNames(player)}>
                   {player.artifacts.map((id) => getArtifact(id)?.emoji ?? '').join('')}

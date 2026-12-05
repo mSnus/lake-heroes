@@ -1334,5 +1334,10 @@
     "runtimeImages": "Дополнительно в кэше картинок: {count}",
     "persisted": "Хранилище защищено от очистки",
     "storage": "Занято: {used} МБ из {quota} МБ"
+  },
+  "playerTrade": {
+    "tradeWith": "Торговать с {name}",
+    "bought": "{playerName} купил(а) {items} у {otherName} за {gold}🟡",
+    "sold": "{playerName} продал(а) {items} игроку {otherName} за {gold}🟡"
   }
 }

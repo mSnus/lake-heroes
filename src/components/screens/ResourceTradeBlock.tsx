@@ -18,7 +18,8 @@ import { tJsx } from '../../i18n/tJsx';
 import { DecoratedButton } from '../ui/DecoratedButton';
 import '../../styles/HarvestModal.css';
 
-type Mode = 'buy' | 'sell' | 'exchange';
+export type TradeMode = 'buy' | 'sell' | 'exchange';
+type Mode = TradeMode;
 
 const RESOURCES: Resource[] = ['food', 'arms'];
 const EX_KEY = { food: 'foodToArms', arms: 'armsToFood' } as const;
@@ -26,8 +27,13 @@ const EX_KEY = { food: 'foodToArms', arms: 'armsToFood' } as const;
 interface ResourceTradeBlockProps {
   player: Pick<Player, 'gold' | 'food' | 'arms'>;
   /** Called after any trade/exchange mutates `player` in place, to persist
-   * and re-render. */
-  onTrade: () => void;
+   * and re-render -- with what a buy/sell actually moved (+ bought, - sold). */
+  onTrade: (traded?: Partial<Record<Resource, number>>) => void;
+  /** Another player on the other side of the trade: what `player` buys comes out of their stock
+   * and pays them, what `player` sells goes to them and they pay for it. */
+  counterparty?: Pick<Player, 'gold' | 'food' | 'arms'>;
+  /** An extra cap on a row, e.g. nothing to sell back what was bought from the same player. */
+  rowLimit?: (mode: 'buy' | 'sell', r: Resource) => number;
   /** Per-resource gold prices -- default to the Harvest's own fixed rates.
    * Traveling Traders (see actions/workersEncounter.tsx) halves the buy
    * price and doubles the sell price of whichever resource it's bargaining
@@ -59,6 +65,8 @@ export const ResourceTradeBlock: React.FC<ResourceTradeBlockProps> = ({
   whenIdle,
   modes = ['buy', 'sell', 'exchange'],
   sellButtonLabel,
+  counterparty,
+  rowLimit,
 }) => {
   const t = useT();
   const [mode, setMode] = useState<Mode>(modes.includes('sell') ? 'sell' : modes[0]);
@@ -74,10 +82,19 @@ export const ResourceTradeBlock: React.FC<ResourceTradeBlockProps> = ({
   const other = (r: Resource): Resource => (r === 'food' ? 'arms' : 'food');
   // Buying shares one purse between both rows, so each row's max leaves
   // room for what the other has dialled in.
-  const maxFor = (r: Resource) =>
+  const ownMax = (r: Resource) =>
     mode === 'sell'
       ? player[r]
       : Math.max(0, Math.floor((player.gold - shown(other(r)) * buyPrice(other(r))) / buyPrice(r)));
+  // The other side can only part with what it holds, and only pay with the gold it has.
+  const theirMax = (r: Resource) =>
+    !counterparty
+      ? Infinity
+      : mode === 'sell'
+        ? Math.max(0, Math.floor((counterparty.gold - shown(other(r)) * sellPrice(other(r))) / sellPrice(r)))
+        : counterparty[r];
+  const maxFor = (r: Resource) =>
+    Math.min(ownMax(r), theirMax(r), rowLimit && mode !== 'exchange' ? rowLimit(mode, r) : Infinity);
 
   const total = shown('food') + shown('arms');
   const goldDelta =
@@ -102,14 +119,24 @@ export const ResourceTradeBlock: React.FC<ResourceTradeBlockProps> = ({
   };
 
   const trade = () => {
+    const traded: Partial<Record<Resource, number>> = {};
     for (const r of RESOURCES) {
-      const n = amounts[r];
-      if (n > 0) tradeResource(player, r, mode === 'buy' ? n : -n, buyPrice(r), sellPrice(r));
+      const n = Math.min(amounts[r], maxFor(r));
+      if (n <= 0) continue;
+      const done = tradeResource(player, r, mode === 'buy' ? n : -n, buyPrice(r), sellPrice(r));
+      traded[r] = done;
+      if (counterparty && done > 0) {
+        counterparty[r] -= done;
+        counterparty.gold += done * buyPrice(r);
+      } else if (counterparty && done < 0) {
+        counterparty[r] -= done;
+        counterparty.gold += done * sellPrice(r);
+      }
     }
 
     setAmounts({ food: 0, arms: 0 });
     setPreview({});
-    onTrade();
+    onTrade(traded);
   };
 
   const doExchange = () => {

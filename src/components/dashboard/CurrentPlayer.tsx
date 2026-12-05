@@ -30,7 +30,7 @@ export const CurrentPlayer: React.FC<CurrentPlayerProps> = ({ gameState, updateG
   const activePlayer = gameState.activePlayer;
 
   const openKingdomOverview = () =>
-    showScreen({ content: <RealmOverviewScreen gameState={gameState} /> });
+    showScreen({ content: <RealmOverviewScreen gameState={gameState} updateGameState={updateGameState} /> });
 
   const turnIncome = playerTurnIncome(gameState, activePlayer);
   // playerTurnIncome clamps units to remaining militia capacity (income
