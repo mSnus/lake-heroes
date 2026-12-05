@@ -8,14 +8,20 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      /* Centred while it fits; once taller than the screen it starts at the top, so all of it scrolls into view. */
+      justify-content: safe center;
       padding-top: 1rem;
+      padding-bottom: 1rem;
       padding-left: 1rem;
       padding-right: 1rem;
       overflow-y: auto;
       animation: screenFadeIn 0.6s ease;
       transition: all 1.5s;
+      box-sizing: border-box;
       height: 100vh;
       max-height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
       overflow-x: clip;
       overflow-y: auto;
 }
