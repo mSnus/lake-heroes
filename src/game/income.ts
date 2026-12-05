@@ -14,12 +14,12 @@ export interface TileIncome {
 }
 
 /**
- * A single owned tile's per-turn income: its own bonus at its current level
+ * A single owned tile's yearly income: its own bonus at its current level
  * -- gold, food, arms or units, by its bonusType. A yielded tile earns
  * nothing. `mult` is the syndicate multiplier already resolved by the
  * caller (board/player-aware for a real owner; 1 for an unowned tile's
  * preview). Shared by the
- * actual per-turn payout (collectTileTurnIncome) and TileCard's preview, so
+ * actual yearly payout (collectTileTurnIncome) and TileCard's preview, so
  * they can't drift apart. `level` defaults to the tile's current level, but
  * can be overridden to preview a not-yet-reached upgrade level (see
  * TileClaimScreen's level-2/3 preview rows).
@@ -60,7 +60,7 @@ export function tileTurnIncome(
 }
 
 /**
- * A player's total per-turn income across every tile they own -- read-only,
+ * A player's total yearly income across every tile they own -- read-only,
  * used both by collectTileTurnIncome (the actual payout) and by the stats
  * panel's preview (CurrentPlayer.tsx, TurnAnnouncement.tsx), so they can't
  * drift apart. Derives ownership from tile.owner (authoritative) rather than
@@ -77,7 +77,7 @@ export function playerTurnIncome(board: GameState, player: Player): TileIncome {
 }
 
 /**
- * What the player's tiles actually produce per turn, BEFORE the army-
+ * What the player's tiles actually produce per year, BEFORE the army-
  * capacity clamp playerTurnIncome applies. Use this to judge how productive
  * an estate is (see ai/decisions.ts's garrison rules) -- the clamped figure
  * reads 0 for a full army, which would say "produces nothing" exactly when
@@ -94,17 +94,16 @@ export function playerRawTurnIncome(board: GameState, player: Player): TileIncom
     total.units += income.units;
   }
 
-  // Rounded down to a clean 5 -- both the real per-turn grant and every
+  // Rounded down to a clean 5 -- both the real yearly grant and every
   // preview reading this (CurrentPlayer.tsx, TurnAnnouncement.tsx, etc.)
   // share this function, so they stay in sync automatically.
   return { ...total, gold: Math.floor(total.gold / 5) * 5 };
 }
 
 /**
- * Grant a player their per-turn income from every tile they own, applied
- * directly to their gold/units. Called once at the start of their turn (see
- * endTurn.ts) -- a tile's own income no longer waits for a lap around the
- * board.
+ * Grant a player their yearly income from every tile they own, applied
+ * directly to their gold/units. Called once a year for every player, as the
+ * Harvest round begins (see game/year.ts's endYear).
  */
 export function collectTileTurnIncome(board: GameState, player: Player): TileIncome {
   const income = playerTurnIncome(board, player);
