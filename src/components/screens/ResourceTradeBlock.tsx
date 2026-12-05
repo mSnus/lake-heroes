@@ -32,8 +32,6 @@ interface ResourceTradeBlockProps {
   /** Another player on the other side of the trade: what `player` buys comes out of their stock
    * and pays them, what `player` sells goes to them and they pay for it. */
   counterparty?: Pick<Player, 'gold' | 'food' | 'arms'>;
-  /** An extra cap on a row, e.g. nothing to sell back what was bought from the same player. */
-  rowLimit?: (mode: 'buy' | 'sell', r: Resource) => number;
   /** Per-resource gold prices -- default to the Harvest's own fixed rates.
    * Traveling Traders (see actions/workersEncounter.tsx) halves the buy
    * price and doubles the sell price of whichever resource it's bargaining
@@ -66,7 +64,6 @@ export const ResourceTradeBlock: React.FC<ResourceTradeBlockProps> = ({
   modes = ['buy', 'sell', 'exchange'],
   sellButtonLabel,
   counterparty,
-  rowLimit,
 }) => {
   const t = useT();
   const [mode, setMode] = useState<Mode>(modes.includes('sell') ? 'sell' : modes[0]);
@@ -93,8 +90,7 @@ export const ResourceTradeBlock: React.FC<ResourceTradeBlockProps> = ({
       : mode === 'sell'
         ? Math.max(0, Math.floor((counterparty.gold - shown(other(r)) * sellPrice(other(r))) / sellPrice(r)))
         : counterparty[r];
-  const maxFor = (r: Resource) =>
-    Math.min(ownMax(r), theirMax(r), rowLimit && mode !== 'exchange' ? rowLimit(mode, r) : Infinity);
+  const maxFor = (r: Resource) => Math.min(ownMax(r), theirMax(r));
 
   const total = shown('food') + shown('arms');
   const goldDelta =

@@ -17,7 +17,7 @@ import { DecoratedButton } from '../ui/DecoratedButton';
 import { useT } from '../../i18n';
 import { ResourceTradeBlock } from './ResourceTradeBlock';
 import { Resource } from '../../game/resources';
-import { playerTradeBuyPrice, playerTradeSellPrice, tradedDirection, recordTradeDirection } from '../../game/playerTrade';
+import { playerTradeBuyPrice, playerTradeSellPrice } from '../../game/playerTrade';
 import { isLocalTurn } from '../../game/seats';
 import { say } from '../../utils/say';
 import '../../styles/GameMenu.css';
@@ -96,7 +96,6 @@ const RealmOverviewScreen: React.FC<RealmOverviewScreenProps> = ({ gameState, up
     for (const r of ['food', 'arms'] as Resource[]) {
       const n = traded?.[r] ?? 0;
       if (n === 0) continue;
-      recordTradeDirection(gameState, other.id, r, n > 0 ? 'buy' : 'sell');
       const items = `${Math.abs(n)}${r === 'food' ? '🥙' : '⚔️'}`;
       const gold = Math.abs(n) * (n > 0 ? playerTradeBuyPrice(r) : playerTradeSellPrice(r));
       say(
@@ -149,10 +148,6 @@ const RealmOverviewScreen: React.FC<RealmOverviewScreenProps> = ({ gameState, up
                     modes={['buy', 'sell']}
                     buyPrice={playerTradeBuyPrice}
                     sellPrice={playerTradeSellPrice}
-                    rowLimit={(mode, r) => {
-                      const done = tradedDirection(gameState, player.id, r);
-                      return done && done !== mode ? 0 : Infinity;
-                    }}
                     onTrade={(traded) => logTrade(player, traded)}
                   />
                 </div>
