@@ -749,7 +749,8 @@
     "payMoreHeader": "pay {amount} more:",
     "goToPrison": "⛓️ Go to prison, ashamed",
     "yieldFor": "Yield for {gold}",
-    "sellFor": "Sell for {gold}"
+    "sellFor": "Sell for {gold}",
+    "payGold": "Pay {gold}"
   },
   "fightDragon": {
     "willDareChallenge": "A terrifying dragon guards a pile of gold and jewels. Will {playerSpan} dare to challenge it?",

@@ -747,7 +747,8 @@
     "payMoreHeader": "paga {amount} más:",
     "goToPrison": "⛓️ Ir a prisión, avergonzado",
     "yieldFor": "Ceder por {gold}",
-    "sellFor": "Vender por {gold}"
+    "sellFor": "Vender por {gold}",
+    "payGold": "Pagar {gold}"
   },
   "fightDragon": {
     "willDareChallenge": "Un dragón aterrador custodia un montón de oro y joyas. ¿Se atreverá {playerSpan} a desafiarlo?",

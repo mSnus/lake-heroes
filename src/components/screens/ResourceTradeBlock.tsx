@@ -39,6 +39,10 @@ interface ResourceTradeBlockProps {
   exchangeBatch?: (from: Resource) => { give: number; get: number };
   /** Shown in place of the Trade button while nothing is dialled in (the Harvest's Finish button). */
   whenIdle?: React.ReactNode;
+  /** The modes offered; with just one, the mode switch is hidden. */
+  modes?: Mode[];
+  /** The sell button's label for the gold a sale brings, instead of "Sell … for …". */
+  sellButtonLabel?: (gold: number) => React.ReactNode;
 }
 
 /**
@@ -53,13 +57,17 @@ export const ResourceTradeBlock: React.FC<ResourceTradeBlockProps> = ({
   sellPrice = harvestSellPrice,
   exchangeBatch = defaultExchangeBatch,
   whenIdle,
+  modes = ['buy', 'sell', 'exchange'],
+  sellButtonLabel,
 }) => {
   const t = useT();
-  const [mode, setMode] = useState<Mode>('sell');
+  const [mode, setMode] = useState<Mode>(modes.includes('sell') ? 'sell' : modes[0]);
   const [amounts, setAmounts] = useState<Record<Resource, number>>({ food: 0, arms: 0 });
   const [preview, setPreview] = useState<Partial<Record<Resource, number>>>({});
   const [exAmounts, setExAmounts] = useState({ foodToArms: 0, armsToFood: 0 });
-  const [exPreview, setExPreview] = useState<Partial<{ foodToArms: number; armsToFood: number }>>({});
+  const [exPreview, setExPreview] = useState<Partial<{ foodToArms: number; armsToFood: number }>>(
+    {}
+  );
 
   const shown = (r: Resource) => preview[r] ?? amounts[r];
   const shownEx = (k: 'foodToArms' | 'armsToFood') => exPreview[k] ?? exAmounts[k];
@@ -80,8 +88,10 @@ export const ResourceTradeBlock: React.FC<ResourceTradeBlockProps> = ({
   const exTotalF2A = shownEx('foodToArms');
   const exTotalA2F = shownEx('armsToFood');
   const exActive = exTotalF2A > 0 || exTotalA2F > 0;
-  const foodDelta = exTotalA2F * exchangeBatch('arms').get - exTotalF2A * exchangeBatch('food').give;
-  const armsDelta = exTotalF2A * exchangeBatch('food').get - exTotalA2F * exchangeBatch('arms').give;
+  const foodDelta =
+    exTotalA2F * exchangeBatch('arms').get - exTotalF2A * exchangeBatch('food').give;
+  const armsDelta =
+    exTotalF2A * exchangeBatch('food').get - exTotalA2F * exchangeBatch('arms').give;
 
   const switchMode = (next: Mode) => {
     setMode(next);
@@ -115,21 +125,23 @@ export const ResourceTradeBlock: React.FC<ResourceTradeBlockProps> = ({
 
   return (
     <>
-      <div className="harvest-mode">
-        {(['buy', 'sell', 'exchange'] as const).map((m) => (
-          <button
-            key={m}
-            className={'harvest-mode-button' + (mode === m ? ' harvest-mode-button--active' : '')}
-            onClick={() => switchMode(m)}
-          >
-            {m === 'buy'
-              ? t('harvest.buyMode')
-              : m === 'sell'
-                ? t('harvest.sellMode')
-                : t('harvest.exchangeMode')}
-          </button>
-        ))}
-      </div>
+      {modes.length > 1 && (
+        <div className="harvest-mode">
+          {modes.map((m) => (
+            <button
+              key={m}
+              className={'harvest-mode-button' + (mode === m ? ' harvest-mode-button--active' : '')}
+              onClick={() => switchMode(m)}
+            >
+              {m === 'buy'
+                ? t('harvest.buyMode')
+                : m === 'sell'
+                  ? t('harvest.sellMode')
+                  : t('harvest.exchangeMode')}
+            </button>
+          ))}
+        </div>
+      )}
 
       {mode !== 'exchange' &&
         RESOURCES.map((r) => (
@@ -174,7 +186,9 @@ export const ResourceTradeBlock: React.FC<ResourceTradeBlockProps> = ({
                   setExPreview({});
                 }}
               />
-              <div className="hire-row-amount-label">{resourceLabel(other(from), shownEx(key) * get)}</div>
+              <div className="hire-row-amount-label">
+                {resourceLabel(other(from), shownEx(key) * get)}
+              </div>
             </div>
           );
         })}
@@ -183,23 +197,31 @@ export const ResourceTradeBlock: React.FC<ResourceTradeBlockProps> = ({
         {mode !== 'exchange' && total > 0 ? (
           <DecoratedButton onClick={trade}>
             <span className="trade-button-line">
-              {tJsx(mode === 'buy' ? 'harvest.buyItemsFor' : 'harvest.sellItemsFor', {
-                items: (
-                  <>
-                    {shown('food') > 0 && <Food amount={shown('food')} />}
-                    {shown('arms') > 0 && <Arms amount={shown('arms')} />}
-                  </>
-                ),
-                gold: <Gold amount={Math.abs(goldDelta)} />,
-              })}
+              {mode === 'sell' && sellButtonLabel
+                ? sellButtonLabel(goldDelta)
+                : tJsx(mode === 'buy' ? 'harvest.buyItemsFor' : 'harvest.sellItemsFor', {
+                    items: (
+                      <>
+                        {shown('food') > 0 && <Food amount={shown('food')} />}
+                        {shown('arms') > 0 && <Arms amount={shown('arms')} />}
+                      </>
+                    ),
+                    gold: <Gold amount={Math.abs(goldDelta)} />,
+                  })}
             </span>
           </DecoratedButton>
         ) : mode === 'exchange' && exActive ? (
           <DecoratedButton onClick={doExchange}>
             <span className="trade-button-line">
               {exTotalF2A > 0
-                ? tJsx('harvest.tradeGiveFor', { give: <Food amount={-foodDelta} />, get: <Arms amount={armsDelta} /> })
-                : tJsx('harvest.tradeGiveFor', { give: <Arms amount={-armsDelta} />, get: <Food amount={foodDelta} /> })}
+                ? tJsx('harvest.tradeGiveFor', {
+                    give: <Food amount={-foodDelta} />,
+                    get: <Arms amount={armsDelta} />,
+                  })
+                : tJsx('harvest.tradeGiveFor', {
+                    give: <Arms amount={-armsDelta} />,
+                    get: <Food amount={foodDelta} />,
+                  })}
             </span>
           </DecoratedButton>
         ) : (

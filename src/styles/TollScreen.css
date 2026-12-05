@@ -24,6 +24,15 @@
   min-width: 0;
 }
 
+/* Food/arms sliders whose sale pays the toll, above the tile strip. */
+.toll-resource-sell {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto 0.5rem;
+  padding: 0 1rem;
+}
+
 .toll-tile-row {
   display: flex;
   flex-direction: row;

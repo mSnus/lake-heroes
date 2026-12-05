@@ -12,6 +12,8 @@ import { Militia } from '../snippets/Militia';
 import { Rider } from '../snippets/Rider';
 import { Tower } from '../snippets/Tower';
 import { DecoratedButton } from '../ui/DecoratedButton';
+import { ResourceTradeBlock } from './ResourceTradeBlock';
+import { harvestSellPrice } from '../../game/resources';
 import { clearScreen } from '../../utils/screenStore';
 import { setEndTurn } from '../../utils/endTurnStore';
 import { chargeToll, triggerPrisonerOfWar } from '../../actions/afterMoveLogic';
@@ -74,6 +76,10 @@ export const TollScreen: React.FC<TollScreenProps> = ({
 
   const settled = player.hasSettledTollThisTurn;
   const remaining = player.owedToll;
+
+  // Food and arms sold at the Harvest's rates go straight to the toll.
+  const hasResources = player.food > 0 || player.arms > 0;
+  const resourceValue = player.food * harvestSellPrice('food') + player.arms * harvestSellPrice('arms');
 
   const ownedTiles = player.ownedTiles
     .map((idx) => ({ idx, tile: gameState.tiles[idx] }))
@@ -219,6 +225,19 @@ export const TollScreen: React.FC<TollScreenProps> = ({
               {tJsx('tollScreen.payMoreHeader', { amount: <Gold amount={remaining} /> })}
             </div>
 
+            {hasResources && (
+              <div className="toll-resource-sell">
+                <ResourceTradeBlock
+                  player={player}
+                  modes={['sell']}
+                  sellButtonLabel={(gold) =>
+                    tJsx('tollScreen.payGold', { gold: <Gold amount={Math.min(gold, remaining)} /> })
+                  }
+                  onTrade={settleAfterSale}
+                />
+              </div>
+            )}
+
             <div className="toll-tile-row">
               {ownedTiles.map(({ idx, tile: t2 }) => (
                 <div className="toll-tile-block" key={idx}>
@@ -238,7 +257,7 @@ export const TollScreen: React.FC<TollScreenProps> = ({
               ))}
             </div>
 
-            {ownedTiles.length === 0 && (
+            {ownedTiles.length === 0 && resourceValue < remaining && (
               <div className="game-menu">
                 <DecoratedButton onClick={handlePrison}>{t('tollScreen.goToPrison')}</DecoratedButton>
               </div>

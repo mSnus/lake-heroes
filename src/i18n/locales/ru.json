@@ -744,7 +744,8 @@
     "payMoreHeader": "заплатите ещё {amount}:",
     "goToPrison": "⛓️ Отправиться в темницу, с позором",
     "yieldFor": "Уступить за {gold}",
-    "sellFor": "Продать за {gold}"
+    "sellFor": "Продать за {gold}",
+    "payGold": "Заплатить {gold}"
   },
   "fightDragon": {
     "willDareChallenge": "Ужасающий дракон охраняет груду золота и драгоценностей. Осмелится ли {playerSpan} бросить ему вызов?",
