@@ -405,7 +405,8 @@
     "claimTile": "reclamar {tileName}",
     "lootTile": "saquear {tileName}",
     "garrisonTile": "guarnecer {amount}🧍 en {tileName}",
-    "hireWorkers": "contratar a la gente libre"
+    "hireWorkers": "contratar a la gente libre",
+    "sellResourcesToPayFee": "vender comida y armas para pagar la tarifa"
   },
   "boardCanvas": {
     "challengeDragon": "Desafiar al Dragón"

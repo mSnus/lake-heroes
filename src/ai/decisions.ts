@@ -16,7 +16,7 @@ import {
   TURNS_PER_YEAR,
 } from '../game/constants';
 import { karmaWillingness } from '../utils/karma';
-import { resourcesGoldValue, unitGoldValue } from '../game/resources';
+import { Resource, harvestSellPrice, resourcesGoldValue, tradeResource, unitGoldValue } from '../game/resources';
 import { yieldRefund } from '../actions/yieldTile';
 
 export function getCharacterConfig(player: Player): CharacterConfig | null {
@@ -219,6 +219,24 @@ export function sortTilesBySacrifice(board: GameState, player: Player): Tile[] {
     if (aSyn !== bSyn) return aSyn - bSyn;
     return a.getBonus(a.level) - b.getBonus(b.level);
   });
+}
+
+/**
+ * Sells just enough food and arms at the Harvest's rates to raise `owed` gold toward a toll:
+ * first the resource the bot's tiles keep producing, then the other. Returns the gold raised.
+ */
+export function sellResourcesForToll(board: GameState, player: Player, owed: number): number {
+  const income = playerRawTurnIncome(board, player);
+  const order: Resource[] = income.arms > 0 && income.food <= 0 ? ['arms', 'food'] : ['food', 'arms'];
+  const goldBefore = player.gold;
+  for (const r of order) {
+    const left = owed - (player.gold - goldBefore);
+    if (left <= 0) break;
+    const amount = Math.min(player[r], Math.ceil(left / harvestSellPrice(r)));
+    if (amount > 0) tradeResource(player, r, -amount);
+  }
+
+  return player.gold - goldBefore;
 }
 
 /** Tiles a bot yields to the King to cover `owed`, cheapest to give up first --

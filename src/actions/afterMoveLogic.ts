@@ -19,7 +19,7 @@ import { TollScreen } from '../components/screens/TollScreen';
 import { computeFeeOptions, FeeOptions } from './feeOptions';
 import { checkZombieAmbushEncounter } from './zombieAmbushEncounter';
 import { setGameMessage } from '../utils/gameMessage';
-import { getCharacterConfig, shouldSeekRevenge, sortTilesBySacrifice, pickHeroHourTarget, pickTilesToYield } from '../ai/decisions';
+import { getCharacterConfig, shouldSeekRevenge, sortTilesBySacrifice, pickHeroHourTarget, pickTilesToYield, sellResourcesForToll } from '../ai/decisions';
 import { yieldTile } from './yieldTile';
 import { showBattleScreen } from '../game/battleGrid/battleResolution';
 import { announce } from '../utils/announce';
@@ -318,6 +318,13 @@ function resolveGuardsHeadless(
 
   let remaining = player.hasSettledTollThisTurn ? 0 : chargeToll(player, owner, tile, opts.fee);
   updateGameState(board);
+
+  if (remaining > 0 && (player.food > 0 || player.arms > 0)) {
+    announce(player, 'botController.sellResourcesToPayFee');
+    sellResourcesForToll(board, player, remaining);
+    remaining = chargeToll(player, owner, tile, opts.fee);
+    updateGameState(board);
+  }
 
   const toYield = remaining > 0 ? pickTilesToYield(board, player, remaining) : [];
   if (toYield.length) {

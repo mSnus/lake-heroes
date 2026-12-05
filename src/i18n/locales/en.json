@@ -407,7 +407,8 @@
     "claimTile": "claim {tileName}",
     "lootTile": "loot {tileName}",
     "garrisonTile": "garrison {amount}🧍 at {tileName}",
-    "hireWorkers": "hire the free folk"
+    "hireWorkers": "hire the free folk",
+    "sellResourcesToPayFee": "sell food and arms to pay the fee"
   },
   "boardCanvas": {
     "challengeDragon": "Challenge the Dragon"

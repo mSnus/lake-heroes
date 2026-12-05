@@ -20,7 +20,7 @@ import { chargeToll, triggerPrisonerOfWar } from '../../actions/afterMoveLogic';
 import { fightTile } from '../../actions/fightTile';
 import { sellTile, sellRefund } from '../../actions/sellTile';
 import { yieldTile, yieldRefund } from '../../actions/yieldTile';
-import { shouldSeekRevenge, sortTilesBySacrifice, pickTilesToYield } from '../../ai/decisions';
+import { shouldSeekRevenge, sortTilesBySacrifice, pickTilesToYield, sellResourcesForToll } from '../../ai/decisions';
 import { fmtPrice } from '../board/TileCard';
 import { announce } from '../../utils/announce';
 import { closeTopic } from '../../utils/say';
@@ -139,6 +139,14 @@ export const TollScreen: React.FC<TollScreenProps> = ({
     const wait = () => new Promise<void>((resolve) => setTimeout(resolve, BOT_STEP_DELAY_MS));
 
     (async () => {
+      if (player.owedToll > 0 && (player.food > 0 || player.arms > 0)) {
+        announce(player, 'botController.sellResourcesToPayFee');
+        await wait();
+        if (cancelled) return;
+        sellResourcesForToll(gameState, player, player.owedToll);
+        settleAfterSale();
+      }
+
       const toYield = player.owedToll > 0 ? pickTilesToYield(gameState, player, player.owedToll) : [];
       if (toYield.length) {
         announce(player, 'botController.yieldTilesToPayFee');

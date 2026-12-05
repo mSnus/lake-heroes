@@ -402,7 +402,8 @@
     "claimTile": "захватить «{tileName}»",
     "lootTile": "разграбить «{tileName}»",
     "garrisonTile": "разместить {amount}🧍 в гарнизоне «{tileName}»",
-    "hireWorkers": "нанять вольный люд"
+    "hireWorkers": "нанять вольный люд",
+    "sellResourcesToPayFee": "продать еду и оружие, чтобы заплатить пошлину"
   },
   "boardCanvas": {
     "challengeDragon": "Бросить вызов Дракону"
