@@ -246,7 +246,7 @@
     "perYear": "per year",
     "defence": "defence",
     "defenceInfo": "Defence: {value}",
-    "garrisonWarning": "You could take units from garrison back to army only while visiting your tile",
+    "garrisonWarning": "You can take units from a garrison back to your army before rolling the dice, or while visiting the tile",
     "garrisonYieldedWarning": "Can't change the garrison of a yielded tile",
     "cantAfford": "can't afford",
     "toOwn": "to own:",
@@ -274,7 +274,7 @@
     "upgradeLine": "{priceTag} {bonusBlock} {slots}",
     "onGuard": "On guard:",
     "army": "army",
-    "garrisonVisitCaveat": "return to the tile to take units back from garrison",
+    "garrisonVisitCaveat": "you can take them back before your next roll, from any tile",
     "leaveUnguarded": "Leave unprotected 🩸",
     "kingSeesTheWay": "👑 King sees the way",
     "setToGuard": "Guard with {amount}🧍",
@@ -386,7 +386,8 @@
     "lootTile": "loot {tileName}",
     "garrisonTile": "garrison {amount}🧍 at {tileName}",
     "hireWorkers": "hire the free folk",
-    "sellResourcesToPayFee": "sell food and arms to pay the fee"
+    "sellResourcesToPayFee": "sell food and arms to pay the fee",
+    "takeFromGarrisons": "take {amount}🧍 back from garrisons"
   },
   "boardCanvas": {
     "challengeDragon": "Challenge the Dragon"
@@ -443,7 +444,7 @@
       "item1": "<strong>Upgrade tiles</strong> paying 🟡 to increase tile's income and defence. Click the ⬆️ button to upgrade, click the title to display possible upgrades.",
       "item2": "Each upgrade brings one more garrison tower 🏯 to the tile. Each tower can hold up to 10 defending units and adds a bonus to their defence rolls.",
       "item3": "Upgrades can't be sold separately or dismantled, but their price is added to the tile's price value.",
-      "item4": "You can send units to garrison a tile at any time, but can only take them back into your army while visiting that tile.",
+      "item4": "You can send units to garrison a tile at any time. You can take them back into your army from any tile before you roll the dice, or later in the turn while visiting that tile.",
       "item5": "Upgraded tiles allow bigger garrisons and help them soak damage: a garrison absorbs part of every hit, and the tile's level adds to that — 🏯 +{level1Pct}%, 🏯🏯 +{level2Pct}%, 🏯🏯🏯 +{level3Pct}% absorbed. Camps and Towers absorb a further {fortifiedPct}%."
     },
     "specialTiles": {

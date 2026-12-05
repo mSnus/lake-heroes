@@ -41,6 +41,11 @@ function moveTier(player: Player, tile: Tile, tier: UnitTier, requestedDelta: nu
   }
 }
 
+/** Units can leave a garrison for the army from any tile before the roll, or later only on that tile. */
+export function canWithdrawFromGarrison(board: GameState, tile: Tile): boolean {
+  return board.turnPhase === 'before-move' || board.activeTile === tile;
+}
+
 /**
  * Set a tile's garrison composition to the given (militia, riders) targets,
  * moving units to/from the owner's traveling army — clamped to whatever's

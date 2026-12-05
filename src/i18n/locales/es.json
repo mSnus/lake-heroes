@@ -249,7 +249,7 @@
     "perYear": "por año",
     "defence": "defensa",
     "defenceInfo": "Defensa: {value}",
-    "garrisonWarning": "Solo puedes devolver unidades de la guarnición a tu ejército mientras visitas tu casilla",
+    "garrisonWarning": "Puedes devolver unidades de una guarnición a tu ejército antes de tirar el dado, o mientras visitas la casilla",
     "garrisonYieldedWarning": "No se puede cambiar la guarnición de una casilla cedida",
     "cantAfford": "no puede pagarlo",
     "toOwn": "para poseer:",
@@ -284,7 +284,7 @@
     "upgradeLine": "{priceTag} {bonusBlock} {slots}",
     "onGuard": "De guardia:",
     "army": "ejército",
-    "garrisonVisitCaveat": "vuelve a la casilla para recuperar unidades de la guarnición",
+    "garrisonVisitCaveat": "puedes recuperarlas antes de tu próxima tirada, desde cualquier casilla",
     "leaveUnguarded": "Dejar sin protección 🩸",
     "kingSeesTheWay": "👑 El Rey ve el camino",
     "setToGuard": "Defender con {amount}🧍",
@@ -406,7 +406,8 @@
     "lootTile": "saquear {tileName}",
     "garrisonTile": "guarnecer {amount}🧍 en {tileName}",
     "hireWorkers": "contratar a la gente libre",
-    "sellResourcesToPayFee": "vender comida y armas para pagar la tarifa"
+    "sellResourcesToPayFee": "vender comida y armas para pagar la tarifa",
+    "takeFromGarrisons": "retirar {amount}🧍 de las guarniciones"
   },
   "boardCanvas": {
     "challengeDragon": "Desafiar al Dragón"
@@ -463,7 +464,7 @@
       "item1": "<strong>Mejora las casillas</strong> pagando 🟡 para aumentar sus ingresos y defensa. Haz clic en el botón ⬆️ para mejorar, haz clic en el título para ver las mejoras posibles.",
       "item2": "Cada espacio de guarnición alberga hasta {slotCapacity} defensores. La capacidad de una casilla es de {level1Capacity}/{level2Capacity}/{level3Capacity} defensores en los niveles 1/2/3; las Torres también mejoran las tiradas de sus defensores.",
       "item3": "Las mejoras no se pueden vender por separado ni desmantelar, pero su precio se suma al valor de la casilla.",
-      "item4": "Puedes enviar unidades a guarnecer una casilla en cualquier momento, pero solo puedes recuperarlas en tu ejército mientras visitas esa casilla.",
+      "item4": "Puedes enviar unidades a guarnecer una casilla en cualquier momento. Puedes recuperarlas en tu ejército desde cualquier casilla antes de tirar el dado, o más tarde en el turno mientras visitas esa casilla.",
       "item5": "Las casillas mejoradas permiten guarniciones más grandes y las ayudan a encajar los golpes: una guarnición absorbe parte de cada impacto, y el nivel de la casilla se suma — 🏯 +{level1Pct}%, 🏯🏯 +{level2Pct}%, 🏯🏯🏯 +{level3Pct}% absorbido. Los Campamentos y las Torres absorben un {fortifiedPct}% adicional."
     },
     "specialTiles": {
@@ -501,7 +502,7 @@
     "overviewControls": {
       "title": "Controles de vista general 🔍",
       "kingdom": "🏰 <strong>Vista del Reino</strong> — toca tu Fama u Oro en el panel de estadísticas para ver a todos los jugadores con su rango de poder ⭐ y riqueza total 🧮.",
-      "garrison": "⚔️ <strong>Vista de Guarniciones</strong> — toca tu ejército para ver todas tus casillas y repartirlo en sus guarniciones. ¡Recuerda que no podrás recuperarlos de la casilla hasta que la visites!",
+      "garrison": "⚔️ <strong>Vista de Guarniciones</strong> — toca tu ejército para ver todas tus casillas y repartirlo en sus guarniciones. Antes de tirar el dado también puedes retirar unidades de cualquier guarnición para reunir tu ejército para un ataque.",
       "player": "👤 <strong>Vista de Jugador</strong> — toca el icono de un jugador en el mapa para ver rápidamente sus posesiones.",
       "season": "🗓️ <strong>Rueda de las estaciones</strong> — detrás del botón del dado. Avanza un paso tras el turno de cada jugador, una vuelta completa por año; tócala para ver la estación."
     },

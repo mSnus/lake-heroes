@@ -10,7 +10,7 @@ import { Army } from '../snippets/Army';
 import { Tower } from '../snippets/Tower';
 import { Militia } from '../snippets/Militia';
 import { clearScreen } from '../../utils/screenStore';
-import { setTileGarrison } from '../../actions/garrisonTile';
+import { canWithdrawFromGarrison, setTileGarrison } from '../../actions/garrisonTile';
 import { remainingCapacity, garrisonSlotCapacity } from '../../game/army';
 import { useT } from '../../i18n';
 import '../../styles/TileCard.css';
@@ -59,11 +59,9 @@ export const GarrisonsScreen: React.FC<GarrisonsScreenProps> = ({ gameState, pla
     setTargets((prev) => ({ ...prev, [idx]: value }));
 
   const handleApply = () => {
-    // Current tile first -- a decrease there is the only row that can free
-    // units for the others' increases to actually draw from in this pass.
-    const ordered = [...rows].sort((a, b) =>
-      a.tile === gameState.activeTile ? -1 : b.tile === gameState.activeTile ? 1 : 0
-    );
+    // Decreases first, so the units they free are there for the increases to draw from.
+    const change = (r: { idx: number; tile: Tile }) => (targets[r.idx] ?? r.tile.garrisonMilitia) - r.tile.garrisonMilitia;
+    const ordered = [...rows].sort((a, b) => change(a) - change(b));
     for (const { idx, tile } of ordered) {
       const target = targets[idx] ?? tile.garrisonMilitia;
       if (target !== tile.garrisonMilitia) setTileGarrison(gameState, player, tile, target);
@@ -93,11 +91,11 @@ export const GarrisonsScreen: React.FC<GarrisonsScreenProps> = ({ gameState, pla
       ) : (
         <div className="garrisons-list">
           {rows.map(({ idx, tile }) => {
-            const isCurrentTile = gameState.activeTile === tile;
-            const min = isCurrentTile ? 0 : tile.garrisonMilitia;
+            const canWithdraw = canWithdrawFromGarrison(gameState, tile);
+            const min = canWithdraw ? 0 : tile.garrisonMilitia;
             const max = Math.max(min, maxMilitiaFor(tile));
             const value = targets[idx] ?? tile.garrisonMilitia;
-            const atMax = !isCurrentTile && tile.garrisonMilitia >= max;
+            const atMax = !canWithdraw && tile.garrisonMilitia >= max;
             // How far the thumb can actually be dragged -- the pool left
             // once every OTHER row's current pick is subtracted, else rows
             // could each max out independently and push "in the army"

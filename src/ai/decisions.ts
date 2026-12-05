@@ -6,7 +6,7 @@ import { getOverrides } from '../utils/overridesStore';
 import { DRAGON_UNITS_THRESHOLD } from '../actions/fightDragon';
 import { computeAnnualReward, kingsGraceEnded } from '../game/kingsGrace';
 import { playerRawTurnIncome, lootPrize, TileIncome } from '../game/income';
-import { UnitTier, remainingCapacity, garrisonSlotCapacity, garrisonCapacityForLevel } from '../game/army';
+import { UnitTier, remainingCapacity, garrisonSlotCapacity, garrisonCapacityForLevel, computeArmyPower } from '../game/army';
 import type { Route } from '../game/boardPath';
 import { syndicateMultiplier } from '../game/syndicate';
 import {
@@ -294,6 +294,35 @@ export function shouldChallengeDragon(player: Player): boolean {
  * re-checked after every top-up and a bot naturally stops the moment it
  * drops back under its own threshold.
  */
+
+/**
+ * Garrisoned militia a bot pulls back into its army before rolling, once the army (as militia
+ * power) is down to its character's share of capacity: up to `takeShare` of everything
+ * garrisoned, that share of each tile, cheapest tile first.
+ */
+export function planGarrisonWithdrawal(board: GameState, player: Player): { tile: Tile; amount: number }[] {
+  const rule = getCharacterConfig(player)?.garrisonWithdraw;
+  if (!rule) return [];
+  const cap = player.armyCapacity;
+  const capPower = computeArmyPower(cap.militia, cap.riders);
+  if (capPower <= 0 || player.armyPower > capPower * rule.belowShare) return [];
+
+  const tiles = board.tiles
+    .filter((t): t is Tile => !!t && t.owner === player.id && !t.isYielded && t.garrisonMilitia > 0)
+    .sort((a, b) => a.currentPrice.gold - b.currentPrice.gold);
+  const garrisoned = tiles.reduce((sum, t) => sum + t.garrisonMilitia, 0);
+  let left = Math.min(Math.ceil(garrisoned * rule.takeShare), player.armyRoom('militia'));
+  const plan: { tile: Tile; amount: number }[] = [];
+  for (const tile of tiles) {
+    if (left <= 0) break;
+    const amount = Math.min(left, Math.ceil(tile.garrisonMilitia * rule.takeShare));
+    plan.push({ tile, amount });
+    left -= amount;
+  }
+
+  return plan;
+}
+
 /** Units a bot still wants on this tile to reach BOT_GARRISON_TARGET_FRACTION of its capacity. */
 export function garrisonShortfall(tile: Tile): number {
   const target = Math.floor(BOT_GARRISON_TARGET_FRACTION * garrisonCapacityForLevel(tile.level));
@@ -311,6 +340,8 @@ export function pickGarrisonAction(
   if (!cfg) return null;
 
   const rule = cfg.garrison;
+  // Units just pulled out of garrisons this turn travel with the army, not straight back in.
+  if (player.tookFromGarrisonsThisTurn) return null;
   if (rule.minMilitia !== undefined && player.militia <= rule.minMilitia) return null;
 
   const candidates = player.ownedTiles

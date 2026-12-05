@@ -22,6 +22,9 @@ export interface CharacterConfig {
    * character's trigger is met; `budgetFraction` then caps how much of the
    * turn's starting militia may go into it, and omitting it means "fill to
    * the top", limited only by tile capacity and militia on hand. */
+  /** Before rolling, with the army (as militia power) at or below `belowShare` of its capacity,
+   * pull up to `takeShare` of all garrisoned units back into it (see planGarrisonWithdrawal). */
+  garrisonWithdraw: { belowShare: number; takeShare: number };
   garrison: {
     /** Requires MORE than this many traveling militia, and doubles as a
      * reserve: only militia held above this floor is ever committed. */
@@ -60,6 +63,7 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     buildsSyndicates: true,
     skipBuyingNearDragonGoal: false,
     garrison: { minMilitia: 3, goldReserveFields: 5 },
+    garrisonWithdraw: { belowShare: 0.1, takeShare: 0.1 },
     claimGarrisonFraction: 0.7,
   },
   warrior: {
@@ -74,6 +78,7 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     buildsSyndicates: false,
     skipBuyingNearDragonGoal: true,
     garrison: { minMilitia: 8, budgetFraction: 2 / 3, goldReserveFields: 2 },
+    garrisonWithdraw: { belowShare: 0.1, takeShare: 0.5 },
     claimGarrisonFraction: 0.3,
   },
   wizard: {
@@ -88,6 +93,7 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     buildsSyndicates: true,
     skipBuyingNearDragonGoal: true,
     garrison: { minMilitia: 4, budgetFraction: 1 / 2, goldReserveFields: 3 },
+    garrisonWithdraw: { belowShare: 0.2, takeShare: 0.2 },
     claimGarrisonFraction: 0.5,
   },
 };

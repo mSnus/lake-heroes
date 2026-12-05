@@ -11,7 +11,7 @@ import { fmtPrice } from '../board/TileCard';
 import { Gold } from '../snippets/Gold';
 import { clearScreen, showScreen } from '../../utils/screenStore';
 import { say, sayLocal } from '../../utils/say';
-import { setTileGarrison } from '../../actions/garrisonTile';
+import { canWithdrawFromGarrison, setTileGarrison } from '../../actions/garrisonTile';
 import { sellTile } from '../../actions/sellTile';
 import { yieldTile, takeTileBack, takeBackCost } from '../../actions/yieldTile';
 import { remainingCapacity, garrisonSlotCapacity, garrisonCapacityForLevel } from '../../game/army';
@@ -72,8 +72,8 @@ export const TileInfoScreen: React.FC<TileInfoScreenProps> = ({
       ),
     totalMilitiaPool
   );
-  // Decreasing an existing garrison is only allowed while physically
-  // standing on the tile — increasing it is always allowed.
+  // Decreasing an existing garrison needs canWithdrawFromGarrison (before the
+  // roll, or standing on the tile) — increasing it is always allowed.
   // onBuy/onSell-style mutations below act directly on `tile`/`player` in
   // place, but this screen is a static `content:` element handed to
   // screenStore once at mount — nothing else re-invokes it, so force a
@@ -81,7 +81,7 @@ export const TileInfoScreen: React.FC<TileInfoScreenProps> = ({
   // (mirrors TavernModal/KingsCastleModal).
   const [, forceRerender] = useState(0);
 
-  const canDecreaseGarrison = gameState.activeTile === tile;
+  const canDecreaseGarrison = canWithdrawFromGarrison(gameState, tile);
   // Default to whatever's already garrisoned, if anything — only fall back
   // to proposing half the pool for a tile that isn't guarded yet.
   const [garrisonAmount, setGarrisonAmount] = useState(() =>

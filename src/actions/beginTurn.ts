@@ -3,7 +3,7 @@ import { gameEvent } from '../utils/events';
 import { say } from '../utils/say';
 import { DRAGON_UNITS_THRESHOLD, offerDragonChallenge, fightDragon } from './fightDragon';
 import { isHeadlessRun } from '../utils/headlessStore';
-import { shouldChallengeDragon } from '../ai/decisions';
+import { shouldChallengeDragon, planGarrisonWithdrawal } from '../ai/decisions';
 import { setEndTurn } from '../utils/endTurnStore';
 import { releasePrisonerOfWar } from './releasePrisonerOfWar';
 import { getPrisonProtectionArtifact } from '../game/artifacts';
@@ -14,6 +14,7 @@ import { buyUnits } from './buyUnits';
 import { planTurnHire, planGarrisonRecruits, pickTilesToTakeBack } from '../ai/botPlans';
 import { takeTileBack } from './yieldTile';
 import { setTileGarrison } from './garrisonTile';
+import { upgradeSquad, maxUpgradable } from './upgradeSquad';
 import { formatArmy } from '../utils/formatArmy';
 import { announce } from '../utils/announce';
 import { setGameMessage } from '../utils/gameMessage';
@@ -50,6 +51,7 @@ export function beginTurn(board: GameState, updateGameState: (board: GameState) 
   board.activePlayer.hasCheckedKingsContractThisTurn = false;
   board.activePlayer.upgradesThisTurn = 0;
   board.activePlayer.garrisonSpentThisTurn = 0;
+  board.activePlayer.tookFromGarrisonsThisTurn = false;
   board.activePlayer.owedToll = 0;
   board.activePlayer.hasSettledTollThisTurn = false;
   board.activePlayer.hasLootedThisTurn = false;
@@ -134,6 +136,17 @@ export function beginTurn(board: GameState, updateGameState: (board: GameState) 
   }
 
   if (board.activePlayer.isComputer) {
+    const player = board.activePlayer;
+    const withdrawal = planGarrisonWithdrawal(board, player);
+    if (withdrawal.length > 0) {
+      announce(player, 'botController.takeFromGarrisons', {
+        amount: withdrawal.reduce((sum, w) => sum + w.amount, 0),
+      });
+      for (const { tile, amount } of withdrawal) setTileGarrison(board, player, tile, tile.garrisonMilitia - amount);
+      player.tookFromGarrisonsThisTurn = true;
+      if (player.isKnight) upgradeSquad(board, maxUpgradable(player, player.militia), updateGameState);
+    }
+
     for (const tile of pickTilesToTakeBack(board, board.activePlayer)) {
       takeTileBack(board, board.activePlayer, tile);
     }

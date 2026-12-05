@@ -107,6 +107,8 @@ export class Player {
    * militia count on every call, which used to make the AI dribble
    * reinforcements onto a tile 1 unit at a time. See ai/decisions.ts. */
   garrisonSpentThisTurn: number;
+  /** A bot pulled units out of its garrisons this turn (see planGarrisonWithdrawal). */
+  tookFromGarrisonsThisTurn: boolean;
   /** Remaining amount still owed toward the current tile's toll (see
    * afterMoveLogic.ts's chargeToll) -- nonzero only while short of funds
    * and partway through selling tiles to cover the rest. */
@@ -165,6 +167,7 @@ export class Player {
     this.isKnight = false;
     this.upgradesThisTurn = 0;
     this.garrisonSpentThisTurn = 0;
+    this.tookFromGarrisonsThisTurn = false;
     this.owedToll = 0;
     this.hasSettledTollThisTurn = false;
     this.hasLootedThisTurn = false;
