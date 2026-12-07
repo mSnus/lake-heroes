@@ -4,6 +4,7 @@ import { showJokerScreen, clearScreen } from '../utils/screenStore';
 import { setEndTurn } from '../utils/endTurnStore';
 import { isHeadlessRun } from '../utils/headlessStore';
 import { grantTile } from '../game/tileOwnership';
+import { atTileLimit } from '../game/tileLimit';
 import { changeFame } from '../utils/fame';
 import { strongestPlayer, weakestPlayer, playerScore } from '../game/score';
 import { checkArtifactProtection, grantArtifact, pickRandomUnownedArtifact } from '../game/artifacts';
@@ -311,7 +312,7 @@ export function handleJoker(
       // Too early for a free Camp/Tower to matter -- gold instead for the
       // game's first few years.
       const earlyGame = currentYear(board) <= REAL_ADVENTURE_MIN_TURNS;
-      const free = earlyGame
+      const free = earlyGame || atTileLimit(board, player)
         ? []
         : board.tiles
             .map((tile, i) => ({ tile, i }))

@@ -274,7 +274,8 @@
     "confirmTakeBack": "Take {tileName} back for {gold}🟡?",
     "yielded": "yielded",
     "abandoned": "🏚️🧟‍♀️",
-    "groupEffect": "Boosted by your {group}"
+    "groupEffect": "Boosted by your {group}",
+    "tileLimitReached": "You already own {max} tiles"
   },
   "tileClaimScreen": {
     "claimedBy": "{player} is now {fame} {gold}",
@@ -410,7 +411,8 @@
     "garrisonTile": "garrison {amount}🧍 at {tileName}",
     "hireWorkers": "hire the free folk",
     "sellResourcesToPayFee": "sell food and arms to pay the fee",
-    "takeFromGarrisons": "take {amount}🧍 back from garrisons"
+    "takeFromGarrisons": "take {amount}🧍 back from garrisons",
+    "discardTile": "give up {saleName} to make room for {tileName}"
   },
   "boardCanvas": {
     "challengeDragon": "Challenge the Dragon"
@@ -455,6 +457,7 @@
       "discoverTitle": "Discover",
       "discoverBody": "new tiles and get rewarded for that",
       "own": "<strong> Own tiles</strong> by defeating their guards — claiming costs no gold; a tile's price still sets its toll, upgrades and sale value. Visiting own tiles brings you {visitGoldMult}x its own income, or {visitUnitsShare}x🧍🏻 from a Tower",
+      "tileLimit": "<strong>At most {maxTiles} tiles</strong> — you can own up to {maxTiles} tiles, yielded ones included. At the limit you can still loot, but to claim a new tile you first have to sell one.",
       "landingOnOpponent": "<strong>Landing on an opponent's tile</strong> — its toll 💰 (half the tile's price) is collected automatically. Once it is paid, you may leave peacefully or fight ⚔️ for revenge; a win razes 🔥 the tile: it loses all upgrades, becomes unowned and cannot be claimed until the next round. If you cannot cover a toll, sell or yield tiles; if that is still not enough, you become a prisoner of war, skip a turn in prison, then receive the King's ransom to continue. If the owner is in prison, there's no toll, and you may raze the tile from its card.",
       "syndicates": "<strong>Syndicates</strong> — own every tile of some group and you form a syndicate: its income is <strong>doubled</strong>",
       "groupEffects": "<strong>Group effects</strong> — owning any Mill makes your food tiles of other groups pay ×1.5, any Crafts tile does the same for other groups' arms tiles, and any Camp for unit tiles (Towers)",

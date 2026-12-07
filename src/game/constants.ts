@@ -7,6 +7,8 @@ export const FEE_MULTIPLIER = 0.5;
 export const TREASURE_BOX_MULTIPLIER = 20;
 export const TILE_COUNT = 28;
 export const MAX_PLAYERS = 6;
+// A player can own at most this many tiles (yielded ones included); beyond it, only loot.
+export const MAX_OWNED_TILES = 9;
 export const REVEAL_GOLD_PER_YEAR = 25; // discovery bonus scales with how many years the game has run
 // A year is this many turns per player -- the shared clock every player
 // moves along at the same rate, counted in go-rounds (board.round, bumped

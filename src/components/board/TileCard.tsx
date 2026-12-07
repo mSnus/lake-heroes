@@ -28,6 +28,8 @@ import { Tower } from '../snippets/Tower';
 import { Militia } from '../snippets/Militia';
 import { showScreen } from '../../utils/screenStore';
 import { useT } from '../../i18n';
+import { atTileLimit } from '../../game/tileLimit';
+import { MAX_OWNED_TILES } from '../../game/constants';
 
 export const fmtPrice = (gold: number, units: number, join: string = ''): string => {
   const hasGold = gold > 0;
@@ -331,8 +333,10 @@ export const TileCard: React.FC<TileCardProps> = ({
   };
 
   const lootAvailable = couldLoot && !!activePlayer && canLoot(activePlayer);
+  const tileLimitReached = !tile.owner && !demoMode && !!gameState && !!activePlayer && atTileLimit(gameState, activePlayer);
   const claimAvailable =
     couldBuy &&
+    !tileLimitReached &&
     tile.isAffordable(activePlayer?.gold ?? 0, activePlayer?.armyPower ?? 0, activePlayer?.fame ?? 1, gameState?.round ?? 0);
 
   const handleRazeClick = (e: React.MouseEvent) => {
@@ -512,7 +516,11 @@ export const TileCard: React.FC<TileCardProps> = ({
                       </div>
                     ) : (
                       <div>
-                        {cantAfford ? (
+                        {tileLimitReached ? (
+                          <div style={{ color: '#ff4444' }}>
+                            {t('tileCard.tileLimitReached', { max: MAX_OWNED_TILES })}
+                          </div>
+                        ) : cantAfford ? (
                           <div style={{ color: '#ff4444' }}>{t('tileCard.cantAfford')}</div>
                         ) : (
                           <div>{t('tileCard.toOwn')}</div>

@@ -15,6 +15,7 @@ import {
   applyGarrisonLoss,
 } from './common';
 import { resolveKingsContractOnClaim } from '../../game/kingsContracts';
+import { makeRoomForClaim } from '../makeRoomForClaim';
 import { recordStatEvent } from '../../game/statistics';
 import { setGameMessage } from '../../utils/gameMessage';
 import { t } from '../../i18n';
@@ -72,6 +73,7 @@ export function resolveTileBattle(
     const lossStr = killed ? t('resolveTileBattle.losingSuffix', { army: killed }) : '';
 
     if (claiming) {
+      makeRoomForClaim(board, attacker, tile);
       grantTile(board, tile, attacker);
       changeFame(attacker, 1);
 

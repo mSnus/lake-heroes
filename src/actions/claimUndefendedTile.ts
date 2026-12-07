@@ -1,5 +1,6 @@
 import { GameState } from '../game/GameState';
 import { grantTile } from '../game/tileOwnership';
+import { makeRoomForClaim } from './makeRoomForClaim';
 import { changeFame } from '../utils/fame';
 import { say, sayInTopic } from '../utils/say';
 import { setEndTurn } from '../utils/endTurnStore';
@@ -27,6 +28,7 @@ export function claimUndefendedTile(
 
   const defender = board.players.find((p) => p.id === tile.owner);
 
+  makeRoomForClaim(board, attacker, tile);
   grantTile(board, tile, attacker);
 
   changeFame(attacker, 1);

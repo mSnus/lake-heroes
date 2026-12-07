@@ -5,7 +5,8 @@ import { CHARACTERS, CharacterConfig, CharacterId } from './characters';
 import { getOverrides } from '../utils/overridesStore';
 import { DRAGON_UNITS_THRESHOLD } from '../actions/fightDragon';
 import { computeAnnualReward, kingsGraceEnded } from '../game/kingsGrace';
-import { playerRawTurnIncome, lootPrize, TileIncome } from '../game/income';
+import { playerRawTurnIncome, lootPrize, TileIncome, tileTurnIncome } from '../game/income';
+import { atTileLimit } from '../game/tileLimit';
 import { UnitTier, remainingCapacity, garrisonSlotCapacity, garrisonCapacityForLevel, computeArmyPower } from '../game/army';
 import type { Route } from '../game/boardPath';
 import { syndicateMultiplier } from '../game/syndicate';
@@ -17,6 +18,7 @@ import {
 } from '../game/constants';
 import { karmaWillingness } from '../utils/karma';
 import { Resource, harvestSellPrice, resourcesGoldValue, tradeResource, unitGoldValue } from '../game/resources';
+import { FOOD_SELL_PRICE, ARMS_SELL_PRICE } from '../game/constants';
 import { yieldRefund } from '../actions/yieldTile';
 
 export function getCharacterConfig(player: Player): CharacterConfig | null {
@@ -66,10 +68,57 @@ function closeToDragonGoalWithoutBuying(board: GameState, player: Player): boole
   return player.armyPower + perLapUnits * 3 >= DRAGON_UNITS_THRESHOLD;
 }
 
+/** A tile's level-3 income in gold: food and arms at the Harvest's sell price, units at a militia's recipe. */
+export function tileIncomeValue(tile: Tile): number {
+  const i = tileTurnIncome(tile, 1, 3);
+  return i.gold + i.food * FOOD_SELL_PRICE + i.arms * ARMS_SELL_PRICE + i.units * unitGoldValue('militia');
+}
+
+/** How a capped bot may weigh one tile against the rest (higher matters more):
+ * - level-3 income on a 1..9 scale between the worst and best in `pool` (the bot's tiles plus the one it's eyeing);
+ * - +5 if the bot owns another tile of its group, +7 if two or more;
+ * - +10 if it's the bot's only producer of food or arms (or would be the first);
+ * - +1 per level already upgraded on a tile the bot owns. */
+export function tileImportance(board: GameState, player: Player, tile: Tile, pool: Tile[]): number {
+  const value = tileIncomeValue(tile);
+  const values = pool.map(tileIncomeValue);
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const incomeScore = hi > lo ? 1 + (8 * (value - lo)) / (hi - lo) : 5;
+  const upgrades = tile.owner === player.id ? tile.level - 1 : 0;
+
+  const others = board.tiles.filter((t): t is Tile => !!t && t !== tile && t.owner === player.id && !t.isYielded);
+  const sameGroup = others.filter((t) => t.group === tile.group).length;
+  const syndicateScore = sameGroup >= 2 ? 7 : sameGroup === 1 ? 5 : 0;
+
+  const unique =
+    (tile.bonusType === 'food' || tile.bonusType === 'arms') && !others.some((t) => t.bonusType === tile.bonusType);
+  return incomeScore + syndicateScore + (unique ? 10 : 0) + upgrades;
+}
+
+/** How much more a new tile must matter than the bot's least important one to be worth the swap. */
+export const TILE_SWAP_MARGIN = 3;
+
+/**
+ * At the tile limit: the owned tile to give up for `candidate`, if the candidate matters more
+ * than the least important one by TILE_SWAP_MARGIN -- else null (keep what it has).
+ */
+export function pickTileToDiscard(board: GameState, player: Player, candidate: Tile): Tile | null {
+  const owned = board.tiles.filter((t): t is Tile => !!t && t.owner === player.id);
+  if (owned.length === 0) return null;
+  const pool = [...owned, candidate];
+  const scored = owned
+    .map((t) => ({ t, score: tileImportance(board, player, t, pool) }))
+    .sort((a, b) => a.score - b.score);
+  return tileImportance(board, player, candidate, pool) > scored[0].score + TILE_SWAP_MARGIN ? scored[0].t : null;
+}
+
 /** Should this bot claim the unowned tile it's standing on? */
 export function shouldClaimTile(player: Player, tile: Tile, board: GameState): boolean {
   const cfg = getCharacterConfig(player);
   if (!cfg) return false;
+  // At the tile limit, only a tile that matters more than its least important one is worth it.
+  if (atTileLimit(board, player) && !pickTileToDiscard(board, player, tile)) return false;
 
   // Warrior/Wizard: if the dragon-challenge goal is only ~3 laps away on
   // current income alone, skip buying tiles that don't complete a syndicate

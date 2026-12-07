@@ -32,6 +32,7 @@ import {
   BATTLE_START_UNITS,
   MILITIA_CAP_BY_FAME,
   RIDER_CAP_BY_FAME,
+  MAX_OWNED_TILES,
 } from '../../game/constants';
 import { formatCost, unitCost } from '../../game/resources';
 import { useAppVersion } from '../../utils/useAppVersion';
@@ -158,6 +159,7 @@ const HelpScreen: React.FC = () => {
                 visitUnitsShare: VISIT_UNITS_SHARE,
               })}
             />
+            <HtmlLi html={t('helpScreen.tiles.tileLimit', { maxTiles: MAX_OWNED_TILES })} />
             <HtmlLi html={t('helpScreen.tiles.landingOnOpponent')} />
             <HtmlLi html={t('helpScreen.tiles.syndicates')} />
             <HtmlLi html={t('helpScreen.tiles.groupEffects')} />
