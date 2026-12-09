@@ -3,6 +3,7 @@ import { GameState } from '../../game/GameState';
 import { useT } from '../../i18n';
 import { useScreen } from '../../utils/screenStore';
 import { useModal } from '../../utils/diceStore';
+import { useTileCardOpen } from '../../utils/tileCardStore';
 import '../../styles/ThoughtBalloon.css';
 
 const THOUGHT_BEFORE_ROLL_MS = 10000;
@@ -11,13 +12,15 @@ const THOUGHT_COUNT = 13;
 
 /** A random thought for a human player who idles: 10s without rolling, or 10s after the roll.
  * One at a time; it goes with the turn, or for the rest of the turn once dismissed.
- * A battle or encounter screen clears it and holds the timer until the screen closes. */
+ * A battle or encounter screen, or the tile card, clears it and holds the timer until closed. */
 export function useIdleThought(board: GameState): { text: string; dismiss: () => void } | null {
   const t = useT();
   const turnKey = `${board.round}-${board.activePlayerIndex}`;
   const { rolling } = useModal();
   const rolled = rolling || board.turnPhase !== 'before-move';
-  const screenOpen = useScreen() !== null;
+  const screen = useScreen();
+  const tileCardOpen = useTileCardOpen();
+  const screenOpen = screen !== null || tileCardOpen;
   const watching = board.gameStarted && !board.harvest && !board.activePlayer?.isComputer && !screenOpen;
   const [thought, setThought] = useState<{ turnKey: string; n: number } | null>(null);
   const [dismissedTurn, setDismissedTurn] = useState<string | null>(null);

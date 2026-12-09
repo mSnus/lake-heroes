@@ -353,6 +353,8 @@ export const TileCard: React.FC<TileCardProps> = ({
     showDice((roll: number) => {
       lootTile(gameState, activePlayer, tile, roll);
       updateGameState(gameState);
+      // Looting is the tile's last action this turn: close the card, as Pass does.
+      gameEvent('displayTile', {});
       provokeZombiesByLoot(gameState, updateGameState);
     });
     startDiceRoll();

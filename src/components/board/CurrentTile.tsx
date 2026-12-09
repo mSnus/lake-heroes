@@ -4,6 +4,7 @@ import { TileCard } from './TileCard';
 import { Tile } from '../../game/Tile';
 import { gameEvent } from '../../utils/events';
 import { canRazeJailedTile } from '../../actions/razeJailedTile';
+import { setTileCardOpen } from '../../utils/tileCardStore';
 
 interface CurrentTileProps {
   gameState: GameState;
@@ -91,6 +92,9 @@ export const CurrentTile: React.FC<CurrentTileProps> = ({ gameState, updateGameS
   React.useEffect(() => {
     if (isVisible) gameEvent('displayPlayer', {});
   }, [isVisible]);
+
+  React.useEffect(() => setTileCardOpen(isVisible), [isVisible]);
+  React.useEffect(() => () => setTileCardOpen(false), []);
 
   const shownTile = isVisible ? (displayedTile ?? currentTile) : null;
   const ownerPlayer = shownTile?.owner
