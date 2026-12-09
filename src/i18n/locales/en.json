@@ -390,7 +390,8 @@
     "noTiles": "You don't own any tiles yet",
     "setGuards": "🛡️ Set guards",
     "neverMind": "✖️ Never mind",
-    "inArmy": "in the army:"
+    "inArmy": "in the army:",
+    "lockedHint": "After the roll, units can only leave the garrison of the tile you're standing on"
   },
   "botController": {
     "decided": "{name} decided to {decision}",

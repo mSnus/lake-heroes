@@ -388,7 +388,8 @@
     "noTiles": "Todavía no posees ninguna casilla",
     "setGuards": "🛡️ Colocar guarniciones",
     "neverMind": "✖️ Cancelar",
-    "inArmy": "en el ejército:"
+    "inArmy": "en el ejército:",
+    "lockedHint": "Después de la tirada, solo puedes sacar unidades de la guarnición de la casilla en la que estás"
   },
   "botController": {
     "decided": "{name} decidió {decision}",

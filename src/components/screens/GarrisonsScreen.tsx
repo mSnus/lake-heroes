@@ -55,6 +55,9 @@ export const GarrisonsScreen: React.FC<GarrisonsScreenProps> = ({ gameState, pla
   const allocated = rows.reduce((sum, { idx, tile }) => sum + (targets[idx] ?? tile.garrisonMilitia), 0);
   const unassigned = totalPool - allocated;
 
+  // After the roll only the tile underfoot can give units back -- say so rather than leave a slider stuck.
+  const someLocked = rows.some(({ tile }) => tile.garrisonMilitia > 0 && !canWithdrawFromGarrison(gameState, tile));
+
   const setRowValue = (idx: number, value: number) =>
     setTargets((prev) => ({ ...prev, [idx]: value }));
 
@@ -85,6 +88,7 @@ export const GarrisonsScreen: React.FC<GarrisonsScreenProps> = ({ gameState, pla
           <Army /> {t('garrisonsScreen.inArmy')} <Militia amount={unassigned} color={player.image} knight={player.isKnight} />
         </div>
       </div>
+      {someLocked && <div className="garrisons-locked-hint">{t('garrisonsScreen.lockedHint')}</div>}
 
       {rows.length === 0 ? (
         <div className="text-message">{t('garrisonsScreen.noTiles')}</div>

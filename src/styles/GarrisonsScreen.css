@@ -14,6 +14,18 @@
   z-index: 5503;
 }
 
+.garrisons-locked-hint {
+  position: relative;
+  z-index: 5503;
+  max-width: 22rem;
+  margin: 0.3rem auto 0;
+  padding: 0 1rem;
+  color: wheat;
+  font-size: 0.85rem;
+  font-style: italic;
+  text-align: center;
+}
+
 /* ArmyScreen's gold/food/arms bar -- wheat on the screen's dark background,
    matching the game's other text here. A resource flagged as blocking a
    hire overrides this with its own red inline style. */
