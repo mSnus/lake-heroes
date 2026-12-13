@@ -74,7 +74,7 @@ export function pickRandomUnownedArtifact(board: GameState, receiver: Player): A
  * of what they are, so every way of receiving one goes through here. */
 export function grantArtifact(player: Player, artifact: Artifact): void {
   player.artifacts.push(artifact.id);
-  if (artifact.id === 'medal-of-honor') player.fame += 5;
+  if (artifact.id === 'medal-of-honor') player.fame += 3;
   if (artifact.id === 'medal-of-distinction') player.fame += 3;
 }
 
