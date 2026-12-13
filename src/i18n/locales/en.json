@@ -185,7 +185,7 @@
     },
     "medal-of-honor": {
       "name": "Medal of Honor",
-      "description": "Grants +5🏆. Keeps the owner from dwelling in Prison."
+      "description": "Grants +3🏆. Keeps the owner from dwelling in Prison."
     },
     "medal-of-distinction": {
       "name": "Medal of Distinction",
@@ -1167,7 +1167,10 @@
     "mapAutoZoomHint": "The map camera zooms in on the active player at the start of their turn.",
     "fogOfWar": "Fog of war",
     "fogOfWarHint": "Tiles start hidden and are only revealed once a player lands on them. Turn off to reveal the whole map from the start.",
-    "saveAndClose": "Save settings"
+    "saveAndClose": "Save settings",
+    "gameLog": "Game log",
+    "logSummary": "Summary",
+    "logDetailed": "Detailed"
   },
   "versionMismatch": {
     "message": "🔄 New version available (you have {running}, server has {latest}) — tap to update",
@@ -1373,5 +1376,15 @@
     "tradeWith": "Trade with {name}",
     "bought": "{playerName} bought {items} from {otherName} for {gold}🟡",
     "sold": "{playerName} sold {items} to {otherName} for {gold}🟡"
+  },
+  "summaryLog": {
+    "took": "took {tiles}",
+    "lostTiles": "lost {tiles}",
+    "gainedArmy": "gained {army}",
+    "lostArmy": "lost {army}",
+    "found": "found the {items}",
+    "joker": "The {event} happened.",
+    "dragonAttack": "The Dragon attacked.",
+    "dragonFight": "Fought the Dragon."
   }
 }

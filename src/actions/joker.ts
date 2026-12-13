@@ -21,6 +21,7 @@ import { Player } from '../game/Player';
 import { currentYear, addYearEffect, NO_INCOME_EFFECT } from '../game/year';
 import { setGameMessage } from '../utils/gameMessage';
 import { t } from '../i18n';
+import { noteTurnEvent } from '../game/turnSummary';
 
 const EVENTS = [
   'Taxes',
@@ -353,6 +354,7 @@ export function handleJoker(
   }
 
   const eventName = t(EVENT_NAME_KEY[event]);
+  noteTurnEvent(t('summaryLog.joker', { event: eventName }));
   say(t('joker.eventLogLine', { eventName, message }), 'info');
   setGameMessage(board, t('joker.eventLogLine', { eventName, message }), true);
   recordStatEvent(board, board.activePlayer, 'joker');

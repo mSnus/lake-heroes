@@ -20,6 +20,7 @@ import { announce } from '../utils/announce';
 import { setGameMessage } from '../utils/gameMessage';
 import { openStream } from '../online/stream';
 import { t } from '../i18n';
+import { startTurnSummary } from '../game/turnSummary';
 
 /**
  * Everything that belongs to the player whose turn is STARTING: their per-turn
@@ -38,6 +39,7 @@ import { t } from '../i18n';
 export function beginTurn(board: GameState, updateGameState: (board: GameState) => void) {
   if (board.turnStarted) return;
   board.turnStarted = true;
+  startTurnSummary(board);
 
   // From here until endTurn, this client's narration is streamed to the other
   // players (online/stream.ts decides whether it is actually ours to narrate).

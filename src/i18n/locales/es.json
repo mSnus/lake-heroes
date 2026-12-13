@@ -185,7 +185,7 @@
     },
     "medal-of-honor": {
       "name": "Medalla al Honor",
-      "description": "Otorga +5🏆. Evita que el propietario more en la Prisión."
+      "description": "Otorga +3🏆. Evita que el propietario more en la Prisión."
     },
     "medal-of-distinction": {
       "name": "Medalla de Distinción",
@@ -1163,7 +1163,10 @@
     "mapAutoZoomHint": "La cámara del mapa se acerca al jugador activo al inicio de su turno.",
     "fogOfWar": "Niebla de guerra",
     "fogOfWarHint": "Las casillas empiezan ocultas y solo se revelan cuando un jugador cae en ellas. Desactívalo para revelar todo el mapa desde el inicio.",
-    "saveAndClose": "Guardar y cerrar"
+    "saveAndClose": "Guardar y cerrar",
+    "gameLog": "Registro del juego",
+    "logSummary": "Resumen",
+    "logDetailed": "Detallado"
   },
   "battleSimScreen": {
     "attacker": "Atacante",
@@ -1346,5 +1349,15 @@
     "tradeWith": "Comerciar con {name}",
     "bought": "{playerName} compró {items} a {otherName} por {gold}🟡",
     "sold": "{playerName} vendió {items} a {otherName} por {gold}🟡"
+  },
+  "summaryLog": {
+    "took": "tomó {tiles}",
+    "lostTiles": "perdió {tiles}",
+    "gainedArmy": "ganó {army}",
+    "lostArmy": "perdió {army}",
+    "found": "encontró {items}",
+    "joker": "Sucedió: {event}.",
+    "dragonAttack": "El Dragón atacó.",
+    "dragonFight": "Luchó contra el Dragón."
   }
 }

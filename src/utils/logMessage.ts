@@ -8,4 +8,6 @@ export interface LogMessage {
   /** Same topic and actor as the previous line: merged into it (see App.tsx). */
   topic?: string;
   actor?: string;
+  /** A line of the turn summary (see game/turnSummary.ts), shown when the log is set to summary. */
+  summary?: boolean;
 }

@@ -78,6 +78,12 @@ export function say(message: ToastContent, level: SayLevel = 'info', group?: Log
   }
 }
 
+/** A turn summary line (see game/turnSummary.ts) -- logged alongside, not instead of, the detailed log. */
+export function logSummary(message: string): void {
+  if (isHeadlessRun()) return;
+  gameEvent('logMessage', { message, level: 'info', timestamp: Date.now(), summary: true });
+}
+
 /**
  * Tell the OTHER players something, without toasting it here.
  *

@@ -5,6 +5,7 @@ import { ArmyLoss, BattleResolution, BattleOutcome, logBattleSummary, tallyArmy,
 import { recordStatEvent } from '../../game/statistics';
 import { setGameMessage } from '../../utils/gameMessage';
 import { t } from '../../i18n';
+import { noteTurnEvent } from '../../game/turnSummary';
 
 /**
  * Resolve the dragon challenge.
@@ -23,6 +24,7 @@ export function resolveDragonBattle(
   const goldBefore = attacker.gold;
 
   recordStatEvent(board, attacker, 'dragon');
+  noteTurnEvent(t('summaryLog.dragonFight'));
 
   let message = '';
   let victoryBg = false;

@@ -20,6 +20,8 @@ export interface AppSettings {
    * on them. Disabling this reveals every tile from the start of a new
    * game. Unrelated to the fog screen-transition wipe (transitionStore.ts). */
   disableFogOfWar: boolean;
+  /** Which log the drawer shows: one line per turn, or every message. Both are always collected. */
+  logMode: 'summary' | 'detailed';
 }
 
 // autoEndTurn/mapAutoZoom default true (preserve today's always-on
@@ -31,6 +33,7 @@ export const SETTINGS_DEFAULTS: AppSettings = {
   onlyAiBattles: false,
   mapAutoZoom: true,
   disableFogOfWar: false,
+  logMode: 'detailed',
 };
 
 const STORAGE_KEY = 'app-settings';
@@ -43,6 +46,7 @@ function sanitize(raw: Partial<AppSettings> | null | undefined): AppSettings {
     onlyAiBattles: !!merged.onlyAiBattles,
     mapAutoZoom: !!merged.mapAutoZoom,
     disableFogOfWar: !!merged.disableFogOfWar,
+    logMode: merged.logMode === 'summary' ? 'summary' : 'detailed',
   };
 }
 

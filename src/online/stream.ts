@@ -87,7 +87,8 @@ if (typeof window !== 'undefined') {
     const d = (e as CustomEvent).detail as LogMessage;
     // 'debug' is per-roll chatter and never toasts anywhere, so there is no
     // point paying to ship it.
-    if (d?.message && d.level !== 'debug') {
+    // Summary lines travel with the turn's envelope instead (it keeps their flag).
+    if (d?.message && d.level !== 'debug' && !d.summary) {
       queue({ kind: 'toast', level: d.level, message: d.message });
     }
   });

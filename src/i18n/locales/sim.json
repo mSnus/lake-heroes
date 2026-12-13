@@ -182,7 +182,7 @@
     },
     "medal-of-honor": {
       "name": "Medal of Honor",
-      "description": "Grants +5🏆. Keeps the owner from dwelling in Prison."
+      "description": "Grants +3🏆. Keeps the owner from dwelling in Prison."
     },
     "medal-of-distinction": {
       "name": "Medal of Distinction",
@@ -1318,5 +1318,15 @@
     "tradeWith": "Trade with {name}",
     "bought": "{playerName} bought {items} from {otherName} for {gold}🟡",
     "sold": "{playerName} sold {items} to {otherName} for {gold}🟡"
+  },
+  "summaryLog": {
+    "took": "took {tiles}",
+    "lostTiles": "lost {tiles}",
+    "gainedArmy": "gained {army}",
+    "lostArmy": "lost {army}",
+    "found": "found the {items}",
+    "joker": "The {event} happened.",
+    "dragonAttack": "The Dragon attacked.",
+    "dragonFight": "Fought the Dragon."
   }
 }

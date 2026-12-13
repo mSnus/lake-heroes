@@ -34,6 +34,18 @@ const SettingsScreen: React.FC = () => {
         </div>
 
         <div className="settings-field">
+          <label>{t('settingsScreen.gameLog')}</label>
+          <select
+            className="settings-language-select"
+            value={settings.logMode}
+            onChange={(e) => setSettings({ logMode: e.target.value as 'summary' | 'detailed' })}
+          >
+            <option value="summary">{t('settingsScreen.logSummary')}</option>
+            <option value="detailed">{t('settingsScreen.logDetailed')}</option>
+          </select>
+        </div>
+
+        <div className="settings-field">
           <label className="settings-toggle-label">
             <input
               type="checkbox"

@@ -82,6 +82,20 @@ import StatsScreen from './components/menu/StatsScreen';
 /** Most recent game-log entries kept (and persisted). A full game produces
  * thousands of messages, which would eventually blow localStorage's quota. */
 const MAX_LOG_MESSAGES = 500;
+const MAX_SUMMARY_LINES = 300;
+
+/** Oldest lines fall off first, the detailed log and the turn summary each within its own cap. */
+function trimLog(log: LogMessage[]): LogMessage[] {
+  const summaries = log.filter((e) => e.summary).length;
+  let dropSummary = Math.max(0, summaries - MAX_SUMMARY_LINES);
+  let dropDetailed = Math.max(0, log.length - summaries - MAX_LOG_MESSAGES);
+  if (!dropSummary && !dropDetailed) return log;
+  return log.filter((e) => {
+    if (e.summary && dropSummary > 0) return dropSummary-- <= 0;
+    if (!e.summary && dropDetailed > 0) return dropDetailed-- <= 0;
+    return true;
+  });
+}
 
 const LEVEL_RANK: Record<string, number> = { debug: 0, default: 1, info: 2, success: 3, warning: 4, error: 5 };
 
@@ -160,7 +174,7 @@ function App() {
       const detail = (e as CustomEvent).detail as LogMessage;
       // Capped so a long game can't grow the log past what localStorage will
       // hold -- the oldest entries fall off the front.
-      setGameLog((prev) => mergeLogEntry(prev, detail).slice(-MAX_LOG_MESSAGES));
+      setGameLog((prev) => trimLog(mergeLogEntry(prev, detail)));
     };
 
     // Both names: sayLocal() dispatches its own so the online streamer can

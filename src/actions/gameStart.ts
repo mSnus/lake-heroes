@@ -6,6 +6,7 @@ import { FOOD_START, ARMS_START } from '../game/constants';
 import { gameEvent } from '../utils/events';
 import { setGameMessage } from '../utils/gameMessage';
 import { t } from '../i18n';
+import { startTurnSummary } from '../game/turnSummary';
 
 export function gameStart(
   gameState: GameState | null,
@@ -26,6 +27,7 @@ export function gameStart(
   gameState.gameStarted = true;
   setGameMessage(gameState, t('gameStart.message'));
 
+  startTurnSummary(gameState);
   updateGameState(gameState);
 
   gameEvent('displayTile', {});

@@ -182,7 +182,7 @@
     },
     "medal-of-honor": {
       "name": "Медаль почёта",
-      "description": "Даёт +5🏆. Позволяет владельцу не сидеть в Тюрьме."
+      "description": "Даёт +3🏆. Позволяет владельцу не сидеть в Тюрьме."
     },
     "medal-of-distinction": {
       "name": "Медаль отличия",
@@ -1160,7 +1160,10 @@
     "mapAutoZoomHint": "Камера карты приближается к активному игроку в начале его хода.",
     "fogOfWar": "Туман войны",
     "fogOfWarHint": "Клетки изначально скрыты и открываются, когда на них попадает игрок. Отключите, чтобы сразу видеть всю карту.",
-    "saveAndClose": "Сохранить и закрыть"
+    "saveAndClose": "Сохранить и закрыть",
+    "gameLog": "Журнал игры",
+    "logSummary": "Кратко",
+    "logDetailed": "Подробно"
   },
   "battleSimScreen": {
     "attacker": "Атакующий",
@@ -1343,5 +1346,15 @@
     "tradeWith": "Торговать с {name}",
     "bought": "{playerName} купил(а) {items} у {otherName} за {gold}🟡",
     "sold": "{playerName} продал(а) {items} игроку {otherName} за {gold}🟡"
+  },
+  "summaryLog": {
+    "took": "занял(а) {tiles}",
+    "lostTiles": "потерял(а) {tiles}",
+    "gainedArmy": "получил(а) {army}",
+    "lostArmy": "потерял(а) {army}",
+    "found": "нашёл(ла) {items}",
+    "joker": "Случилось: {event}.",
+    "dragonAttack": "Напал Дракон.",
+    "dragonFight": "Бой с Драконом."
   }
 }

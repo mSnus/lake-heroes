@@ -6,6 +6,8 @@ import { pushTurn } from '../online/sync';
 import { closeStream } from '../online/stream';
 import { closeTopic } from '../utils/say';
 import { checkGoldFame } from '../utils/goldFame';
+import { finishTurnSummary } from '../game/turnSummary';
+import { logSummary } from '../utils/say';
 
 export function endTurn(board: GameState | null, updateGameState: (board: GameState) => void) {
   if (!board) return;
@@ -13,6 +15,10 @@ export function endTurn(board: GameState | null, updateGameState: (board: GameSt
   console.log('Action: end turn for', board.activePlayer.name);
   closeTopic();
   checkGoldFame(board.activePlayer);
+  if (!board.harvest) {
+    const summary = finishTurnSummary(board);
+    if (summary) logSummary(summary);
+  }
 
   // Snapshot the outgoing player's stats -- but only if they actually took a
   // real turn. board.skippingTurn still reflects the PREVIOUS call's outcome

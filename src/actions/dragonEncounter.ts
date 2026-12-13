@@ -23,6 +23,7 @@ import { shouldChallengeDragon } from '../ai/decisions';
 import { announce } from '../utils/announce';
 import { t } from '../i18n';
 import { playerSpanHtml } from '../utils/html';
+import { noteTurnEvent } from '../game/turnSummary';
 
 const ENCOUNTER_CHANCE = 1 / 12;
 const MAX_ENCOUNTERS_PER_YEAR = 1;
@@ -170,6 +171,7 @@ function handleWeakPlayerAttack(
   onContinue: () => void
 ) {
   const player = board.activePlayer;
+  noteTurnEvent(t('summaryLog.dragonAttack'));
 
   const protection = checkArtifactProtection(player, 'dragon-attack');
   if (protection.saved) {
