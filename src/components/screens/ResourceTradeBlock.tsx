@@ -169,7 +169,12 @@ export const ResourceTradeBlock: React.FC<ResourceTradeBlockProps> = ({
       {mode !== 'exchange' &&
         RESOURCES.map((r) => (
           <div key={r} className="hire-row">
-            <div className="hire-row-name">{resourceLabel(r, '')}</div>
+            <div className="hire-row-name harvest-exchange-from">
+              {resourceLabel(r, '')}
+              <span className="harvest-exchange-rate">
+                <Gold amount={mode === 'buy' ? buyPrice(r) : sellPrice(r)} />
+              </span>
+            </div>
             <DecoratedSlider
               min={0}
               max={maxFor(r)}

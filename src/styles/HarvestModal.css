@@ -92,11 +92,17 @@
   display: flex;
   align-items: center;
   gap: 0.15rem;
+  margin-right: 1rem;
 }
 
+/* The rate (exchange) or unit price (buy/sell), styled like the amount label at the row's end. */
 .harvest-exchange-rate {
-  font-size: 0.7rem;
-  opacity: 0.75;
+  display: inline-flex;
+  align-items: center;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: 'HeroesTextured';
+  color: wheat;
 }
 
 .harvest-trade {
