@@ -106,7 +106,9 @@ export const OwnedTiles: React.FC<Props> = ({ gameState, updateGameState, disabl
           })
         )}
         {Array.from({ length: Math.max(0, MAX_OWNED_TILES - totalOwned) }, (_, i) => (
-          <span key={`free-${i}`} className="owned-tiles-dot owned-tiles-dot--free" />
+          <span key={`free-${i}`} className="owned-tiles-dot owned-tiles-dot--free">
+            {totalOwned + i + 1}
+          </span>
         ))}
       </div>
 
