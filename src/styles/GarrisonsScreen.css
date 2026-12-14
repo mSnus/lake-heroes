@@ -150,3 +150,11 @@
   flex-direction: column;
   gap: 0.5rem;
 }
+
+/* Shares every militia out evenly over the tiles (fills the sliders; Set guards applies). */
+.garrisons-distribute {
+  position: relative;
+  z-index: 5503;
+  width: auto;
+  margin: 0.4rem auto 0;
+}

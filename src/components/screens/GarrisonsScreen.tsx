@@ -61,6 +61,28 @@ export const GarrisonsScreen: React.FC<GarrisonsScreenProps> = ({ gameState, pla
   const setRowValue = (idx: number, value: number) =>
     setTargets((prev) => ({ ...prev, [idx]: value }));
 
+  // Every militia, army and garrisons alike, shared out as evenly as the tiles allow: no tile
+  // above its capacity, a locked one never below what it holds; odd units go to the smallest.
+  const distribute = () => {
+    const bounds = rows.map(({ idx, tile }) => ({
+      idx,
+      min: canWithdrawFromGarrison(gameState, tile) ? 0 : tile.garrisonMilitia,
+      max: maxMilitiaFor(tile),
+    }));
+    const next: Record<number, number> = {};
+    for (const b of bounds) next[b.idx] = b.min;
+    let left = totalPool - bounds.reduce((sum, b) => sum + b.min, 0);
+    while (left > 0) {
+      const open = bounds.filter((b) => next[b.idx] < b.max);
+      if (!open.length) break;
+      const smallest = open.reduce((a, b) => (next[b.idx] < next[a.idx] ? b : a));
+      next[smallest.idx]++;
+      left--;
+    }
+
+    setTargets(next);
+  };
+
   const handleApply = () => {
     // Decreases first, so the units they free are there for the increases to draw from.
     const change = (r: { idx: number; tile: Tile }) => (targets[r.idx] ?? r.tile.garrisonMilitia) - r.tile.garrisonMilitia;
@@ -82,6 +104,12 @@ export const GarrisonsScreen: React.FC<GarrisonsScreenProps> = ({ gameState, pla
       <div className="text-title" style={{ marginBottom: '0' }}>
         {t('garrisonsScreen.title')}
       </div>
+
+      {rows.length > 0 && (
+        <button className="tile-card-button tile-card-small-button garrisons-distribute" onClick={distribute}>
+          🔢 {t('garrisonsScreen.distribute')}
+        </button>
+      )}
 
       <div className="garrisons-army">
         <div className="garrisons-army-side">

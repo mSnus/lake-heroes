@@ -389,7 +389,8 @@
     "setGuards": "🛡️ Colocar guarniciones",
     "neverMind": "✖️ Cancelar",
     "inArmy": "en el ejército:",
-    "lockedHint": "Después de la tirada, solo puedes sacar unidades de la guarnición de la casilla en la que estás"
+    "lockedHint": "Después de la tirada, solo puedes sacar unidades de la guarnición de la casilla en la que estás",
+    "distribute": "Repartir"
   },
   "botController": {
     "decided": "{name} decidió {decision}",
