@@ -1360,5 +1360,18 @@
     "joker": "Sucedió: {event}.",
     "dragonAttack": "El Dragón atacó.",
     "dragonFight": "Luchó contra el Dragón."
+  },
+  "victory": {
+    "heading": "¡Gloriosa victoria!",
+    "congrats": "¡Enhorabuena, {title} {player}!",
+    "summary": "Conquistaste la Isla del Dragón en {years} años, alcanzando una fama de {fame} y una riqueza de {wealth}.",
+    "again": "¿Te atreves a intentarlo otra vez?",
+    "titles": {
+      "t1": "poderoso",
+      "t2": "magnífico",
+      "t3": "brillante",
+      "t4": "fabuloso",
+      "t5": "glorioso"
+    }
   }
 }

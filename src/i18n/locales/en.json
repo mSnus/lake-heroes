@@ -1387,5 +1387,18 @@
     "joker": "The {event} happened.",
     "dragonAttack": "The Dragon attacked.",
     "dragonFight": "Fought the Dragon."
+  },
+  "victory": {
+    "heading": "Glorious victory!",
+    "congrats": "Congratulations {title} {player}!",
+    "summary": "You owned the Dragon Island in {years} years, reaching fame of {fame} and wealth of {wealth}.",
+    "again": "Dare to try once more?",
+    "titles": {
+      "t1": "mighty",
+      "t2": "magnificent",
+      "t3": "brilliant",
+      "t4": "fabulous",
+      "t5": "glorious"
+    }
   }
 }

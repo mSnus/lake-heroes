@@ -19,7 +19,6 @@ import { buildBoardFromTemplates, SavedGameState } from './game/TileSet';
 import { rehydrateGameState } from './game/rehydrate';
 import { isLocalTurn, isLocalHuman } from './game/seats';
 import { showHarvestScreen } from './actions/harvest';
-import { unitGoldValue } from './game/resources';
 import { clearOnlineSession } from './online/onlineStore';
 import { useLiveFeed, resetLiveFeed } from './online/liveFeedStore';
 import { resetRemoteMove } from './online/remoteMoveStore';
@@ -67,7 +66,6 @@ import { BattleScreen } from './components/screens/BattleScreen';
 import NewGameModal, { LAST_SETUP_KEY } from './components/screens/NewGameModal';
 import { rollAndMove } from './actions/rollAndMove';
 import { DRAGON_GOLD } from './game/constants';
-import { STARS_TO_WIN } from './utils/stars';
 import { getOverrides } from './utils/overridesStore';
 import { getSettings } from './utils/settingsStore';
 import { resetEndTurn, setEndTurn } from './utils/endTurnStore';
@@ -78,6 +76,9 @@ import FogTransition from './components/screens/FogTransition';
 import { ScreenRenderer } from './components/screens/ScreenRenderer';
 import { DecoratedButton } from './components/ui/DecoratedButton';
 import StatsScreen from './components/menu/StatsScreen';
+import { tJsx } from './i18n/tJsx';
+import { totalWealth } from './game/wealth';
+import { currentYear } from './game/yearCore';
 
 /** Most recent game-log entries kept (and persisted). A full game produces
  * thousands of messages, which would eventually blow localStorage's quota. */
@@ -732,15 +733,12 @@ function App() {
           // the tile owner who took the prisoner, not necessarily them.
           const winner = gameState.players.find((p) => p.id === gameState.winner) ?? gameState.activePlayer;
           const isDragonWin = (gameState.winCondition ?? 'dragon') === 'dragon';
-          const tilesGold = winner.ownedTiles.reduce((sum, idx) => {
-            const t = gameState.tiles[idx];
-            return t && t.owner === winner.id ? sum + t.currentPrice.gold : sum;
-          }, 0);
-          const armyGold = winner.militia * unitGoldValue('militia') + winner.riders * unitGoldValue('riders');
           // The Dragon's hoard is part of the victory tally only when it's
           // actually the thing that was won -- a stars win never saw it.
-          const totalGold = winner.gold + tilesGold + armyGold + (isDragonWin ? DRAGON_GOLD : 0);
-          const years = winner.circles;
+          const totalGold = totalWealth(gameState, winner) + (isDragonWin ? DRAGON_GOLD : 0);
+          const years = currentYear(gameState);
+          // Stable through re-renders: one honorific per finished game.
+          const honorific = t(`victory.titles.t${((gameState.turns + winner.id) % 5) + 1}`);
 
           return (
             <div
@@ -760,7 +758,7 @@ function App() {
                 padding: '24px',
               }}
             >
-              <div className="text-title">Glorious victory!</div>
+              <div className="text-title">{t('victory.heading')}</div>
               <div
                 style={{
                   fontSize: '1.5rem',
@@ -770,38 +768,30 @@ function App() {
                   fontFamily: 'HeroesTextured',
                 }}
               >
-                {isDragonWin ? (
-                  <>
-                    Oh mighty <PlayerLabel player={winner} />,<br />
-                    it took you {years} years to slain that dragon!
-                    <br />
-                    <i style={{ fontSize: '0.8rem', fontFamily: 'HeroesTextured' }}>
-                      Boromir would do it in only {years - 1}...
-                    </i>
-                  </>
-                ) : (
-                  <>
-                    Oh mighty <PlayerLabel player={winner} />,<br />
-                    {STARS_TO_WIN} prisoners of war taken in {years} years have won you the realm!
-                  </>
-                )}
+                {tJsx('victory.congrats', { title: honorific, player: <PlayerLabel player={winner} /> })}
                 <br />
                 <br />
-                You leave that kingdom <br />
-                with a fame of {winner.fame}🏆 and <Gold amount={totalGold.toLocaleString()} />
+                {tJsx('victory.summary', {
+                  years,
+                  fame: `${winner.fame}🏆`,
+                  wealth: <Gold amount={totalGold.toLocaleString()} />,
+                })}
                 <br />
                 <br />
-                Congratulations! Time for a new challenge!
+                {t('victory.again')}
               </div>
               <div
-                style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}
+                style={{ display: 'flex', columnGap: '1rem', rowGap: 0, flexWrap: 'wrap', justifyContent: 'center' }}
               >
+                {/* Each plank sits ~19px inside its button box; -11px a side leaves 1rem between stacked planks. */}
                 <DecoratedButton
+                  style={{ margin: '-11px 0' }}
                   onClick={() => showScreen({ content: <StatsScreen gameState={gameState} /> })}
                 >
                   Player Stats 📈
                 </DecoratedButton>
                 <DecoratedButton
+                  style={{ margin: '-11px 0' }}
                   onClick={() => {
                     const previousPlayers = gameState ? setupFromPlayers(gameState.players) : undefined;
                     halt();
@@ -821,7 +811,7 @@ function App() {
                     });
                   }}
                 >
-                  New Game
+                  👑 New Game
                 </DecoratedButton>
               </div>
             </div>
