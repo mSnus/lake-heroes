@@ -90,6 +90,10 @@ export const TILE_BASE_INCOME = 40;
 // Multiplier on TILE_BASE_UPGRADE's normal rate for the final upgrade (to
 // level 3). At 1 the last upgrade costs the same rate as level 2.
 export const LEVEL_3_UPGRADE_MULT = 1;
+// Levels 2 and 3 cost this much more to reach than their base coefficients say...
+export const UPGRADE_PRICE_MULT = 1.5;
+// ...and pay this much more income, so upgrading is a bigger but better investment.
+export const UPGRADE_INCOME_MULT = 2;
 // Gold-type tile bonuses (Mills/Farms/Fields/Traders income) are cut by 35%
 // off their raw TILE_BASE_INCOME-scaled value -- a deliberate income nerf
 // independent of TILE_BASE_PRICE, which stays at its full value for

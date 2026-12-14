@@ -16,18 +16,19 @@ The "price at its current level" is:
 - **Level 1:** the claim price.
 - **Levels 2 and 3:** the cost of that upgrade alone, not the total paid so far.
 
-The `max` with the claim price only matters where a level-2 upgrade costs less than the claim (Farms, Fields, Traders).
+Upgrades to levels 2 and 3 cost 1.5× their base coefficients (`UPGRADE_PRICE_MULT`), so every upgrade now costs at least the claim price and the `max` is only a safeguard.
 
 | Group | Level 1 | Level 2 | Level 3 |
 |---|---|---|---|
-| Fields | 15–35🟡 | 30–35🟡 | 60🟡 |
-| Farms | 20–40🟡 | 30–40🟡 | 60–80🟡 |
-| Traders | 25–45🟡 | 30–45🟡 | 60🟡 |
-| Mills, Mines | 30–40🟡 | 60–85🟡 | 110–150🟡 |
-| Camps, Crafts | 40–60🟡 | 75🟡 | 150🟡 |
-| Towers | 60–100🟡 | 75–100🟡 | 150🟡 |
+| Fields | 15–35🟡 | 45🟡 | 90🟡 |
+| Farms | 20–40🟡 | 45–60🟡 | 90–120🟡 |
+| Traders | 25–45🟡 | 45🟡 | 90🟡 |
+| Mills, Mines | 30–40🟡 | 90–130🟡 | 165–225🟡 |
+| Camps | 40–60🟡 | 110🟡 | 225🟡 |
+| Crafts | 40–60🟡 | 60–110🟡 | 120–225🟡 |
+| Towers | 60–100🟡 | 110🟡 | 225🟡 |
 
-For example, the Wheat Field charges 15 / 30 / 60🟡 and the Gold mine 40 / 85 / 150🟡. Prices, and so tolls, are multiples of 5 (`roundGold`).
+For example, the Wheat Field charges 15 / 45 / 90🟡 and the Gold mine 40 / 130 / 225🟡. Prices, and so tolls, are multiples of 5 (`roundGold`).
 
 Prices come from each tile's coefficients in `src/settings/tiles.json`, times a base of 10🟡 for level 1 and 20🟡 for upgrades (`TILE_BASE_PRICE`, `TILE_BASE_UPGRADE`).
 

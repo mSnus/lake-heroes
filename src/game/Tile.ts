@@ -1,4 +1,4 @@
-import { BONUS_GOLD_RATIO, TURN_INCOME_RATIO, GOLD_TILE_INCOME_MULT, FEE_MULTIPLIER, LEVEL_3_UPGRADE_MULT, ANNUAL_DEFAULT_GOLD_MULT, FORTIFIED_TILE_GROUPS } from './constants';
+import { BONUS_GOLD_RATIO, TURN_INCOME_RATIO, GOLD_TILE_INCOME_MULT, FEE_MULTIPLIER, LEVEL_3_UPGRADE_MULT, ANNUAL_DEFAULT_GOLD_MULT, FORTIFIED_TILE_GROUPS, UPGRADE_PRICE_MULT, UPGRADE_INCOME_MULT } from './constants';
 import { getOverrides } from '../utils/overridesStore';
 import groups from '../settings/groups.json';
 import { computeArmyPower, remainingCapacity, garrisonSlotCapacity, garrisonSlotsForLevel, UNIT_POWER, isBanzaiAttack } from './army';
@@ -182,7 +182,7 @@ export class Tile implements TileJSON {
     for (const key of Object.keys(this._priceCoeffs)) {
       const lvl = Number(key);
       const goldBase = lvl <= 1 ? ov.tileBasePrice : lvl >= 3 ? upgradeBase * LEVEL_3_UPGRADE_MULT : upgradeBase;
-      out[lvl] = this._priceCoeffs[lvl] * goldBase;
+      out[lvl] = lvl >= 2 ? roundGold(this._priceCoeffs[lvl] * goldBase * UPGRADE_PRICE_MULT) : this._priceCoeffs[lvl] * goldBase;
     }
 
     return out;
@@ -203,7 +203,8 @@ export class Tile implements TileJSON {
       const lvl = Number(key);
       const raw = this._bonusCoeffs[lvl] * incomeBase;
       const goldMult = this.bonusType === 'gold' ? GOLD_TILE_INCOME_MULT : 1;
-      out[lvl] = isGold ? Math.round((raw * BONUS_GOLD_RATIO * TURN_INCOME_RATIO) / 5) * 5 * goldMult : raw;
+      const levelMult = lvl >= 2 ? UPGRADE_INCOME_MULT : 1;
+      out[lvl] = (isGold ? Math.round((raw * BONUS_GOLD_RATIO * TURN_INCOME_RATIO) / 5) * 5 * goldMult : raw) * levelMult;
     }
 
     return out;
