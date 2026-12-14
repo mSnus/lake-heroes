@@ -7,7 +7,6 @@ import { Fade } from './Fade';
 import { SpriteCircleIcon } from '../snippets/SpriteCircleIcon';
 import { PlayerLabel } from '../snippets/PlayerLabel';
 import { Gold } from '../snippets/Gold';
-import { Fame } from '../snippets/Fame';
 import { Militia } from '../snippets/Militia';
 import { Rider } from '../snippets/Rider';
 import { Tower } from '../snippets/Tower';
@@ -203,18 +202,24 @@ export const TollScreen: React.FC<TollScreenProps> = ({
           <br />
           <Militia amount={player.militia} color={player.image} knight={player.isKnight} />
           {player.riders > 0 && <Rider amount={player.riders} color={player.image} />}
-          <Fame amount={player.fame} />
-          {goldBefore !== undefined && (
-            <>
-              <span className="gold-struck">
-                <Gold amount={goldBefore} />
-              </span>{' '}
-              →{' '}
-            </>
-          )}
-          <Gold amount={player.gold} />
           <br />
-          {tJsx('screenRenderer.wasForcedToPay', { amount: <Gold amount={fee} /> })}
+          {tJsx('screenRenderer.wasForcedToPay', {
+            amount: (
+              <>
+                <br />
+                <Gold amount={fee} />
+                {goldBefore !== undefined && (
+                  <>
+                    {' '}(
+                    <span className="gold-struck">
+                      <Gold amount={goldBefore} />
+                    </span>{' '}
+                    → <Gold amount={player.gold} />)
+                  </>
+                )}
+              </>
+            ),
+          })}
           <br />
           {owner &&
             tJsx('screenRenderer.toOwner', {
@@ -273,10 +278,10 @@ export const TollScreen: React.FC<TollScreenProps> = ({
           </div>
         ) : (
           <div className="game-menu pay-or-fight-grid" style={{ '--pay-or-fight-cols': 2 } as React.CSSProperties}>
-            <DecoratedButton onClick={handleGoWithPeace}>{t('afterMoveLogic.goWithPeace')}</DecoratedButton>
             <DecoratedButton disabled={!canFight} onClick={handleRevenge}>
               {t('afterMoveLogic.revenge')}
             </DecoratedButton>
+            <DecoratedButton onClick={handleGoWithPeace}>{t('afterMoveLogic.goWithPeace')}</DecoratedButton>
           </div>
         )}
       </div>
