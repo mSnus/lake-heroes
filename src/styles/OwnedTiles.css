@@ -17,8 +17,19 @@
   gap: 6px;
   /* Room for the 👑/🔔 badges hanging below the squares. */
   row-gap: 10px;
-  padding-bottom: 6px;
-  width: 100%;
+  /* Hugs its squares; the border is there all along, so turning it gold doesn't shift anything. */
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 4px 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+/* Every tile slot taken: the player is at the tile limit. */
+.owned-tiles-dots--full {
+  border-color: #d4a017;
 }
 
 .owned-tiles-dot {

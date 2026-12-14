@@ -88,7 +88,7 @@ export const OwnedTiles: React.FC<Props> = ({ gameState, updateGameState, disabl
       {/* A quick-glance summary of the portfolio as MAX_OWNED_TILES slots: one dot per owned
           tile, in the same group order as the cards below and in its group's colour, then the
           empty slots still free. */}
-      <div className="owned-tiles-dots">
+      <div className={'owned-tiles-dots' + (totalOwned >= MAX_OWNED_TILES ? ' owned-tiles-dots--full' : '')}>
         {grouped.flatMap((bucket) =>
           bucket.items.map(({ tile, idx }) => {
             const badge = tile.isYielded ? '👑' : isUpgradable(tile, activePlayer.gold ?? 0) ? '🔔' : null;
