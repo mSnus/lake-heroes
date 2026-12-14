@@ -35,6 +35,15 @@
   align-items: center;
 }
 
+/* A slot still free under the tile limit. */
+.owned-tiles-dot--free {
+  cursor: default;
+  background: #fff;
+  border: 1px solid #999;
+  box-shadow: none;
+  box-sizing: border-box;
+}
+
 /* 👑 yielded / 🔔 upgradable: hung 2/3 of the way down, so it pokes out below the square. */
 .owned-tiles-dot-badge {
   position: absolute;
