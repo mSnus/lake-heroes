@@ -3,9 +3,12 @@ import type { BoardMap } from '../../game/mapgen/generateMap';
 import { piecesFor } from '../../game/mapgen/roads';
 import { dragonLair } from './mapGeometry';
 
-const SCENERY_DIR = 'assets/scenery/summer';
-// Scenery art: a 256px tile at (291, 600) inside a 1024px canvas, as % background-position.
-const SCENERY_POSITION = `${((291 / 256) * 100) / 3}% ${((600 / 256) * 100) / 3}%`;
+const SCENERY_DIR = 'assets/scenery';
+
+/** A square's art; winter lies over summer, which shows until the winter image has loaded. */
+const sceneryImage = (name: string, winter: boolean) =>
+  (winter ? ['winter', 'summer'] : ['summer']).map((dir) => `url(${SCENERY_DIR}/${dir}/${name}.png)`).join(', ');
+
 // Scenery for empty cells, with its share; road cells and the lake sit on plain grass.
 const SCENERY: [string, number][] = [
   ['grass', 0.45],
@@ -35,8 +38,8 @@ function scenery(roll: number): string {
   return SCENERY[0][0];
 }
 
-/** A generated board: summer scenery on every cell, the dragon's lake, and road images drawn over them. */
-export const RoadMap: React.FC<{ map: BoardMap }> = ({ map }) => {
+/** A generated board: scenery on every cell (snowy in winter), the dragon's lake, and road images drawn over them. */
+export const RoadMap: React.FC<{ map: BoardMap; winter: boolean }> = ({ map, winter }) => {
   const lair = dragonLair(map);
   const salt = map.cells.reduce((sum, m, i) => sum + m * (i + 1), 0) % 997;
   const cellW = 100 / map.cols;
@@ -61,8 +64,7 @@ export const RoadMap: React.FC<{ map: BoardMap }> = ({ map }) => {
               // 1px of overlap hides sub-pixel seams between neighbouring squares.
               width: `calc(${cellW}% + 1px)`,
               height: `calc(${cellH}% + 1px)`,
-              backgroundImage: `url(${SCENERY_DIR}/${name}.png)`,
-              backgroundPosition: SCENERY_POSITION,
+              backgroundImage: sceneryImage(name, winter),
             }}
           />
         );
@@ -70,7 +72,7 @@ export const RoadMap: React.FC<{ map: BoardMap }> = ({ map }) => {
 
       <img
         className="map-lake"
-        src={`${SCENERY_DIR}/dragon_2x3.png`}
+        src={`${SCENERY_DIR}/summer/dragon_2x3.png`}
         alt=""
         draggable={false}
         style={{

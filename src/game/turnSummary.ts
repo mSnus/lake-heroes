@@ -45,6 +45,11 @@ export function startTurnSummary(board: GameState): void {
   };
 }
 
+/** Whose turn is being summarised, or null between turns and right after a reload. */
+export function turnPlayerId(): number | null {
+  return current?.playerId ?? null;
+}
+
 /** A Joker or Dragon event during this turn, as its own short sentence. */
 export function noteTurnEvent(sentence: string): void {
   current?.events.push(sentence);

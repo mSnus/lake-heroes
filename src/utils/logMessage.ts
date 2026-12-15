@@ -10,4 +10,6 @@ export interface LogMessage {
   actor?: string;
   /** A line of the turn summary (see game/turnSummary.ts), shown when the log is set to summary. */
   summary?: boolean;
+  /** Logged during a turn of a human on this device (or meant for them alone): shown in summary mode too. */
+  own?: boolean;
 }

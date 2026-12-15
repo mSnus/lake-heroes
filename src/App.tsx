@@ -36,6 +36,7 @@ import GameMessage from './components/snippets/GameMessage';
 import { LogDrawer } from './components/board/LogDrawer';
 import { PlayerSetup, setupFromPlayers } from './utils/playerSetup';
 import { LogMessage } from './utils/logMessage';
+import { turnPlayerId } from './game/turnSummary';
 import { gameEvent } from './utils/events';
 import { afterMoveLogic } from './actions/afterMoveLogic';
 import { ModalRenderer } from './components/screens/ModalRenderer';
@@ -172,7 +173,14 @@ function App() {
 
   useEffect(() => {
     const handleLogMessage = (e: Event) => {
-      const detail = (e as CustomEvent).detail as LogMessage;
+      // Marked here, not in say(), so the flag never reaches the other players' logs.
+      // The turn's own record comes first: the rendered state still names the
+      // previous player while the next one's turn begins.
+      const board = gameStateRef.current;
+      const turnId = turnPlayerId() ?? board?.activePlayer?.id;
+      const turnPlayer = board?.players.find((p) => p.id === turnId);
+      const own = e.type === 'logMessageLocal' || (!!turnPlayer && isLocalHuman(turnPlayer));
+      const detail: LogMessage = { ...((e as CustomEvent).detail as LogMessage), own };
       // Capped so a long game can't grow the log past what localStorage will
       // hold -- the oldest entries fall off the front.
       setGameLog((prev) => trimLog(mergeLogEntry(prev, detail)));

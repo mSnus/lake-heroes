@@ -5,6 +5,7 @@ import groupsData from '../../settings/groups.json';
 import type { BoardMap } from '../../game/mapgen/generateMap';
 import { cqiToPct, dragonLair, layerSizeCqi, slotPosition, CELL_CQI, TILE_CQI } from './mapGeometry';
 import { RoadMap } from './RoadMap';
+import { currentYearTurn } from '../../game/year';
 import { getTilePosition, isMobileLayout, parseTileName } from './common';
 import { useMapEditStore, mapEditSelectTile, mapEditSelectPlayerIcon, mapEditDragTile, playerIconOffset, playerIconOffsetH } from '../../utils/mapEditStore';
 import { routeChoice, tapRouteEnd, useRouteChoiceVersion } from '../../utils/routeChoiceStore';
@@ -775,7 +776,8 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
               style={lairStyle(map)}
               onClick={() => challengeDragonFromBoard(board, updateGameState)}
             />
-            <RoadMap map={map} />
+            {/* The year's first round is winter, as on the season dial. */}
+            <RoadMap map={map} winter={currentYearTurn(board) === 1} />
           </>
         ) : (
           <>

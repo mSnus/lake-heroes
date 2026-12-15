@@ -20,7 +20,7 @@ export interface AppSettings {
    * on them. Disabling this reveals every tile from the start of a new
    * game. Unrelated to the fog screen-transition wipe (transitionStore.ts). */
   disableFogOfWar: boolean;
-  /** Which log the drawer shows: one line per turn, or every message. Both are always collected. */
+  /** Which log the drawer shows: one line per turn (plus every message of your own turns), or every message. Both are always collected. */
   logMode: 'summary' | 'detailed';
 }
 

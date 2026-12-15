@@ -3,6 +3,7 @@ import type { LogMessage } from '../../utils/logMessage';
 import { colouredNames } from '../snippets/GameMessage';
 import { stripHtml } from '../../utils/html';
 import { useLogDrawerPulses } from '../../utils/logDrawerStore';
+import { getOverrides } from '../../utils/overridesStore';
 import { useSettings } from '../../utils/settingsStore';
 import '../../styles/LogDrawer.css';
 
@@ -34,7 +35,10 @@ export const LogDrawer: React.FC<LogDrawerProps> = ({ entries, players }) => {
   const pulses = useLogDrawerPulses();
   const { logMode } = useSettings();
   const summaryOnly = logMode === 'summary';
-  const shown = entries.filter((e) => e.level !== 'debug' && !!e.summary === summaryOnly);
+  // The summary keeps every message of the local player's own turns.
+  const shown = entries.filter((e) => e.level !== 'debug' && (summaryOnly ? e.summary || e.own : !e.summary));
+  const lastShown = shown[shown.length - 1];
+  const lastStamp = lastShown?.timestamp ?? 0;
 
   const clipRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -90,8 +94,13 @@ export const LogDrawer: React.FC<LogDrawerProps> = ({ entries, players }) => {
   // A message merged into the last line (same player and topic) adds no line.
   const lastLength = useRef(shown.length);
   const lastMode = useRef(logMode);
+  const lastSeenStamp = useRef(lastStamp);
   useLayoutEffect(() => {
-    // In summary mode only a new summary line counts; detailed messages still pulse.
+    // In summary mode hidden messages still pulse, so only a new or extended
+    // shown line counts (the toast mute never applied to summary lines).
+    const muted = !lastShown?.summary && getOverrides().muteToasts;
+    const summaryNews = summaryOnly && !muted && lastStamp !== lastSeenStamp.current;
+    lastSeenStamp.current = lastStamp;
     const added = summaryOnly ? 0 : pulses - lastPulses.current;
     lastPulses.current = pulses;
     const newRows = shown.length - lastLength.current;
@@ -104,7 +113,7 @@ export const LogDrawer: React.FC<LogDrawerProps> = ({ entries, players }) => {
 
     if (mode === 'open' || drag.current || Date.now() - loadedAt.current < LOAD_QUIET_MS) return;
 
-    if (added > 0 || (summaryOnly && newRows > 0)) {
+    if (added > 0 || summaryNews) {
       pendingLines.current = newRows > 0 ? pendingLines.current + newRows : Math.max(pendingLines.current, 1);
     } else if (newRows > 0 && mode === 'peek') {
       pendingLines.current += newRows;
@@ -117,7 +126,7 @@ export const LogDrawer: React.FC<LogDrawerProps> = ({ entries, players }) => {
     setOffset(peekOffset(pendingLines.current));
     if (holdTimer.current) clearTimeout(holdTimer.current);
     holdTimer.current = setTimeout(hide, HOLD_MS_PER_LINE * pendingLines.current);
-  }, [pulses, shown.length, logMode]);
+  }, [pulses, shown.length, lastStamp, logMode]);
 
   // Closed or peeking, the list stays scrolled to its latest line.
   useEffect(() => {
