@@ -23,9 +23,10 @@ import {
   ZOMBIE_HP,
   ZOMBIE_DMG_MIN,
   ZOMBIE_DMG_MAX,
-  DRAGON_HP,
-  DRAGON_DMG_MIN,
-  DRAGON_DMG_MAX,
+  BOSS_TARGETS,
+  DRAGON_BOSS_DMG_MAX,
+  DRAGON_BOSS_DMG_MIN,
+  DRAGON_BOSS_HP,
   MILITIA_ENERGY,
   OTHER_KIND_ENERGY,
   ENERGY_DEPLETED_DAMAGE_MULT,
@@ -325,12 +326,11 @@ const HelpScreen: React.FC = () => {
                   })}
                 </li>
                 <li>
-                  {t('helpScreen.battle.unitStatLine', {
+                  {t('helpScreen.battle.bossStatLine', {
                     icon: '🐉',
-                    hp: DRAGON_HP,
-                    dmgMin: DRAGON_DMG_MIN,
-                    dmgMax: DRAGON_DMG_MAX,
-                    energy: OTHER_KIND_ENERGY,
+                    hp: DRAGON_BOSS_HP,
+                    dmgMin: DRAGON_BOSS_DMG_MIN,
+                    dmgMax: DRAGON_BOSS_DMG_MAX,
                   })}
                 </li>
               </ul>
@@ -351,6 +351,7 @@ const HelpScreen: React.FC = () => {
             <HtmlLi html={t('helpScreen.battle.reinforcements', { startUnits: BATTLE_START_UNITS })} />
             <HtmlLi html={t('helpScreen.battle.controls')} />
             <HtmlLi html={t('helpScreen.battle.fromBehind')} />
+            <HtmlLi html={t('helpScreen.battle.boss', { targets: BOSS_TARGETS })} />
             <HtmlLi html={t('helpScreen.battle.escape')} />
             <HtmlLi html={t('helpScreen.battle.heroHour')} />
           </ul>

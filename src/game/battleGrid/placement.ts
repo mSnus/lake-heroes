@@ -1,5 +1,6 @@
-import { BattleObstacle, BattleSide, GridUnit } from './types';
+import { BattleObstacle, BattleSide, GridUnit, UnitKind } from './types';
 import { Cell, adjacentCells, rowsByCenterDistance } from './hex';
+import { cellKey as key, fits, isLarge, unitCells } from './footprint';
 
 // Random cosmetic battlefield terrain -- impassable, unattackable, purely a
 // movement obstacle. Every cell of a grouped obstacle shares one emoji.
@@ -14,6 +15,7 @@ const GROUP_SIZE_MIN = 2;
 const GROUP_SIZE_MAX = 4;
 // Columns at each edge kept clear: armies open and reinforce there.
 const CLEAR_EDGE_COLS = 2;
+const CLEAR_EDGE_COLS_LARGE = 3;
 // Never let a placement drop the number of independent left-right routes
 // below this -- a single narrow choke point funnels every unit through one
 // cell, so there's always this many separate ways across.
@@ -23,7 +25,6 @@ const MIN_PASSAGES = 3;
 const PLACEMENT_ATTEMPTS = 15;
 
 const randInt = (min: number, max: number, rng: () => number) => min + Math.floor(rng() * (max - min + 1));
-const key = (c: Cell) => `${c.col},${c.row}`;
 
 /** Vertex-disjoint left-to-right routes around `obstacles`, via max-flow on
  * a graph where each free cell is split into an in/out pair joined by a
@@ -95,6 +96,27 @@ function countDisjointPassages(cols: number, rows: number, obstacles: BattleObst
   return flow;
 }
 
+/** Whether a unit of `kind` can walk from one edge of the board to the other. */
+function canCross(kind: UnitKind, cols: number, rows: number, obstacles: BattleObstacle[]): boolean {
+  const blocked = new Set(obstacles.map(key));
+  const queue: Cell[] = [];
+  const seen = new Set<string>();
+  const visit = (c: Cell) => {
+    if (seen.has(key(c)) || !fits(kind, c, cols, rows, blocked)) return;
+    seen.add(key(c));
+    queue.push(c);
+  };
+
+  for (let row = 0; row < rows; row++) visit({ col: edgeCol(kind, 'attacker', cols), row });
+  while (queue.length) {
+    const c = queue.shift()!;
+    if (c.col === edgeCol(kind, 'defender', cols)) return true;
+    adjacentCells(c.col, c.row, cols, rows).forEach(visit);
+  }
+
+  return false;
+}
+
 /**
  * Scatter obstacles before either army is placed: 1-5 grouped obstacles of
  * 2-4 adjacent cells plus a few single cells, all clear of the starting
@@ -102,14 +124,21 @@ function countDisjointPassages(cols: number, rows: number, obstacles: BattleObst
  * least MIN_PASSAGES independent routes across the board -- otherwise it's
  * tried again at a different spot (up to PLACEMENT_ATTEMPTS times), and
  * dropped rather than ever narrowing the board to fewer passages.
+ * `largeKind`: a large unit fights here, so it must be able to cross too.
  */
-export function generateObstacles(cols: number, rows: number, rng: () => number = Math.random): BattleObstacle[] {
+export function generateObstacles(
+  cols: number,
+  rows: number,
+  rng: () => number = Math.random,
+  largeKind?: UnitKind
+): BattleObstacle[] {
+  const clearCols = largeKind ? CLEAR_EDGE_COLS_LARGE : CLEAR_EDGE_COLS;
   const interior: Cell[] = [];
-  for (let col = CLEAR_EDGE_COLS; col < cols - CLEAR_EDGE_COLS; col++) {
+  for (let col = clearCols; col < cols - clearCols; col++) {
     for (let row = 0; row < rows; row++) interior.push({ col, row });
   }
 
-  const inInterior = (c: Cell) => c.col >= CLEAR_EDGE_COLS && c.col < cols - CLEAR_EDGE_COLS;
+  const inInterior = (c: Cell) => c.col >= clearCols && c.col < cols - clearCols;
   const taken = new Set<string>();
   const obstacles: BattleObstacle[] = [];
   const pickEmoji = () => OBSTACLE_EMOJIS[Math.floor(rng() * OBSTACLE_EMOJIS.length)];
@@ -126,7 +155,12 @@ export function generateObstacles(cols: number, rows: number, rng: () => number 
       obstacles.push({ ...c, emoji });
     }
 
-    if (countDisjointPassages(cols, rows, obstacles, MIN_PASSAGES) >= MIN_PASSAGES) return true;
+    if (
+      countDisjointPassages(cols, rows, obstacles, MIN_PASSAGES) >= MIN_PASSAGES &&
+      (!largeKind || canCross(largeKind, cols, rows, obstacles))
+    ) {
+      return true;
+    }
 
     for (const c of group) {
       taken.delete(key(c));
@@ -184,7 +218,8 @@ export function homeEdge(side: BattleSide, cols: number): { col: number; step: n
  * Line a side's opening units up along its own edge: the edge column first,
  * then the next one in, each filled from the vertical center outward.
  * Earlier units land at the back, so callers pass the ones meant to stand in
- * front last. Mutates `col`/`row` in place.
+ * front last. Large units take their places first. Mutates `col`/`row` in
+ * place; returns the units there was no room for.
  */
 export function placeAtEdge(
   units: GridUnit[],
@@ -192,35 +227,56 @@ export function placeAtEdge(
   cols: number,
   rows: number,
   obstacles: BattleObstacle[]
-): void {
+): Set<GridUnit> {
   const blocked = new Set(obstacles.map(key));
+  const unplaced = new Set<GridUnit>();
+  for (const u of units.filter((v) => isLarge(v.kind))) {
+    const at = edgeAnchor(u.kind, side, cols, rows, blocked);
+    if (!at) {
+      unplaced.add(u);
+      continue;
+    }
+
+    u.col = at.col;
+    u.row = at.row;
+    for (const c of unitCells(u)) blocked.add(key(c));
+  }
+
+  const small = units.filter((v) => !isLarge(v.kind));
   const { col: home, step } = homeEdge(side, cols);
   const order = rowsByCenterDistance(rows);
   const cells: Cell[] = [];
-  for (let offset = 0; offset < cols && cells.length < units.length; offset++) {
+  for (let offset = 0; offset < cols && cells.length < small.length; offset++) {
     for (const row of order) {
       const c = { col: home + step * offset, row };
       if (!blocked.has(key(c))) cells.push(c);
     }
   }
 
-  units.forEach((u, i) => {
+  small.forEach((u, i) => {
     u.col = cells[i].col;
     u.row = cells[i].row;
   });
+
+  return unplaced;
 }
 
-/** Free cells on a side's own edge column, center rows first. */
-export function freeEdgeCells(
+/** The column a unit of `kind` is centred on when it stands at its side's edge. */
+function edgeCol(kind: UnitKind, side: BattleSide, cols: number): number {
+  const { col, step } = homeEdge(side, cols);
+  return isLarge(kind) ? col + step : col;
+}
+
+/** Where a unit of `kind` can enter at its side's edge, center rows first. */
+export function edgeAnchor(
+  kind: UnitKind,
   side: BattleSide,
   cols: number,
   rows: number,
-  obstacles: BattleObstacle[],
-  units: GridUnit[]
-): Cell[] {
-  const { col } = homeEdge(side, cols);
-  const taken = new Set([...obstacles.map(key), ...units.map(key)]);
+  taken: Set<string>
+): Cell | undefined {
+  const col = edgeCol(kind, side, cols);
   return rowsByCenterDistance(rows)
     .map((row) => ({ col, row }))
-    .filter((c) => !taken.has(key(c)));
+    .find((c) => fits(kind, c, cols, rows, taken));
 }

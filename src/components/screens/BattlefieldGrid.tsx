@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect, useId, useMemo } from 'react';
 import { GridBattleState, TurnEvent, BattleSide, GridUnit, UnitKind } from '../../game/battleGrid/types';
 import { BrawlPlan, adjacentCells, energyFor } from '../../game/battleGrid/engine';
+import { cellKey, isBoss, isLarge, unitCells } from '../../game/battleGrid/footprint';
 import { useT } from '../../i18n';
 import Militia from '../snippets/Militia';
 import Rider from '../snippets/Rider';
@@ -76,6 +77,7 @@ interface BattlefieldGridProps {
 const UNIT_EMOJI: Record<string, string> = {
   'defender-dragon': '🐉',
   'defender-zombie': '🧟‍♀️',
+  'defender-dragonBoss': '🐉',
 };
 
 /** Placement chosen this manual turn: the destination cell, plus (for a drop
@@ -295,8 +297,7 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
     battle.obstacles.some((o) => o.col === col && o.row === row) ||
     units.some((u) => {
       if (u.hp <= 0 || u.id === exceptId) return false;
-      const fc = finalCellOf(u);
-      return fc.col === col && fc.row === row;
+      return unitCells({ kind: u.kind, ...finalCellOf(u) }).some((c) => c.col === col && c.row === row);
     });
 
   /** Either a normal one-unit placement, or a swap with another unplaced
@@ -345,7 +346,7 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
 
     if (maxDist !== undefined && bestD > maxDist * maxDist) return null;
 
-    const enemyAt = enemies.find((e) => e.col === target.col && e.row === target.row);
+    const enemyAt = enemies.find((e) => unitCells(e).some((c) => c.col === target.col && c.row === target.row));
     if (enemyAt) return { kind: 'placement', pl: { col: origin.col, row: origin.row, attackTargetId: enemyAt.id } }; // attack
     const friendAt = sideUnits.find(
       (f) => f.id !== unit.id && !placementsRef.current[f.id] && f.col === target.col && f.row === target.row
@@ -526,7 +527,19 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
     top: `calc(${row} * (var(--bfg-row) + ${GRID_GAP_PX}px))`,
   });
 
+  // A large unit's box: the three rows and columns around its centre cell.
+  const largeStyle = (col: number, row: number): React.CSSProperties => ({
+    left: `calc((${col - 1} + ${colShiftFor(row)}) * (var(--bfg-cell) + ${GRID_GAP_PX}px))`,
+    top: `calc(${row - 1} * (var(--bfg-row) + ${GRID_GAP_PX}px))`,
+  });
+  const bossCells = new Set(units.filter((u) => isLarge(u.kind)).flatMap(unitCells).map(cellKey));
+  // Drawn first, so the one-cell units around a large one stay on top of it.
+  const drawnUnits = [...units].sort((a, b) => Number(isLarge(b.kind)) - Number(isLarge(a.kind)));
+
   const enemiesById = new Map(enemies.map((e) => [e.id, e]));
+  // The enemy's cell facing the attacker, so marks on a large one spread around it.
+  const attackMarkCell = (u: GridUnit, enemy: GridUnit) =>
+    unitCells(enemy).find((c) => isHexAdjacent(u, c)) ?? enemy;
 
   return (
     <>
@@ -564,7 +577,11 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
             return (
               <svg
                 key={i}
-                className={'bfg-cell' + (row % 2 === 0 ? ' bfg-cell-shifted' : '')}
+                className={
+                  'bfg-cell' +
+                  (row % 2 === 0 ? ' bfg-cell-shifted' : '') +
+                  (bossCells.has(`${i % cols},${row}`) ? ' bfg-cell-boss' : '')
+                }
                 viewBox="0 0 100 115.47"
                 preserveAspectRatio="none"
               >
@@ -589,14 +606,16 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
           ))}
         </div>
         <div className="bfg-units">
-          {units.map((u) => {
+          {drawnUnits.map((u) => {
             const op = originalOpacity(u);
+            const boss = isBoss(u.kind);
+            const effect = overrideEmoji.get(u.id);
             return (
               <div
                 key={u.id}
-                className={'bfg-unit bfg-unit-' + u.side + (actedIds.has(u.id) ? ' bfg-unit-acted' : '')}
+                className={'bfg-unit bfg-unit-' + u.side + (actedIds.has(u.id) ? ' bfg-unit-acted' : '') + (isLarge(u.kind) ? ' bfg-unit-large' : '')}
                 style={{
-                  ...cellStyle(u.col, u.row),
+                  ...(isLarge(u.kind) ? largeStyle : cellStyle)(u.col, u.row),
                   ...(op !== undefined ? { opacity: op } : {}),
                   // A unit moved out this turn is invisible but stays
                   // mounted here (its twin now stands at the destination) --
@@ -608,9 +627,11 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
                 title={`${u.kind} ${u.hp}/${u.maxHp} hp, ${u.energy}/${energyFor(u.kind)} energy`}
                 onClick={() => revealHp(u.id)}
               >
-                <span className="bfg-unit-emoji">{overrideEmoji.get(u.id) ?? emojiFor(u)}</span>
+                {/* A boss stays visible through its hits: the icon shows on top of it. */}
+                <span className="bfg-unit-emoji">{boss && effect !== '☠️' ? emojiFor(u) : (effect ?? emojiFor(u))}</span>
+                {boss && effect && effect !== '☠️' && <span className="bfg-boss-effect">{effect}</span>}
                 <UnitBars unit={u} />
-                {hpRevealId === u.id && (
+                {(boss || hpRevealId === u.id) && (
                   <span className="bfg-unit-hp-label">{Math.max(0, u.hp)}/{u.maxHp}</span>
                 )}
               </div>
@@ -626,8 +647,9 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
               if (!pl?.attackTargetId) return null;
               const enemy = enemiesById.get(pl.attackTargetId);
               if (!enemy) return null;
+              const markAt = attackMarkCell(u, enemy);
               return (
-                <div key={`atk-${u.id}`} className="bfg-attack-mark" style={cellStyle(enemy.col, enemy.row)}>
+                <div key={`atk-${u.id}`} className="bfg-attack-mark" style={cellStyle(markAt.col, markAt.row)}>
                   ⚔️
                 </div>
               );

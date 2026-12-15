@@ -1,7 +1,6 @@
 import { Player } from '../Player';
 import { CaravanPrize } from '../caravanPrize';
 import { Tile } from '../Tile';
-import { DRAGON_UNITS } from '../constants';
 import { getArtifactRollBonus } from '../artifacts';
 import { ABSORB_PER_ROLL_POINT } from '../constants';
 import { isLocalHuman } from '../seats';
@@ -89,7 +88,7 @@ export function buildBattleSetup(props: BattleScreenProps): BattleSetup {
     caravanDefenceRiders = Math.min(props.caravanDefenceRiders ?? 0, defence);
     caravanPrize = props.caravanPrize;
   } else if (props.mode === 'dragon') {
-    defence = DRAGON_UNITS;
+    defence = 1;
   } else if (props.mode === 'player') {
     defence = props.battlefieldUnits;
     defender = props.defender;
@@ -114,7 +113,7 @@ export function buildBattleSetup(props: BattleScreenProps): BattleSetup {
     : isPlayerBattle
       ? { militia: defender!.militia, riders: defender!.riders }
       : isDragon
-        ? { militia: 0, riders: DRAGON_UNITS }
+        ? { militia: 0, riders: 0 }
         : isAmbush
           ? { militia: attacker.militia, riders: attacker.riders }
           // Caravan: its mounted guards are part of the same total headcount.
@@ -123,11 +122,10 @@ export function buildBattleSetup(props: BattleScreenProps): BattleSetup {
   const attackerSized = sizeArmyForGrid(attackerCompRaw.militia, attackerCompRaw.riders);
   const defenderSized = sizeArmyForGrid(defenderCompRaw.militia, defenderCompRaw.riders);
   const attackerGridTotal = attackerSized.militiaCount + attackerSized.ridersCount;
-  const defenderGridTotal = defenderSized.militiaCount + defenderSized.ridersCount;
+  const isDragonFight = isDragon || statOverrides?.defenderKind === 'dragon';
+  const defenderGridTotal = defenderSized.militiaCount + defenderSized.ridersCount + (isDragonFight ? 1 : 0);
 
   const isZombieFlavored = isZombieAmbush || (isTile && !!tile?.abandoned);
-
-  const isDragonFight = isDragon || statOverrides?.defenderKind === 'dragon';
 
   // isLocalHuman, not !isComputer: in an online game the defender is usually
   // someone else's seat, and manual control asks its side for placement every
@@ -213,8 +211,8 @@ export function buildInitialBattleState(setup: BattleSetup): GridBattleState {
     {
       militia: defenderSized.militiaCount,
       riders: defenderSized.ridersCount,
-      // Kept as its own kind (HP/damage/🐉).
       dragon: isDragonFight,
+      dragonBoss: isDragonFight,
       zombie: statOverrides ? statOverrides.defenderKind === 'zombie' : !!tile?.abandoned,
       // A 'normal' test defender shares the attacker's own militia stats,
       // same as simulate.ts — its own hp/dmg inputs are ignored.

@@ -20,6 +20,7 @@ export interface SimAttacker {
 export type SimDefenderKind = 'normal' | 'zombie' | 'dragon';
 
 export interface SimDefender {
+  /** For 'dragon', the small dragons fighting beside the one big Dragon. */
   amount: number;
   kind: SimDefenderKind;
   hp: number;
@@ -50,7 +51,7 @@ export function simulateOneBattle(
   const defenderRaw = defender.amount;
   const def = sizeArmyForGrid(isDragon ? 0 : defenderRaw, isDragon ? defenderRaw : 0);
   const attackerTotal = atk.militiaCount + atk.ridersCount;
-  const defenderTotal = def.militiaCount + def.ridersCount;
+  const defenderTotal = def.militiaCount + def.ridersCount + (isDragon ? 1 : 0);
 
   let state: GridBattleState = createBattle(
     {
@@ -67,6 +68,7 @@ export function simulateOneBattle(
       militia: def.militiaCount,
       riders: def.ridersCount,
       dragon: isDragon,
+      dragonBoss: isDragon,
       zombie: defender.kind === 'zombie',
       // The defender is always a single kind at a time -- its custom stats
       // land in whichever slot (militia or rider) that kind actually uses

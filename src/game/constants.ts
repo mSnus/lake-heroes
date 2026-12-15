@@ -152,7 +152,7 @@ export const EXCHANGE_ARMS = 2;
 // hiring and squad upgrades -- a night of drinking recruits costs more than
 // the crown's standing offer.
 export const TAVERN_PRICE_MULT = 2;
-export const DRAGON_UNITS = 48; // how many units the Dragon fields
+export const DRAGON_TIE_LOSS = 12; // units lost when the Dragon fight ends undecided
 export const DRAGON_GOLD = 10000; // dragon's hoard, awarded on victory
 // The dragon spares the weakest player's holdings once the strongest is
 // this many times ahead on power score -- the mirror of the Joker's
@@ -257,10 +257,15 @@ export const MILITIA_DMG_MAX = 8;
 export const RIDER_HP = 12;
 export const RIDER_DMG_MIN = 8;
 export const RIDER_DMG_MAX = 18;
-// The dragon fights as its own kind, not a rider -- always exactly DRAGON_UNITS.
+// A small dragon -- battle simulator only, the real fight is against the boss.
 export const DRAGON_HP = 25;
 export const DRAGON_DMG_MIN = 2;
 export const DRAGON_DMG_MAX = 20;
+// The Dragon: one boss over 7 cells, striking BOSS_TARGETS units a round.
+export const DRAGON_BOSS_HP = 800;
+export const DRAGON_BOSS_DMG_MIN = 12;
+export const DRAGON_BOSS_DMG_MAX = 30;
+export const BOSS_TARGETS = 3;
 // Per-side cap on how many real militia/riders get their own grid unit —
 // above this, army composition is proportionally downscaled (see
 // game/battleGrid/scale.ts).

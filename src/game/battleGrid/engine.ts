@@ -6,6 +6,10 @@ import {
   DRAGON_HP,
   DRAGON_DMG_MIN,
   DRAGON_DMG_MAX,
+  DRAGON_BOSS_HP,
+  DRAGON_BOSS_DMG_MIN,
+  DRAGON_BOSS_DMG_MAX,
+  BOSS_TARGETS,
   ABSORB_BASE,
   ABSORB_PER_ROLL_POINT,
   MILITIA_ENERGY,
@@ -13,7 +17,8 @@ import {
   ENERGY_DEPLETED_DAMAGE_MULT,
 } from '../constants';
 import { getOverrides } from '../../utils/overridesStore';
-import { freeEdgeCells, generateObstacles, placeAtEdge } from './placement';
+import { edgeAnchor, generateObstacles, placeAtEdge } from './placement';
+import { Placed, cellKey, cellsAt, fits, isBoss, isLarge, unitCells, unitDistance } from './footprint';
 import { Cell, hexDistance, neighborOffsetsFor, visualPos } from './hex';
 import { BattleSide, GridBattleState, GridUnit, StepTurnOptions, TurnEvent, TurnResult, UnitKind } from './types';
 
@@ -56,6 +61,7 @@ const SAFETY_MOVE_CAP = 3;
 function hpFor(kind: UnitKind): number {
   const ov = getOverrides();
   if (kind === 'dragon') return DRAGON_HP;
+  if (kind === 'dragonBoss') return DRAGON_BOSS_HP;
   if (kind === 'zombie') return ov.zombieHp;
   return kind === 'rider' ? ov.riderHp : ov.militiaHp;
 }
@@ -80,6 +86,9 @@ function rollDamage(u: GridUnit, pctBonus: number, flatBonus: number, rng: () =>
   } else if (u.kind === 'dragon') {
     min = DRAGON_DMG_MIN;
     max = DRAGON_DMG_MAX;
+  } else if (u.kind === 'dragonBoss') {
+    min = DRAGON_BOSS_DMG_MIN;
+    max = DRAGON_BOSS_DMG_MAX;
   } else if (u.kind === 'rider') {
     min = ov.riderDmgMin;
     max = ov.riderDmgMax;
@@ -128,6 +137,8 @@ interface SideComp {
   zombie?: boolean;
   /** Marks this side's rider-slot units as Dragons (own kind, HP and damage). */
   dragon?: boolean;
+  /** Adds the one big Dragon to this side, on top of its other units. */
+  dragonBoss?: boolean;
   /** Battle simulator only (see simulate.ts) — overrides the militia-slot
    * and/or rider-slot units' hp/damage range for this side, independent of
    * getOverrides(). Undefined in every real (non-simulator) call. */
@@ -152,7 +163,7 @@ export function createBattle(
   let stableIndex = 0;
   const units: GridUnit[] = [];
   const reserves: GridUnit[] = [];
-  const obstacles = generateObstacles(cols, rows);
+  const obstacles = generateObstacles(cols, rows, Math.random, attacker.dragonBoss || defender.dragonBoss ? 'dragonBoss' : undefined);
 
   const makeUnit = (side: BattleSide, kind: UnitKind, hp: number, dmgMin?: number, dmgMax?: number): GridUnit => ({
     id: `${side}-${stableIndex}`,
@@ -179,6 +190,7 @@ export function createBattle(
     const militiaHp = comp.militiaHp ?? hpFor(militiaKind);
     const riderHp = comp.riderHp ?? hpFor(riderKind);
     const queue: GridUnit[] = [
+      ...(comp.dragonBoss ? [makeUnit(side, 'dragonBoss', hpFor('dragonBoss'))] : []),
       ...Array.from({ length: comp.riders }, () => makeUnit(side, riderKind, riderHp, comp.riderDmgMin, comp.riderDmgMax)),
       ...Array.from({ length: comp.militia }, () =>
         makeUnit(side, militiaKind, militiaHp, comp.militiaDmgMin, comp.militiaDmgMax)
@@ -187,8 +199,9 @@ export function createBattle(
 
     const opening = queue.slice(0, BATTLE_START_UNITS);
     // Back to front: the queue's tail (militia) at the edge, riders ahead of it.
-    placeAtEdge([...opening].reverse(), side, cols, rows, obstacles);
-    units.push(...opening);
+    const unplaced = placeAtEdge([...opening].reverse(), side, cols, rows, obstacles);
+    units.push(...opening.filter((u) => !unplaced.has(u)));
+    reserves.push(...opening.filter((u) => unplaced.has(u)));
     reserves.push(...queue.slice(BATTLE_START_UNITS));
   };
 
@@ -198,18 +211,22 @@ export function createBattle(
   return { cols, rows, units, reserves, obstacles, turn: 0, status: 'ongoing' };
 }
 
-/** Move reserves onto every free cell of their own side's edge column, in
+/** Move reserves in at their own side's edge, wherever there is room, in
  * reserve order -- called at the start of each round. */
 export function deployReinforcements(state: GridBattleState): GridBattleState {
   if (state.reserves.length === 0) return state;
   const units = [...state.units];
   let reserves = [...state.reserves];
   for (const side of ['attacker', 'defender'] as const) {
-    const cells = freeEdgeCells(side, state.cols, state.rows, state.obstacles, units);
-    for (const cell of cells) {
+    const taken = new Set([...state.obstacles, ...units.flatMap(unitCells)].map(cellKey));
+    for (;;) {
       const idx = reserves.findIndex((u) => u.side === side);
       if (idx < 0) break;
-      units.push({ ...reserves[idx], col: cell.col, row: cell.row });
+      const cell = edgeAnchor(reserves[idx].kind, side, state.cols, state.rows, taken);
+      if (!cell) break;
+      const entering = { ...reserves[idx], col: cell.col, row: cell.row };
+      units.push(entering);
+      for (const c of unitCells(entering)) taken.add(cellKey(c));
       reserves = [...reserves.slice(0, idx), ...reserves.slice(idx + 1)];
     }
   }
@@ -246,33 +263,46 @@ export function isBattleOver(state: GridBattleState): boolean {
 }
 
 function livingAdjacentEnemies(u: GridUnit, living: GridUnit[]): GridUnit[] {
-  return living.filter((v) => v.side !== u.side && hexDistance(u, v) === 1);
+  return living.filter((v) => v.side !== u.side && unitDistance(u, v) === 1);
 }
 
 function nearestEnemyDistance(u: GridUnit, living: GridUnit[]): number {
   let best = Infinity;
   for (const v of living) {
     if (v.side === u.side) continue;
-    const d = hexDistance(u, v);
+    const d = unitDistance(u, v);
     if (d < best) best = d;
   }
 
   return best;
 }
 
-/** Steps from `target` to every cell reachable around `terrain` (units
- * ignored -- they move). */
-function walkingDistances(target: Cell, cols: number, rows: number, terrain: Set<string>): Map<string, number> {
-  const dist = new Map<string, number>([[`${target.col},${target.row}`, 0]]);
-  const queue: Cell[] = [target];
+/** Steps until a unit of `kind` is in contact with `target`, from every cell it
+ * could stand on around `terrain` (units ignored -- they move). */
+function walkingDistances(
+  kind: UnitKind,
+  target: Placed,
+  cols: number,
+  rows: number,
+  terrain: Set<string>
+): Map<string, number> {
+  const dist = new Map<string, number>();
+  const queue: Cell[] = [];
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      if (unitDistance({ kind, col, row }, target) !== 1 || !fits(kind, { col, row }, cols, rows, terrain)) continue;
+      dist.set(`${col},${row}`, 1);
+      queue.push({ col, row });
+    }
+  }
+
   while (queue.length) {
     const c = queue.shift()!;
     const d = dist.get(`${c.col},${c.row}`)!;
     for (const off of neighborOffsetsFor(c.row)) {
       const n = { col: c.col + off.col, row: c.row + off.row };
-      if (n.col < 0 || n.col >= cols || n.row < 0 || n.row >= rows) continue;
       const k = `${n.col},${n.row}`;
-      if (dist.has(k) || terrain.has(k)) continue;
+      if (dist.has(k) || !fits(kind, n, cols, rows, terrain)) continue;
       dist.set(k, d + 1);
       queue.push(n);
     }
@@ -319,19 +349,19 @@ const PATHFIND_NODE_BUDGET = 96;
  * the board keeps changing.
  */
 function firstStepToward(
-  start: Cell,
-  target: Cell,
+  start: Placed,
+  target: Placed,
   cols: number,
   rows: number,
   blocked: Set<string>,
   terrain: Set<string>
 ): Cell | undefined {
-  const targetKey = `${target.col},${target.row}`;
-  const visited = new Set<string>([`${start.col},${start.row}`, targetKey]);
+  const { kind } = start;
+  const visited = new Set<string>([cellKey(start), cellKey(target)]);
   // Distance measured walking around terrain, so a route that has to bend
   // around a wall still counts as progress.
-  const walk = walkingDistances(target, cols, rows, terrain);
-  const distTo = (c: Cell) => walk.get(`${c.col},${c.row}`) ?? hexDistance(c, target) + cols * rows;
+  const walk = walkingDistances(kind, target, cols, rows, terrain);
+  const distTo = (c: Cell) => walk.get(cellKey(c)) ?? hexDistance(c, target) + cols * rows;
 
   const startDist = distTo(start);
   // A route may bend around an obstacle, but its FIRST step must never walk
@@ -365,7 +395,7 @@ function firstStepToward(
   const consider = (c: Cell, firstStep: Cell): Cell | undefined => {
     if (stepIsRetreat(firstStep)) return undefined;
     const d = distTo(c);
-    if (hexDistance(c, target) === 1) return firstStep;
+    if (unitDistance({ kind, col: c.col, row: c.row }, target) === 1) return firstStep;
     const cPos = visualPos(c);
     const dx = cPos.x - targetPos.x;
     const dy = cPos.y - targetPos.y;
@@ -400,7 +430,7 @@ function firstStepToward(
         // Checking this before the adjacency test matters: otherwise an
         // occupied cell right next to the enemy would get returned as a
         // "valid" destination and two units could end up sharing it.
-        if (blocked.has(key)) continue;
+        if (!fits(kind, c, cols, rows, blocked)) continue;
         // cell === start only on the very first ring — every other ring's
         // step already carries its own firstStep forward from its parent.
         const actualFirstStep = cell === start ? c : firstStep;
@@ -433,7 +463,7 @@ function firstStepToward(
  * whoever's really nearest on screen.
  */
 function livingAdjacentFriends(u: GridUnit, living: GridUnit[]): GridUnit[] {
-  return living.filter((v) => v.id !== u.id && v.side === u.side && hexDistance(u, v) === 1);
+  return living.filter((v) => v.id !== u.id && v.side === u.side && unitDistance(u, v) === 1);
 }
 
 /** True when `u` is the only living unit left on its side -- last stand:
@@ -461,13 +491,11 @@ function safeAdjacentCell(
   let bestScore = -Infinity;
   for (const off of neighborOffsetsFor(u.row)) {
     const c = { col: u.col + off.col, row: u.row + off.row };
-    if (c.col < 0 || c.col >= cols || c.row < 0 || c.row >= rows) continue;
-    if (blocked.has(`${c.col},${c.row}`)) continue;
-    if (living.some((v) => v.hp > 0 && v.id !== u.id && v.col === c.col && v.row === c.row)) continue;
+    if (!fits(u.kind, c, cols, rows, blocked)) continue;
+    const there = { kind: u.kind, ...c };
+    if (living.some((v) => v.hp > 0 && v.id !== u.id && unitDistance(there, v) === 0)) continue;
     // "not under attack": no living enemy adjacent to c
-    const underAttack = neighborOffsetsFor(c.row).some((o2) =>
-      living.some((v) => v.hp > 0 && v.side !== u.side && v.col === c.col + o2.col && v.row === c.row + o2.row)
-    );
+    const underAttack = living.some((v) => v.hp > 0 && v.side !== u.side && unitDistance(there, v) === 1);
     if (underAttack) continue;
     const score = enemy ? hexDistance(c, enemy) : 0;
     if (score > bestScore) {
@@ -486,7 +514,7 @@ function nearestLivingEnemy(u: GridUnit, living: GridUnit[]): GridUnit | undefin
   const uPos = visualPos(u);
   for (const v of living) {
     if (v.side === u.side) continue;
-    const hex = hexDistance(u, v);
+    const hex = unitDistance(u, v);
     if (hex > bestHex) continue;
     const vPos = visualPos(v);
     const dx = vPos.x - uPos.x;
@@ -539,29 +567,26 @@ function resolveCombat(
 
   const intentOf = (u: GridUnit): string => attackIntent?.get(u.id) ?? 'auto';
 
-  // Each engaged unit's chosen target. 'auto' picks the best adjacent enemy —
+  // Each engaged unit's chosen target (a boss picks several). 'auto' picks the best adjacent enemy —
   //   1) the weakest (least HP), 2) the one the most friendly units are
   //   adjacent to (converging fire), 3) a random one. An explicit id attacks
   //   exactly that enemy if it's still adjacent; 'none' (or a stale id) means
   //   the unit doesn't attack and will defend if it's under fire.
-  const bestAdjacent = (u: GridUnit): GridUnit | undefined =>
+  const bestAdjacent = (u: GridUnit): GridUnit[] =>
     [...adjacency.get(u.id)!].sort(
       (a, b) =>
         a.hp - b.hp ||
         attackerCount(b) - attackerCount(a) ||
         (rand.get(a.id) ?? 0) - (rand.get(b.id) ?? 0)
-    )[0];
+    ).slice(0, isBoss(u.kind) ? BOSS_TARGETS : 1);
 
-  const chosenTarget = new Map<string, GridUnit | undefined>();
+  const chosenTargets = new Map<string, GridUnit[]>();
   for (const u of engaged) {
     const it = intentOf(u);
-    if (it === 'none') chosenTarget.set(u.id, undefined);
-    else if (it === 'auto') chosenTarget.set(u.id, bestAdjacent(u));
-    else chosenTarget.set(u.id, adjacency.get(u.id)!.find((e) => e.id === it));
+    if (it === 'none') chosenTargets.set(u.id, []);
+    else if (it === 'auto') chosenTargets.set(u.id, bestAdjacent(u));
+    else chosenTargets.set(u.id, adjacency.get(u.id)!.filter((e) => e.id === it));
   }
-
-  // Every engaged unit with a target attacks it, full stop.
-  const willAttack = (u: GridUnit): boolean => !!chosenTarget.get(u.id);
 
   // Only whoever is swinging rolls damage now -- a defender's own stats no
   // longer decide what it stops, the absorption roll does. The flat bonus
@@ -592,18 +617,18 @@ function resolveCombat(
   // rather than a free pass through one already-spent roll.
   const incomingBy = new Map<string, GridUnit[]>();
   for (const u of engaged) {
-    if (!willAttack(u)) continue;
-    const target = chosenTarget.get(u.id)!;
-    const list = incomingBy.get(target.id);
-    if (list) list.push(u);
-    else incomingBy.set(target.id, [u]);
+    for (const target of chosenTargets.get(u.id)!) {
+      const list = incomingBy.get(target.id);
+      if (list) list.push(u);
+      else incomingBy.set(target.id, [u]);
+    }
   }
 
   // How much of the share it rolled a target actually brings to bear
   // against its i-th attacker this turn (1-based): all of it against the
-  // first, then 80%, 70%, ... A hex cell has at most 6 neighbours, so this
-  // bottoms out at 40%; floored at 0 regardless.
-  const defenceFactor = (i: number): number => (i <= 1 ? 1 : Math.max(0, (100 - i * 10) / 100));
+  // first, then 80%, 70%, ... down to 40% at the 6th, the most that can
+  // surround a one-cell unit. A boss's further attackers stay at 40%.
+  const defenceFactor = (i: number): number => (i <= 1 ? 1 : (100 - Math.min(i, 6) * 10) / 100);
 
   for (const u of engaged) {
     // Attackers are taken in a random order, so no unit is permanently the
@@ -622,7 +647,7 @@ function resolveCombat(
         roll = Math.round(roll * ENERGY_DEPLETED_DAMAGE_MULT);
       }
 
-      atk.energy = Math.max(0, atk.energy - 1);
+      if (!isBoss(atk.kind)) atk.energy = Math.max(0, atk.energy - 1);
       const absorbed = rollAbsorption(absorbBonusFor(u), rng) * defenceFactor(idx + 1);
       // A partial soak always lets a point through, however feeble the
       // swing -- only an outright block (a first-stage 6, which survives
@@ -637,7 +662,9 @@ function resolveCombat(
       const fromBehind = isFromBehind(atk, u);
       const critChance = CRITICAL_HIT_CHANCE * (fromBehind ? BEHIND_CRIT_MULT : 1);
       const isCritical = hit > 0 && wasWounded && !critical && rng() < critChance;
-      if (isCritical) critical = true;
+      // No single blow fells a boss: its criticals land double damage instead.
+      if (isCritical && isBoss(u.kind)) total += hit;
+      else if (isCritical) critical = true;
       events.push({
         type: 'attack',
         unitId: atk.id,
@@ -707,7 +734,9 @@ export function planBrawlSide(
   // Obstacle cells are blocked the same way, permanently.
   const terrain = obstacleKeySet(state);
   const blocked = new Set(terrain);
-  for (const u of living) blocked.add(`${u.col},${u.row}`);
+  const occupy = (kind: UnitKind, at: Cell) => cellsAt(kind, at).forEach((c) => blocked.add(cellKey(c)));
+  const vacate = (u: GridUnit) => unitCells(u).forEach((c) => blocked.delete(cellKey(c)));
+  for (const u of living) occupy(u.kind, u);
 
   const plan: BrawlPlan = {};
   for (const u of order) {
@@ -738,6 +767,7 @@ export function planBrawlSide(
             : friends.find(
                 (f) =>
                   !plan[f.id] &&
+                  isLarge(f.kind) === isLarge(u.kind) &&
                   f.swapCooldown === 0 &&
                   livingAdjacentEnemies(f, living).length === 0 &&
                   f.hp > u.hp &&
@@ -753,10 +783,10 @@ export function planBrawlSide(
         // alone (any ally at all, even a busy one, means safety in numbers:
         // stay and fight instead). Capped 2 in a row via retreatStreak.
         if (friends.length === 0 && u.safetyMoves < SAFETY_MOVE_CAP) {
+          vacate(u);
           const safe = safeAdjacentCell(u, living, state.cols, state.rows, blocked);
+          occupy(u.kind, safe ?? u);
           if (safe) {
-            blocked.delete(`${u.col},${u.row}`);
-            blocked.add(`${safe.col},${safe.row}`);
             plan[u.id] = safe;
             continue;
           }
@@ -768,15 +798,11 @@ export function planBrawlSide(
     }
 
     const target = nearestLivingEnemy(u, living);
+    // A large unit may step onto cells it already covers, so it never blocks itself.
+    vacate(u);
     const dest = target ? firstStepToward(u, target, state.cols, state.rows, blocked, terrain) : undefined;
-    if (dest) {
-      // free the origin, claim the destination
-      blocked.delete(`${u.col},${u.row}`);
-      blocked.add(`${dest.col},${dest.row}`);
-      plan[u.id] = dest;
-    } else {
-      plan[u.id] = { col: u.col, row: u.row }; // boxed in: stay
-    }
+    occupy(u.kind, dest ?? u);
+    plan[u.id] = dest ?? { col: u.col, row: u.row }; // boxed in: stay
   }
 
   return plan;
@@ -787,8 +813,10 @@ export function planBrawlSide(
  * safe cell has its retreatStreak bumped (else reset) so the wounded-pullback
  * rule can cap consecutive retreats. */
 export function applyBrawlMoves(state: GridBattleState, plan: BrawlPlan): GridBattleState {
-  const adjEnemy = (col: number, row: number, side: BattleSide) =>
-    state.units.some((v) => v.hp > 0 && v.side !== side && hexDistance({ col, row }, v) === 1);
+  const adjEnemy = (u: GridUnit, at: Cell) =>
+    state.units.some(
+      (v) => v.hp > 0 && v.side !== u.side && unitDistance({ kind: u.kind, col: at.col, row: at.row }, v) === 1
+    );
   // A swap is exactly a pair trading cells: each one's destination is the
   // other's current cell. Set to 2, not 1, because resolveBrawlCombat ticks
   // every cooldown down once at the end of this same round -- leaving 1,
@@ -807,7 +835,7 @@ export function applyBrawlMoves(state: GridBattleState, plan: BrawlPlan): GridBa
     const dest = plan[u.id];
     if (!dest) return { ...u };
     const movedAway = dest.col !== u.col || dest.row !== u.row;
-    const pulledBack = movedAway && adjEnemy(u.col, u.row, u.side) && !adjEnemy(dest.col, dest.row, u.side);
+    const pulledBack = movedAway && adjEnemy(u, u) && !adjEnemy(u, dest);
     return {
       ...u,
       col: dest.col,

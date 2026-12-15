@@ -5,7 +5,6 @@ import {
   RIDER_DUEL_MULTIPLIER,
   ZOMBIE_POWER_WEIGHT,
   DRAGON_POWER_WEIGHT,
-  DRAGON_UNITS,
   BANZAI_THRESHOLD,
   GARRISON_BONUS_SLOTS,
 } from './constants';
@@ -67,9 +66,6 @@ export function forcePower(force: {
     (force.dragons ?? 0) * UNIT_POWER.dragons
   );
 }
-
-/** What the Dragon's whole host is worth on the same scale. */
-export const DRAGON_FORCE_POWER = forcePower({ dragons: DRAGON_UNITS });
 
 /**
  * A banzai attack: too weak to win outright, but close enough to the tile's

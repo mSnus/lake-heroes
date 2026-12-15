@@ -168,6 +168,48 @@
   transition: left 0.25s ease, top 0.25s ease;
 }
 
+/* A unit over 7 cells: a 3x3 box around its centre, hit-tested as the circle
+   inside it so taps on the units at its corners still reach them. */
+.bfg-unit-large {
+  width: calc(var(--bfg-cell) * 3 + 4px);
+  height: calc(var(--bfg-row) * 2 + var(--bfg-cell-h) + 4px);
+  border-radius: 50%;
+}
+
+.bfg-unit-large .bfg-unit-emoji {
+  font-size: calc(var(--bfg-cell) * 2);
+}
+
+.bfg-unit-large .bfg-unit-hp,
+.bfg-unit-large .bfg-unit-energy {
+  width: calc(var(--bfg-cell) * 1.6);
+}
+
+.bfg-unit-large .bfg-unit-hp {
+  height: 4px;
+}
+
+.bfg-unit-large .bfg-unit-hp-label {
+  bottom: 6%;
+  font-size: 13px;
+}
+
+.bfg-cell-boss .bfg-cell-hex {
+  fill: #8c1c00;
+  opacity: 0.5;
+}
+
+.bfg-boss-effect {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -60%);
+  font-size: calc(var(--bfg-cell) * 1.1);
+  line-height: 1;
+  text-shadow: 1px 1px 3px #000;
+  pointer-events: none;
+}
+
 /* Snap units to their new cells without the slide (the twins already showed
    the move) — used right after the player finishes placing. */
 .bfg-instant .bfg-unit {

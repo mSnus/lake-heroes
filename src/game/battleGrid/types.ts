@@ -1,5 +1,5 @@
 export type BattleSide = 'attacker' | 'defender';
-export type UnitKind = 'militia' | 'rider' | 'dragon' | 'zombie';
+export type UnitKind = 'militia' | 'rider' | 'dragon' | 'zombie' | 'dragonBoss';
 
 export interface GridUnit {
   id: string;
@@ -7,6 +7,7 @@ export interface GridUnit {
   kind: UnitKind;
   hp: number;
   maxHp: number;
+  /** The unit's cell; a large unit's centre (see footprint.ts). */
   col: number;
   row: number;
   /** Fixed at creation — the single source of truth for every tie-break
@@ -82,7 +83,7 @@ export interface TurnEvent {
   roll?: number;
   damage?: number;
   /** True on the 'attack' event whose hit landed as a critical -- killed its
-   * (wounded) target outright regardless of remaining HP. See
+   * (wounded) target outright, or dealt a boss double damage. See
    * CRITICAL_HIT_CHANCE in engine.ts. */
   critical?: boolean;
   /** True on an 'attack' event that struck its target from behind (from the

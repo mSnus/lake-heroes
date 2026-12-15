@@ -3,7 +3,7 @@ import { clearScreen, showScreen } from '../../utils/screenStore';
 import { DecoratedButton } from '../ui/DecoratedButton';
 import { runBattleSimulations, attackerLossPercentile, SimDefenderKind, SimResult } from '../../game/battleGrid/simulate';
 import { getOverrides } from '../../utils/overridesStore';
-import { DRAGON_HP, DRAGON_DMG_MIN, DRAGON_DMG_MAX, DRAGON_UNITS } from '../../game/constants';
+import { DRAGON_HP, DRAGON_DMG_MIN, DRAGON_DMG_MAX } from '../../game/constants';
 import { Player } from '../../game/Player';
 import { GameState } from '../../game/GameState';
 import { BattleScreen } from '../screens/BattleScreen';
@@ -142,9 +142,8 @@ const BattleSimScreen: React.FC = () => {
   const handleDefenderKindChange = (kind: SimDefenderKind) => {
     setDefenderKind(kind);
     setDefenderStats(defaultDefenderStats(kind, militiaHp, militiaDmgMin, militiaDmgMax));
-    // Start a dragon fight at the real encounter's headcount -- just a
-    // starting point now, the field is editable and is what actually fights.
-    if (kind === 'dragon') setDefenderAmount(DRAGON_UNITS);
+    // The big Dragon is always added; 0 small ones is the real encounter.
+    if (kind === 'dragon') setDefenderAmount(0);
   };
 
   // Headcounts (no per-side emoji, just the numbers) + defender kind emoji
@@ -154,7 +153,7 @@ const BattleSimScreen: React.FC = () => {
   // different stats don't look identical.
   const settingLabel = (): React.ReactNode => {
     const defenderEmoji = defenderKind === 'normal' ? '' : KIND_EMOJI[defenderKind];
-    const lines: string[] = [`${attackerMilitia}+${attackerRiders} ${t('common.vs')} ${defenderAmount}${defenderEmoji}`];
+    const lines: string[] = [`${attackerMilitia}+${attackerRiders} ${t('common.vs')} ${defenderKind === 'dragon' ? '🐲+' : ''}${defenderAmount}${defenderEmoji}`];
     if (attackerMilitia > 0) lines.push(`🧍${militiaHp}/${militiaDmgMin}-${militiaDmgMax}`);
     if (attackerRiders > 0) lines.push(`🐎${riderHp}/${riderDmgMin}-${riderDmgMax}`);
     if (defenderKind !== 'normal') {
@@ -214,9 +213,8 @@ const BattleSimScreen: React.FC = () => {
     atkPlayer.riders = attackerRiders;
     atkPlayer.artifacts = BATTLE_ARTIFACTS.slice(0, artifactCount);
     const defPlayer = new Player({ name: t('battleSimScreen.defender'), color: 'red', gold: 0, units: 0, position: -1, image: 'red', isComputer: true });
-    // Dragons occupy the rider slot (that's how createBattle builds them as
-    // their own kind), at whatever headcount the amount field says -- they
-    // line up in a normal grouped formation now, so any count works.
+    // Small dragons occupy the rider slot (that's how createBattle builds them
+    // as their own kind); the big one joins them in buildInitialBattleState.
     if (defenderKind === 'dragon') defPlayer.riders = defenderAmount;
     else defPlayer.militia = defenderAmount;
     const battleGameState = new GameState([], [atkPlayer, defPlayer]);
@@ -270,6 +268,7 @@ const BattleSimScreen: React.FC = () => {
 
         <div className="cheat-row">
           <label>🛡️ {t('battleSimScreen.defender')}</label>
+          {defenderKind === 'dragon' && '🐲 1 + '}
           {numInput(defenderAmount, setDefenderAmount)}
           <select value={defenderKind} onChange={(e) => handleDefenderKindChange(e.target.value as SimDefenderKind)}>
             <option value="normal">{KIND_EMOJI.normal}</option>
