@@ -175,6 +175,29 @@
   pointer-events: none;
 }
 
+/* The idle thought balloon, above the road picker; only the balloon itself takes taps. */
+.layer-thoughts {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  z-index: 5220;
+  pointer-events: none;
+}
+
+.layer-thoughts .thought-anchor {
+  pointer-events: none;
+}
+
+.layer-thoughts .thought {
+  pointer-events: auto;
+}
+
+.thought-anchor-twin {
+  visibility: hidden;
+}
+
 /* Same box as .tile, so the circle sits right over the tile art. */
 .route-end {
   position: absolute;

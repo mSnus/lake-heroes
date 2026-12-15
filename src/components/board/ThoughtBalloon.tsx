@@ -10,6 +10,26 @@ const THOUGHT_BEFORE_ROLL_MS = 10000;
 const THOUGHT_AFTER_ROLL_MS = 10000;
 const THOUGHT_COUNT = 13;
 
+/** A 💭-style cloud: a ring of outward arcs around an ellipse, in the balloon's 100×60 viewBox. */
+const CLOUD_PATH = (() => {
+  const bumps = 12;
+  const at = (k: number) => {
+    const a = (2 * Math.PI * k) / bumps - Math.PI / 2;
+    return [50 + 44 * Math.cos(a), 30 + 24 * Math.sin(a)];
+  };
+
+  const [x0, y0] = at(0);
+  let d = `M ${x0.toFixed(1)} ${y0.toFixed(1)}`;
+  for (let k = 1; k <= bumps; k++) {
+    const [px, py] = at(k - 1);
+    const [x, y] = at(k % bumps);
+    const r = Math.hypot(x - px, y - py) * 0.6;
+    d += ` A ${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}`;
+  }
+
+  return d + ' Z';
+})();
+
 /** A random thought for a human player who idles: 10s without rolling, or 10s after the roll.
  * One at a time; it goes with the turn, or for the rest of the turn once dismissed.
  * A battle or encounter screen, or the tile card, clears it and holds the timer until closed. */
@@ -72,7 +92,7 @@ export function ThoughtBalloon({ text, onDismiss, below, toLeft }: Props) {
       }}
     >
       <svg className="thought-cloud" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden>
-        <ellipse cx="50" cy="30" rx="49" ry="29" />
+        <path d={CLOUD_PATH} />
       </svg>
       <svg className="thought-tail" viewBox="0 0 24 24" aria-hidden>
         <circle cx="17" cy="6" r="5" />

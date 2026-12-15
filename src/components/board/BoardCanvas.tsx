@@ -590,11 +590,10 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
     );
   };
 
-  const renderPlayer = (player: any, i: number) => {
+  // Where a player's sprite is pinned on the board: its tile, nudged within a shared tile's cluster.
+  const playerAnchor = (player: any, i: number) => {
     const tileNumber = displayPosition(player);
     const pos = posOf(tileNumber);
-
-    const src = getPlayerImageSrc(player.image, player.isKnight);
 
     // Tiles with their title laid out to the side (textPos 'left'/'right')
     // need their own anchor offset -- the art sits differently within the
@@ -610,18 +609,21 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
       .filter(({ p }) => displayPosition(p) === tileNumber);
     const indexInCluster = sameTilePlayers.findIndex(({ idx }) => idx === i);
     const { dx, dy } = clusterOffset(indexInCluster, sameTilePlayers.length, offset.clusterStepPct);
+    return { pos, top: pos.y + offset.anchorYPct + dy + '%', left: pos.x + offset.anchorXPct + dx + '%' };
+  };
 
+  const renderPlayer = (player: any, i: number) => {
+    const { top, left } = playerAnchor(player, i);
+    const src = getPlayerImageSrc(player.image, player.isKnight);
     const isPlayerIconEditSelected = mapEdit.active && mapEdit.target?.kind === 'player-icon';
-    const thinking = thought && player.name == board.activePlayer.name ? thought : null;
 
     return (
       <div
         key={`player-${i}`}
         className="player-wrapper"
         style={{
-          top: pos.y + offset.anchorYPct + dy + '%',
-          left: pos.x + offset.anchorXPct + dx + '%',
-          ...(thinking ? { zIndex: 4 } : {}),
+          top,
+          left,
           ...(isPlayerIconEditSelected
             ? { outline: '3px solid yellow', outlineOffset: '2px', zIndex: 999 }
             : {}),
@@ -644,9 +646,24 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
             src={src}
             alt={player.image}
           />
-          {thinking && (
-            <ThoughtBalloon text={thinking.text} onDismiss={thinking.dismiss} below={pos.y < 20} toLeft={pos.x > 65} />
-          )}
+        </div>
+      </div>
+    );
+  };
+
+  // The thought balloon gets its own layer above the road picker, anchored on an invisible
+  // twin of the active player's sprite so it sits exactly where it did on the sprite itself.
+  const renderThought = () => {
+    if (!thought) return null;
+    const i = board.players.findIndex((p) => p.name == board.activePlayer.name);
+    if (i < 0) return null;
+    const player = board.players[i];
+    const { pos, top, left } = playerAnchor(player, i);
+    return (
+      <div className="player-wrapper thought-anchor" style={{ top, left }}>
+        <div className="player-col">
+          <img className="player-image thought-anchor-twin" src={getPlayerImageSrc(player.image, player.isKnight)} alt="" />
+          <ThoughtBalloon text={thought.text} onDismiss={thought.dismiss} below={pos.y < 20} toLeft={pos.x > 65} />
         </div>
       </div>
     );
@@ -746,6 +763,8 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
             {renderRouteEnds()}
           </div>
         )}
+
+        <div className="layer-thoughts">{renderThought()}</div>
 
         {map ? (
           <>

@@ -5,7 +5,7 @@
   left: 60%;
   width: max-content;
   max-width: 9rem;
-  padding: 0.8rem 1.3rem;
+  padding: 1rem 1.6rem;
   z-index: 2;
   cursor: pointer;
   transform-origin: bottom left;
@@ -37,7 +37,7 @@
   overflow: visible;
 }
 
-.thought-cloud ellipse,
+.thought-cloud path,
 .thought-tail circle {
   fill: #fff;
   stroke: #000;
