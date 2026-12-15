@@ -529,7 +529,7 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
 
   // A large unit's box: the three rows and columns around its centre cell.
   const largeStyle = (col: number, row: number): React.CSSProperties => ({
-    left: `calc((${col - 1} + ${colShiftFor(row)}) * (var(--bfg-cell) + ${GRID_GAP_PX}px))`,
+    left: `calc(${col - 1 + (row % 2 === 0 ? 0.5 : 0)} * (var(--bfg-cell) + ${GRID_GAP_PX}px))`,
     top: `calc(${row - 1} * (var(--bfg-row) + ${GRID_GAP_PX}px))`,
   });
   const bossCells = new Set(units.filter((u) => isLarge(u.kind)).flatMap(unitCells).map(cellKey));
