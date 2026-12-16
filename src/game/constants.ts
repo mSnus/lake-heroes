@@ -257,12 +257,13 @@ export const MILITIA_DMG_MAX = 8;
 export const RIDER_HP = 12;
 export const RIDER_DMG_MIN = 8;
 export const RIDER_DMG_MAX = 18;
-// A small dragon -- battle simulator only, the real fight is against the boss.
+// A small dragon -- DRAGON_MINIONS of them fight beside the boss.
 export const DRAGON_HP = 25;
 export const DRAGON_DMG_MIN = 2;
 export const DRAGON_DMG_MAX = 20;
+export const DRAGON_MINIONS = 12;
 // The Dragon: one boss over 7 cells, striking BOSS_TARGETS units a round.
-export const DRAGON_BOSS_HP = 800;
+export const DRAGON_BOSS_HP = 600;
 export const DRAGON_BOSS_DMG_MIN = 12;
 export const DRAGON_BOSS_DMG_MAX = 30;
 export const BOSS_TARGETS = 3;

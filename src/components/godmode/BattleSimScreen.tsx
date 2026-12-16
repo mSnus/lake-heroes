@@ -3,7 +3,7 @@ import { clearScreen, showScreen } from '../../utils/screenStore';
 import { DecoratedButton } from '../ui/DecoratedButton';
 import { runBattleSimulations, attackerLossPercentile, SimDefenderKind, SimResult } from '../../game/battleGrid/simulate';
 import { getOverrides } from '../../utils/overridesStore';
-import { DRAGON_HP, DRAGON_DMG_MIN, DRAGON_DMG_MAX } from '../../game/constants';
+import { DRAGON_HP, DRAGON_DMG_MIN, DRAGON_DMG_MAX, DRAGON_MINIONS } from '../../game/constants';
 import { Player } from '../../game/Player';
 import { GameState } from '../../game/GameState';
 import { BattleScreen } from '../screens/BattleScreen';
@@ -142,8 +142,8 @@ const BattleSimScreen: React.FC = () => {
   const handleDefenderKindChange = (kind: SimDefenderKind) => {
     setDefenderKind(kind);
     setDefenderStats(defaultDefenderStats(kind, militiaHp, militiaDmgMin, militiaDmgMax));
-    // The big Dragon is always added; 0 small ones is the real encounter.
-    if (kind === 'dragon') setDefenderAmount(0);
+    // The big Dragon is always added; this default is the real encounter.
+    if (kind === 'dragon') setDefenderAmount(DRAGON_MINIONS);
   };
 
   // Headcounts (no per-side emoji, just the numbers) + defender kind emoji

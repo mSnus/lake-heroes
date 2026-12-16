@@ -53,7 +53,7 @@ Checked in this order, at most one per turn (`src/actions/rollAndMove.ts`).
   - It spares the weakest player while the strongest is far ahead.
   - Otherwise it burns the player's most expensive tile: a level-1 tile is razed, a higher one loses a level and half its garrison.
   - Protection: Indestructible Umbrella; Divine Beads 50%.
-- **Army power of 120 or more:** the player may fight the dragon (a win ends the game) or flee.
+- **Army power of 120 or more:** the player may fight the dragon and its 12 small dragons (a win ends the game) or flee.
 
 **🏴 Rogue raid** (`src/actions/rogueAttackEncounter.ts`)
 - **When:** from year 3, fame 3 or more, owning a non-yielded tile; at most once a year. 1/28 per turn; cursed ×2, blessed ×0.85.

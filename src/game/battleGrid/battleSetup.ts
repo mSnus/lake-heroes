@@ -2,7 +2,7 @@ import { Player } from '../Player';
 import { CaravanPrize } from '../caravanPrize';
 import { Tile } from '../Tile';
 import { getArtifactRollBonus } from '../artifacts';
-import { ABSORB_PER_ROLL_POINT } from '../constants';
+import { ABSORB_PER_ROLL_POINT, DRAGON_MINIONS } from '../constants';
 import { isLocalHuman } from '../seats';
 import { sizeArmyForGrid } from './scale';
 import { createBattle } from './engine';
@@ -113,7 +113,8 @@ export function buildBattleSetup(props: BattleScreenProps): BattleSetup {
     : isPlayerBattle
       ? { militia: defender!.militia, riders: defender!.riders }
       : isDragon
-        ? { militia: 0, riders: 0 }
+        // Small dragons fill the rider slot (see createBattle).
+        ? { militia: 0, riders: DRAGON_MINIONS }
         : isAmbush
           ? { militia: attacker.militia, riders: attacker.riders }
           // Caravan: its mounted guards are part of the same total headcount.

@@ -27,6 +27,10 @@ import {
   DRAGON_BOSS_DMG_MAX,
   DRAGON_BOSS_DMG_MIN,
   DRAGON_BOSS_HP,
+  DRAGON_DMG_MAX,
+  DRAGON_DMG_MIN,
+  DRAGON_HP,
+  DRAGON_MINIONS,
   MILITIA_ENERGY,
   OTHER_KIND_ENERGY,
   ENERGY_DEPLETED_DAMAGE_MULT,
@@ -333,6 +337,15 @@ const HelpScreen: React.FC = () => {
                     dmgMax: DRAGON_BOSS_DMG_MAX,
                   })}
                 </li>
+                <li>
+                  {t('helpScreen.battle.unitStatLine', {
+                    icon: `🐉 × ${DRAGON_MINIONS}`,
+                    hp: DRAGON_HP,
+                    dmgMin: DRAGON_DMG_MIN,
+                    dmgMax: DRAGON_DMG_MAX,
+                    energy: OTHER_KIND_ENERGY,
+                  })}
+                </li>
               </ul>
             </li>
             <HtmlLi
@@ -351,7 +364,7 @@ const HelpScreen: React.FC = () => {
             <HtmlLi html={t('helpScreen.battle.reinforcements', { startUnits: BATTLE_START_UNITS })} />
             <HtmlLi html={t('helpScreen.battle.controls')} />
             <HtmlLi html={t('helpScreen.battle.fromBehind')} />
-            <HtmlLi html={t('helpScreen.battle.boss', { targets: BOSS_TARGETS })} />
+            <HtmlLi html={t('helpScreen.battle.boss', { targets: BOSS_TARGETS, minions: DRAGON_MINIONS })} />
             <HtmlLi html={t('helpScreen.battle.escape')} />
             <HtmlLi html={t('helpScreen.battle.heroHour')} />
           </ul>

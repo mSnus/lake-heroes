@@ -174,7 +174,8 @@ export function showBattleScreen(
   // regardless of the setting.
   const defender = 'defender' in props ? props.defender : undefined;
   const involvesHuman = !props.attacker.isComputer || (!!defender && !defender.isComputer);
-  const skipDisplay = doNotDisplayBattles && (!onlyAiBattles || !involvesHuman);
+  // The Dragon fight can end the game, so it always shows.
+  const skipDisplay = props.mode !== 'dragon' && doNotDisplayBattles && (!onlyAiBattles || !involvesHuman);
 
   if (isHeadlessRun() || getOverrides().headlessCombats || skipDisplay) {
     clearScreen();
