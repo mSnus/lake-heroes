@@ -261,7 +261,7 @@ export const RIDER_DMG_MAX = 18;
 export const DRAGON_HP = 25;
 export const DRAGON_DMG_MIN = 2;
 export const DRAGON_DMG_MAX = 20;
-export const DRAGON_MINIONS = 12;
+export const DRAGON_MINIONS = 16;
 // The Dragon: one boss over 7 cells, striking BOSS_TARGETS units a round.
 export const DRAGON_BOSS_HP = 600;
 export const DRAGON_BOSS_DMG_MIN = 12;

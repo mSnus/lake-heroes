@@ -759,7 +759,7 @@
   },
   "fightDragon": {
     "willDareChallenge": "Ужасающий дракон охраняет груду золота и драгоценностей. Осмелится ли {playerSpan} бросить ему вызов?",
-    "needsAtLeast": "{playerName} нужно минимум {threshold}🧍, чтобы бросить вызов Дракону",
+    "needsAtLeast": "{playerName} нужно минимум {riders}🐎 и {militia}🧍, чтобы бросить вызов Дракону",
     "notNow": "Не сейчас"
   },
   "sellTile": {

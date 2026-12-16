@@ -6,11 +6,10 @@ import { showBattleScreen } from '../game/battleGrid/battleResolution';
 import { t } from '../i18n';
 import { playerSpanHtml } from '../utils/html';
 
-// Army power (see Player.armyPower) at which a player is even OFFERED the
-// challenge. The Dragon's true strength on the same scale is far higher
-// than any army can reach. Set so a big Knight's army (see
-// MILITIA_CAP_BY_FAME/RIDER_CAP_BY_FAME) can get the offer.
-export const DRAGON_UNITS_THRESHOLD = 120;
+// Army power (see Player.armyPower) at which a player is even OFFERED the challenge
+export const DRAGON_UNITS_THRESHOLD = 110;
+/** An army that just reaches the threshold, as told to the player -- keep the two in step. */
+const DRAGON_EXAMPLE_ARMY = { riders: 32, militia: 40 };
 
 /** Whether this player's army is big enough to challenge the Dragon. */
 export function canFightDragon(player: Player): boolean {
@@ -55,7 +54,7 @@ export function challengeDragonFromBoard(
   const player = board.activePlayer;
   if (!canFightDragon(player)) {
     say(
-      t('fightDragon.needsAtLeast', { playerName: player.name, threshold: DRAGON_UNITS_THRESHOLD }),
+      t('fightDragon.needsAtLeast', { playerName: player.name, ...DRAGON_EXAMPLE_ARMY }),
       'warning'
     );
     return;

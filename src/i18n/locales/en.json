@@ -764,7 +764,7 @@
   },
   "fightDragon": {
     "willDareChallenge": "A terrifying dragon guards a pile of gold and jewels. Will {playerSpan} dare to challenge it?",
-    "needsAtLeast": "{playerName} needs at least {threshold}🧍 to challenge the Dragon",
+    "needsAtLeast": "{playerName} needs at least {riders}🐎 and {militia}🧍 to challenge the Dragon",
     "notNow": "Not Now"
   },
   "sellTile": {

@@ -762,7 +762,7 @@
   },
   "fightDragon": {
     "willDareChallenge": "Un dragón aterrador custodia un montón de oro y joyas. ¿Se atreverá {playerSpan} a desafiarlo?",
-    "needsAtLeast": "{playerName} necesita al menos {threshold}🧍 para desafiar al Dragón",
+    "needsAtLeast": "{playerName} necesita al menos {riders}🐎 y {militia}🧍 para desafiar al Dragón",
     "notNow": "Ahora No"
   },
   "sellTile": {
