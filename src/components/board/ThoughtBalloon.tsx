@@ -30,18 +30,20 @@ const CLOUD_PATH = (() => {
   return d + ' Z';
 })();
 
-/** A random thought for a human player who idles: 10s without rolling, or 10s after the roll.
+/** A random thought for a human player who idles: 10s without rolling, or 10s after landing.
  * One at a time; it goes with the turn, or for the rest of the turn once dismissed.
- * A battle or encounter screen, or the tile card, clears it and holds the timer until closed. */
+ * The roll and the move, a battle or encounter screen, or the tile card clear it and hold the timer. */
 export function useIdleThought(board: GameState): { text: string; dismiss: () => void } | null {
   const t = useT();
   const turnKey = `${board.round}-${board.activePlayerIndex}`;
   const { rolling } = useModal();
   const rolled = rolling || board.turnPhase !== 'before-move';
+  const moving = rolling || board.turnPhase === 'rolling' || board.turnPhase === 'moving';
   const screen = useScreen();
   const tileCardOpen = useTileCardOpen();
   const screenOpen = screen !== null || tileCardOpen;
-  const watching = board.gameStarted && !board.harvest && !board.activePlayer?.isComputer && !screenOpen;
+  const watching =
+    board.gameStarted && !board.harvest && !board.activePlayer?.isComputer && !screenOpen && !moving;
   const [thought, setThought] = useState<{ turnKey: string; n: number } | null>(null);
   const [dismissedTurn, setDismissedTurn] = useState<string | null>(null);
 
