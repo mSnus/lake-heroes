@@ -11,10 +11,10 @@ const RUINS_FORCE_RATIO_MAX = 0.8;
 
 /**
  * The Ruins tile's fixed encounter: landing there always triggers a fight
- * against its monster occupants, sized off the player's own squad (90-105%
+ * against its monster occupants, sized off the player's own squad (60-80%
  * of their headcount) -- no odds/eligibility gate, no way to decline. See
  * actions/battles/resolveRuinsBattle.ts for the outcome (units lost either
- * way, an artifact chance on a win or tie).
+ * way, an artifact or gold on a win or tie).
  */
 export function showRuinsEncounter(
   board: GameState,

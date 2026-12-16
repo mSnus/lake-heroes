@@ -1,12 +1,15 @@
 import { GameState } from '../../game/GameState';
 import { Player } from '../../game/Player';
 import { grantArtifact, pickRandomUnownedArtifact } from '../../game/artifacts';
+import { roundGold } from '../../game/resources';
 import { say } from '../../utils/say';
 import { ArmyLoss, BattleOutcome, BattleResolution, tallyArmy, armyLostStr, applyArmyLoss } from './common';
 import { setGameMessage } from '../../utils/gameMessage';
 import { t } from '../../i18n';
 
 const ARTIFACT_FIND_CHANCE = 0.8;
+const RUINS_GOLD_MIN = 300;
+const RUINS_GOLD_MAX = 1000;
 
 /**
  * Apply the outcome of the Ruins tile's fixed monster encounter (see
@@ -14,8 +17,8 @@ const ARTIFACT_FIND_CHANCE = 0.8;
  * occupants, "defender" the real player (an ambush-shaped battle, roles
  * reversed same as a regular ambush). Units lost in the fight are gone
  * regardless of outcome; a win or a tie additionally rolls
- * ARTIFACT_FIND_CHANCE for an unowned artifact, on top of the battle
- * screen's own result.
+ * ARTIFACT_FIND_CHANCE for an unowned artifact, and pays gold when none
+ * turns up (or none is left for this player).
  */
 export function resolveRuinsBattle(
   board: GameState,
@@ -54,26 +57,24 @@ export function resolveRuinsBattle(
     setGameMessage(board, gameMessage);
     say(gameMessage, outcome === 'defender' ? 'success' : 'info');
 
-    if (Math.random() < ARTIFACT_FIND_CHANCE) {
-      const artifact = pickRandomUnownedArtifact(board, player);
-      if (artifact) {
-        grantArtifact(player, artifact);
-        // No joining space: the string opens its own paragraph (the result
-        // panel renders pre-line), and adding one here used to leave a stray
-        // double space mid-sentence.
-        message += t('ruinsEncounter.foundArtifact', {
-          artifact: artifact.name,
+    const artifact = Math.random() < ARTIFACT_FIND_CHANCE ? pickRandomUnownedArtifact(board, player) : null;
+    if (artifact) {
+      grantArtifact(player, artifact);
+      // No joining space: the string opens its own paragraph (the result panel renders pre-line).
+      message += t('ruinsEncounter.foundArtifact', { artifact: artifact.name, emoji: artifact.emoji });
+      say(
+        t('ruinsEncounter.foundArtifactToast', {
+          playerName: player.name,
+          artifactName: artifact.name,
           emoji: artifact.emoji,
-        });
-        say(
-          t('ruinsEncounter.foundArtifactToast', {
-            playerName: player.name,
-            artifactName: artifact.name,
-            emoji: artifact.emoji,
-          }),
-          'success'
-        );
-      }
+        }),
+        'success'
+      );
+    } else {
+      const gold = roundGold(RUINS_GOLD_MIN + Math.random() * (RUINS_GOLD_MAX - RUINS_GOLD_MIN));
+      player.gold += gold;
+      message += t('ruinsEncounter.foundGold', { gold });
+      say(t('ruinsEncounter.foundGoldToast', { playerName: player.name, gold }), 'success');
     }
   }
 
