@@ -12,6 +12,7 @@ interface TurnSnapshot {
   label: string;
   tiles: number[];
   artifacts: string[];
+  tolls: { tileName: string; ownerName: string; gold: number }[];
   events: string[];
 }
 
@@ -27,6 +28,7 @@ export function startTurnSummary(board: GameState): void {
     label: `${season} ${GAME_START_YEAR + currentYear(board)}`,
     tiles: board.tiles.flatMap((tile, i) => (tile?.owner === player.id ? [i] : [])),
     artifacts: [...player.artifacts],
+    tolls: [],
     events: [],
   };
 }
@@ -41,6 +43,13 @@ export function noteTurnEvent(sentence: string): void {
   current?.events.push(sentence);
 }
 
+/** Gold paid toward a tile's toll this turn; instalments for the same tile add up. */
+export function noteTollPaid(tileName: string, ownerName: string, gold: number): void {
+  const paid = current?.tolls.find((toll) => toll.tileName === tileName && toll.ownerName === ownerName);
+  if (paid) paid.gold += gold;
+  else current?.tolls.push({ tileName, ownerName, gold });
+}
+
 /** "a, b and c" */
 function list(items: string[]): string {
   if (items.length <= 1) return items.join('');
@@ -48,7 +57,7 @@ function list(items: string[]): string {
 }
 
 /**
- * One line for the turn just played: tiles taken and lost, artifacts found,
+ * One line for the turn just played: tolls paid, tiles taken and lost, artifacts found,
  * tiles razed, Joker and Dragon events -- or null when none of that happened.
  */
 export function finishTurnSummary(board: GameState): string | null {
@@ -64,7 +73,7 @@ export function finishTurnSummary(board: GameState): string | null {
     .filter((id) => !snap.artifacts.includes(id))
     .map((id) => getArtifact(id)?.name ?? id);
 
-  const parts: string[] = [];
+  const parts: string[] = snap.tolls.map((toll) => t('summaryLog.paidToll', toll));
   if (taken.length) parts.push(t('summaryLog.took', { tiles: list(taken) }));
   if (lost.length) parts.push(t('summaryLog.lostTiles', { tiles: list(lost) }));
   if (found.length) parts.push(t('summaryLog.found', { items: list(found) }));

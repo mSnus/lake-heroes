@@ -24,6 +24,7 @@ import { yieldTile } from './yieldTile';
 import { showBattleScreen } from '../game/battleGrid/battleResolution';
 import { announce } from '../utils/announce';
 import { isJailed, canRazeJailedTile, razeJailedTile } from './razeJailedTile';
+import { noteTollPaid } from '../game/turnSummary';
 import { t } from '../i18n';
 
 export function afterMoveLogic(
@@ -157,7 +158,11 @@ export function chargeToll(player: Player, owner: Player | undefined, tile: Tile
   const payNow = Math.min(player.gold, owed);
   if (payNow > 0) {
     player.gold -= payNow;
-    if (owner) owner.gold += payNow;
+    if (owner) {
+      owner.gold += payNow;
+      noteTollPaid(tile.name, owner.name, payNow);
+    }
+
     sayInTopic(
       t('topics.paidToll', { fee: payNow, ownerName: owner?.name ?? '' }),
       t('payFee.paid', { playerName: player.name, fee: payNow, ownerName: owner?.name ?? '', tileName: tile.name }),

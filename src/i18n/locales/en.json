@@ -1383,6 +1383,7 @@
     "sold": "{playerName} sold {items} to {otherName} for {gold}🟡"
   },
   "summaryLog": {
+    "paidToll": "paid {gold}🟡 to {ownerName} for {tileName}",
     "took": "took {tiles}",
     "lostTiles": "lost {tiles}",
     "found": "found the {items}",

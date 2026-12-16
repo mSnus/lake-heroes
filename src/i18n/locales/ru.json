@@ -1353,6 +1353,7 @@
     "sold": "{playerName} продал(а) {items} игроку {otherName} за {gold}🟡"
   },
   "summaryLog": {
+    "paidToll": "заплатил(а) {gold}🟡 игроку {ownerName} за {tileName}",
     "took": "занял(а) {tiles}",
     "lostTiles": "потерял(а) {tiles}",
     "found": "нашёл(ла) {items}",
