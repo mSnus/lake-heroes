@@ -1358,7 +1358,8 @@
     "found": "нашёл(ла) {items}",
     "joker": "Случилось: {event}.",
     "dragonAttack": "Напал Дракон.",
-    "dragonFight": "Бой с Драконом."
+    "dragonFight": "Бой с Драконом.",
+    "razed": "Разрушено: {tileName} ({ownerName})."
   },
   "victory": {
     "heading": "Славная победа!",

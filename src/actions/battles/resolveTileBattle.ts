@@ -18,6 +18,7 @@ import { resolveKingsContractOnClaim } from '../../game/kingsContracts';
 import { makeRoomForClaim } from '../makeRoomForClaim';
 import { recordStatEvent } from '../../game/statistics';
 import { setGameMessage } from '../../utils/gameMessage';
+import { noteTurnEvent } from '../../game/turnSummary';
 import { t } from '../../i18n';
 
 /**
@@ -94,7 +95,10 @@ export function resolveTileBattle(
       attacker.gold += plunder;
 
       changeKarma(attacker, -1);
-      if (defender) changeFame(defender, -1);
+      if (defender) {
+        changeFame(defender, -1);
+        noteTurnEvent(t('summaryLog.razed', { tileName: tile.name, ownerName: defender.name }));
+      }
 
       const plunderStr = plunder > 0 ? t('resolveTileBattle.plunderSuffix', { gold: plunder }) : '';
       setGameMessage(board, t('resolveTileBattle.razedGameMessage', { attackerName: attacker.name, tileName: tile.name, lossStr, plunderStr }));

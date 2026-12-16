@@ -8,6 +8,8 @@ The Joker strikes in two ways (`src/actions/joker.ts`):
 - **Landing on the Joker tile.**
 - **At random before a move:** 5% per turn, but only once every player at the table has fame 5 or more (`src/actions/jokerEncounter.ts`).
 
+He strikes at most once per turn: never at random when the roll ends on the Joker tile or the Portal.
+
 It first decides between a bad and a good event, then picks one at random within that half:
 
 | Lander's karma | Bad event | Good event |

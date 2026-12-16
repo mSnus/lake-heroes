@@ -291,7 +291,9 @@ export async function rollAndMove(
   if (checkDragonEncounter(board, updateGameState, continueFn)) return;
   if (checkRogueAttackEncounter(board, updateGameState, continueFn)) return;
   if (checkWorkersEncounter(board, updateGameState, continueFn)) return;
-  if (checkJokerEncounter(board, updateGameState, continueFn)) return;
+  // One Joker a turn: none at random when the move may end on his tile anyway (the Portal can lead there).
+  const jokerAhead = ['joker', 'portal'].includes(board.tiles[route.dest].id);
+  if (!jokerAhead && checkJokerEncounter(board, updateGameState, continueFn)) return;
 
   await proceedWithMove();
 }

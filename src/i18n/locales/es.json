@@ -1361,7 +1361,8 @@
     "found": "encontró {items}",
     "joker": "Sucedió: {event}.",
     "dragonAttack": "El Dragón atacó.",
-    "dragonFight": "Luchó contra el Dragón."
+    "dragonFight": "Luchó contra el Dragón.",
+    "razed": "Arrasó {tileName} ({ownerName})."
   },
   "victory": {
     "heading": "¡Gloriosa victoria!",

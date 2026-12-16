@@ -1330,7 +1330,8 @@
     "found": "found the {items}",
     "joker": "The {event} happened.",
     "dragonAttack": "The Dragon attacked.",
-    "dragonFight": "Fought the Dragon."
+    "dragonFight": "Fought the Dragon.",
+    "razed": "Razed {tileName} ({ownerName})."
   },
   "victory": {
     "heading": "Glorious victory!",
