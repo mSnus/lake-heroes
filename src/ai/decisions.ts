@@ -3,7 +3,7 @@ import { Player } from '../game/Player';
 import { Tile } from '../game/Tile';
 import { CHARACTERS, CharacterConfig, CharacterId } from './characters';
 import { getOverrides } from '../utils/overridesStore';
-import { DRAGON_UNITS_THRESHOLD } from '../actions/fightDragon';
+import { canFightDragon, DRAGON_UNITS_THRESHOLD } from '../actions/fightDragon';
 import { computeAnnualReward, kingsGraceEnded } from '../game/kingsGrace';
 import { playerRawTurnIncome, lootPrize, TileIncome, tileTurnIncome } from '../game/income';
 import { atTileLimit } from '../game/tileLimit';
@@ -329,9 +329,7 @@ export function shouldSeekRevenge(player: Player, defence: number): boolean {
 
 /** Dragon: same threshold for both the proactive challenge and a random ambush. */
 export function shouldChallengeDragon(player: Player): boolean {
-  const cfg = getCharacterConfig(player);
-  if (!cfg) return false;
-  return player.armyPower >= cfg.dragonThreshold;
+  return !!getCharacterConfig(player) && canFightDragon(player);
 }
 
 /**

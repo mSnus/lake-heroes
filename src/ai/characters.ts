@@ -14,7 +14,6 @@ export interface CharacterConfig {
    * hold: the army must be `powerRatio` times the tile's defence, AND its
    * armyPower must exceed `minPower` -- otherwise the bot walks away. */
   revenge: { powerRatio: number; minPower: number };
-  dragonThreshold: number;
   kingsCastleHireFraction: number; // unused by 'wizard' strategy, see pickKingsCastleHireAmount
   buildsSyndicates: boolean;
   /** When (and how hard) the bot tops up its under-garrisoned owned tiles
@@ -57,8 +56,6 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     upgrade: { goldFraction: 1 / 2, maxPerTurn: 1 },
     fightThreshold: { heroHour: 2, caravan: 2 },
     revenge: { powerRatio: 2, minPower: 0 },
-    // Same flat threshold as DRAGON_UNITS_THRESHOLD (see fightDragon.ts).
-    dragonThreshold: 120,
     kingsCastleHireFraction: 0.5,
     buildsSyndicates: true,
     skipBuyingNearDragonGoal: false,
@@ -73,7 +70,6 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     upgrade: { goldFraction: 1 / 3, maxPerTurn: 1 },
     fightThreshold: { heroHour: 1.5, caravan: 1.5 },
     revenge: { powerRatio: 1.5, minPower: 20 },
-    dragonThreshold: 120,
     kingsCastleHireFraction: 2 / 3,
     buildsSyndicates: false,
     skipBuyingNearDragonGoal: true,
@@ -88,7 +84,6 @@ export const CHARACTERS: Record<CharacterId, CharacterConfig> = {
     upgrade: { goldFraction: 1 / 3, maxPerTurn: 2 },
     fightThreshold: { heroHour: 1.7, caravan: 1.7 },
     revenge: { powerRatio: 2.2, minPower: 20 },
-    dragonThreshold: 120,
     kingsCastleHireFraction: 1, // unused — pickKingsCastleHireAmount special-cases wizard
     buildsSyndicates: true,
     skipBuyingNearDragonGoal: true,

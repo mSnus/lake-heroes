@@ -48,12 +48,12 @@ Checked in this order, at most one per turn (`src/actions/rollAndMove.ts`).
 - **When:** from year 5, at most once a year, never two turns in a row. 1/12 per turn, ×2 when cursed.
 - **Flies over harmlessly** below fame 4, in years 1–3, or when the attack roll fails.
 - **Attack chance:** 1/3 (1/2 above fame 5); cursed ×2.25 (up to certain), blessed ×0.85.
-- **Army power under 120:**
+- **Army power under 110:**
   - It skips players who own no tiles.
   - It spares the weakest player while the strongest is far ahead.
   - Otherwise it burns the player's most expensive tile: a level-1 tile is razed, a higher one loses a level and half its garrison.
   - Protection: Indestructible Umbrella; Divine Beads 50%.
-- **Army power of 120 or more:** the player may fight the dragon and its 12 small dragons (a win ends the game) or flee.
+- **Army power of 110 or more:** the player may fight the dragon and its 16 small dragons (a win ends the game) or flee.
 
 **🏴 Rogue raid** (`src/actions/rogueAttackEncounter.ts`)
 - **When:** from year 3, fame 3 or more, owning a non-yielded tile; at most once a year. 1/28 per turn; cursed ×2, blessed ×0.85.
