@@ -31,7 +31,7 @@ const SEARCH_BUDGET = 3000;
 
 type Cell = { x: number; y: number };
 
-/** The dragon's lake: 2 columns by 3 rows in the middle of the map, kept free of roads. */
+/** The dragon's cliff: 2 columns by 3 rows in the middle of the map, kept free of roads. */
 export function lairBlock(cols: number, rows: number): { x: number; y: number; w: number; h: number } {
   return { x: Math.floor((cols - 2) / 2), y: Math.floor((rows - 3) / 2), w: 2, h: 3 };
 }
@@ -320,7 +320,7 @@ export function validateMap({ map, links }: GeneratedMap): string[] {
   });
 
   if (cells.some((mask, i) => mask && inLair(cols, rows, i % cols, Math.floor(i / cols)))) {
-    problems.push("a road through the dragon's lake");
+    problems.push("a road through the dragon's cliff");
   }
 
   if (slots.length !== cells.filter((m) => m).length) problems.push('slot count != road cells');

@@ -22,7 +22,7 @@ export function slotPosition(map: BoardMap, slot: number): { x: number; y: numbe
   return { x: pct.x, y: pct.y, textPos: null };
 }
 
-/** The scenery cell nearest the middle of the map -- the lair on maps saved before the lake block existed. */
+/** The scenery cell nearest the middle of the map -- the lair on maps saved before the 2x3 lair block existed. */
 function nearestEmptyToCentre(map: BoardMap): { x: number; y: number } {
   let best = { x: 0, y: 0 };
   let bestDist = Infinity;
@@ -39,7 +39,7 @@ function nearestEmptyToCentre(map: BoardMap): { x: number; y: number } {
   return best;
 }
 
-/** Where the dragon's lake lies, in cells: the reserved block, or one empty cell on an older map whose roads cross it. */
+/** Where the dragon's cliff stands, in cells: the reserved block, or one empty cell on an older map whose roads cross it. */
 export function dragonLair(map: BoardMap): { x: number; y: number; w: number; h: number } {
   const block = lairBlock(map.cols, map.rows);
   const clear = map.cells.every((mask, i) => {

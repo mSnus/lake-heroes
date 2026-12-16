@@ -19,7 +19,7 @@ import { useRemoteMove } from '../../online/remoteMoveStore';
 import { seatIndex } from '../../game/seats';
 import { handleKingCastle } from '../../actions/king';
 import { openStablesHireOnly } from '../../actions/stables';
-import { challengeDragonFromBoard } from '../../actions/fightDragon';
+import { canFightDragon, challengeDragonFromBoard } from '../../actions/fightDragon';
 import { useT } from '../../i18n';
 import { useSettings } from '../../utils/settingsStore';
 import { ThoughtBalloon, useIdleThought } from './ThoughtBalloon';
@@ -65,9 +65,12 @@ function generatedIconOffset(map: BoardMap) {
   return { anchorXPct: anchor.x, anchorYPct: anchor.y, clusterStepPct: cqiToPct(map, 6, 0).x };
 }
 
+/** Where the dragon lies on the cliff art, as a share of its height from the middle. */
+const DRAGON_RISE = 0.13;
+
 function lairStyle(map: BoardMap): React.CSSProperties {
   const { x, y, w, h } = dragonLair(map);
-  const pct = cqiToPct(map, (x + w / 2) * CELL_CQI, (y + h / 2) * CELL_CQI);
+  const pct = cqiToPct(map, (x + w / 2) * CELL_CQI, (y + h / 2 - w * 1.5 * DRAGON_RISE) * CELL_CQI);
   return { left: pct.x + '%', top: pct.y + '%' };
 }
 
@@ -776,8 +779,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
               style={lairStyle(map)}
               onClick={() => challengeDragonFromBoard(board, updateGameState)}
             />
-            {/* The year's first round is winter, as on the season dial. */}
-            <RoadMap map={map} winter={currentYearTurn(board) === 1} />
+            <RoadMap map={map} yearTurn={currentYearTurn(board)} dragonAwake={canFightDragon(board.activePlayer)} />
           </>
         ) : (
           <>

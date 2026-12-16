@@ -1,4 +1,5 @@
 import { GameState } from '../game/GameState';
+import { Player } from '../game/Player';
 import { say } from '../utils/say';
 import { showDragonChallengeScreen, clearScreen } from '../utils/screenStore';
 import { showBattleScreen } from '../game/battleGrid/battleResolution';
@@ -10,6 +11,11 @@ import { playerSpanHtml } from '../utils/html';
 // than any army can reach. Set so a big Knight's army (see
 // MILITIA_CAP_BY_FAME/RIDER_CAP_BY_FAME) can get the offer.
 export const DRAGON_UNITS_THRESHOLD = 120;
+
+/** Whether this player's army is big enough to challenge the Dragon. */
+export function canFightDragon(player: Player): boolean {
+  return player.armyPower >= DRAGON_UNITS_THRESHOLD;
+}
 
 export function fightDragon(board: GameState | null, updateGameState: (board: GameState) => void) {
   if (!board) return;
@@ -47,7 +53,7 @@ export function challengeDragonFromBoard(
 ) {
   if (!board) return;
   const player = board.activePlayer;
-  if (player.armyPower < DRAGON_UNITS_THRESHOLD) {
+  if (!canFightDragon(player)) {
     say(
       t('fightDragon.needsAtLeast', { playerName: player.name, threshold: DRAGON_UNITS_THRESHOLD }),
       'warning'

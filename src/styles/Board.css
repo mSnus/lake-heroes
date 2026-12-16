@@ -143,18 +143,17 @@
 
 .map-square {
   position: absolute;
-  background-size: 100% 100%;
   background-repeat: no-repeat;
 }
 
-.map-lake,
+.map-cliff,
 .map-road {
   position: absolute;
   pointer-events: none;
   user-select: none;
 }
 
-/* The dragon's lair square on a generated board (the art is painted): a clickable area. */
+/* The dragon's spot on the cliff of a generated board (the art is painted): a clickable area. */
 .dragon-lair-icon {
   position: absolute;
   transform: translate(-50%, -50%);

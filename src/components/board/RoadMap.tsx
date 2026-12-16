@@ -5,11 +5,19 @@ import { dragonLair } from './mapGeometry';
 
 const SCENERY_DIR = 'assets/scenery';
 
-/** A square's art; winter lies over summer, which shows until the winter image has loaded. */
-const sceneryImage = (name: string, winter: boolean) =>
-  (winter ? ['winter', 'summer'] : ['summer']).map((dir) => `url(${SCENERY_DIR}/${dir}/${name}.png)`).join(', ');
+/** The year's rounds in order, as on the season dial; each names a sprite sheet. */
+const SEASONS = ['winter', 'spring', 'summer', 'autumn'];
+/** A season's sheet: these squares side by side. */
+const SPRITES = ['grass', 'water', 'bushes', 'trees', 'rocks'];
 
-// Scenery for empty cells, with its share; road cells and the lake sit on plain grass.
+/** One square cut from the season's sheet; summer lies beneath until that sheet has loaded. */
+const scenerySprite = (name: string, season: string): React.CSSProperties => ({
+  backgroundImage: [season, 'summer'].map((s) => `url(${SCENERY_DIR}/${s}.png)`).join(', '),
+  backgroundSize: `${SPRITES.length * 100}% 100%`,
+  backgroundPosition: `${(SPRITES.indexOf(name) / (SPRITES.length - 1)) * 100}% 0`,
+});
+
+// Scenery for empty cells, with its share; road cells and the cliff sit on plain grass.
 const SCENERY: [string, number][] = [
   ['grass', 0.45],
   ['bushes', 0.2],
@@ -19,8 +27,8 @@ const SCENERY: [string, number][] = [
 ];
 // Road images are 380px with the cell in their middle 270px; the ends overlap the neighbours.
 const ROAD_SCALE = 380 / 270;
-// The lake art is 1024px = 4 cells, its lake centred at (424, 556).
-const LAKE_CENTRE = { x: 424 / 256, y: 556 / 256 };
+// The cliff art covers exactly 2x3 cells.
+const CLIFF_RATIO = 3 / 2;
 
 /** Stable per-cell pseudo-random in [0,1), varied by the map itself so boards differ. */
 const cellRandom = (i: number, salt: number) => {
@@ -38,15 +46,22 @@ function scenery(roll: number): string {
   return SCENERY[0][0];
 }
 
-/** A generated board: scenery on every cell (snowy in winter), the dragon's lake, and road images drawn over them. */
-export const RoadMap: React.FC<{ map: BoardMap; winter: boolean }> = ({ map, winter }) => {
+/** A generated board: scenery on every cell in the season's colours, the dragon's cliff (the dragon on it once the
+ * player on turn can fight it), and road images drawn over them. */
+export const RoadMap: React.FC<{ map: BoardMap; yearTurn: number; dragonAwake: boolean }> = ({
+  map,
+  yearTurn,
+  dragonAwake,
+}) => {
+  const season = SEASONS[(yearTurn - 1) % SEASONS.length];
   const lair = dragonLair(map);
   const salt = map.cells.reduce((sum, m, i) => sum + m * (i + 1), 0) % 997;
   const cellW = 100 / map.cols;
   const cellH = 100 / map.rows;
   const inLair = (x: number, y: number) => x >= lair.x && x < lair.x + lair.w && y >= lair.y && y < lair.y + lair.h;
-  // A one-cell lair (older maps) shrinks the 2-column lake to fit.
-  const lakeScale = lair.w === 1 ? 0.5 : 1;
+  // As wide as the lair: a one-cell lair (older maps) shrinks the cliff to one column.
+  const cliffW = lair.w;
+  const cliffH = cliffW * CLIFF_RATIO;
 
   return (
     <div className="map-squares" aria-hidden>
@@ -64,22 +79,22 @@ export const RoadMap: React.FC<{ map: BoardMap; winter: boolean }> = ({ map, win
               // 1px of overlap hides sub-pixel seams between neighbouring squares.
               width: `calc(${cellW}% + 1px)`,
               height: `calc(${cellH}% + 1px)`,
-              backgroundImage: sceneryImage(name, winter),
+              ...scenerySprite(name, season),
             }}
           />
         );
       })}
 
       <img
-        className="map-lake"
-        src={`${SCENERY_DIR}/summer/dragon_2x3.png`}
+        className="map-cliff"
+        src={`${SCENERY_DIR}/${dragonAwake ? 'cliff_dragon' : 'cliff'}.png`}
         alt=""
         draggable={false}
         style={{
-          left: `${(lair.x + lair.w / 2 - LAKE_CENTRE.x * lakeScale) * cellW}%`,
-          top: `${(lair.y + lair.h / 2 - LAKE_CENTRE.y * lakeScale) * cellH}%`,
-          width: `${4 * lakeScale * cellW}%`,
-          height: `${4 * lakeScale * cellH}%`,
+          left: `${lair.x * cellW}%`,
+          top: `${(lair.y + lair.h / 2 - cliffH / 2) * cellH}%`,
+          width: `${cliffW * cellW}%`,
+          height: `${cliffH * cellH}%`,
         }}
       />
 
