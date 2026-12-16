@@ -1353,8 +1353,6 @@
   "summaryLog": {
     "took": "занял(а) {tiles}",
     "lostTiles": "потерял(а) {tiles}",
-    "gainedArmy": "получил(а) {army}",
-    "lostArmy": "потерял(а) {army}",
     "found": "нашёл(ла) {items}",
     "joker": "Случилось: {event}.",
     "dragonAttack": "Напал Дракон.",

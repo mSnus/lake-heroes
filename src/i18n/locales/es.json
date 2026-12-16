@@ -1356,8 +1356,6 @@
   "summaryLog": {
     "took": "tomó {tiles}",
     "lostTiles": "perdió {tiles}",
-    "gainedArmy": "ganó {army}",
-    "lostArmy": "perdió {army}",
     "found": "encontró {items}",
     "joker": "Sucedió: {event}.",
     "dragonAttack": "El Dragón atacó.",

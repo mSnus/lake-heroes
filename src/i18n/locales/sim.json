@@ -1325,8 +1325,6 @@
   "summaryLog": {
     "took": "took {tiles}",
     "lostTiles": "lost {tiles}",
-    "gainedArmy": "gained {army}",
-    "lostArmy": "lost {army}",
     "found": "found the {items}",
     "joker": "The {event} happened.",
     "dragonAttack": "The Dragon attacked.",
