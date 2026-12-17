@@ -181,7 +181,7 @@ export function beginTurn(board: GameState, updateGameState: (board: GameState) 
     setGameMessage(board, t('endTurn.dragonGuardsGold'));
     updateGameState(board);
     // Fight-or-flee is a real 2-way decision -- same call BotController
-    // makes, and the same one checkDragonEncounter's headless branch uses.
+    // makes, and the same one startDragonEncounter's headless branch uses.
     if (isHeadlessRun()) {
       if (shouldChallengeDragon(board.activePlayer)) {
         announce(board.activePlayer, 'botController.fightTheDragon');

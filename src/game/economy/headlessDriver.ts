@@ -1,6 +1,7 @@
 import { GameState } from '../GameState';
 import { rollDice } from '../Dice';
 import { rollAndMove } from '../../actions/rollAndMove';
+import { planMove } from '../../actions/movePlan';
 import { endTurn } from '../../actions/endTurn';
 import { claimTile } from '../../actions/claimTile';
 import { canLoot, lootTile } from '../../actions/lootTile';
@@ -111,7 +112,7 @@ async function driveOneTurn(board: GameState, updateGameState: (board: GameState
   }
 
   resetEndTurn();
-  await rollAndMove(board, updateGameState, rollDice());
+  await rollAndMove(board, updateGameState, planMove(board, rollDice()));
   driveBotPostMoveDecisions(board, updateGameState);
   if (!board.gameOver) endTurn(board, updateGameState);
 }

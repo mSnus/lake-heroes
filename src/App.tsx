@@ -66,6 +66,7 @@ import { t } from './i18n';
 import { BattleScreen } from './components/screens/BattleScreen';
 import NewGameModal, { LAST_SETUP_KEY } from './components/screens/NewGameModal';
 import { rollAndMove } from './actions/rollAndMove';
+import { planMove, MovePlan } from './actions/movePlan';
 import { DRAGON_GOLD } from './game/constants';
 import { getOverrides } from './utils/overridesStore';
 import { getSettings } from './utils/settingsStore';
@@ -140,11 +141,19 @@ function App() {
   }, []);
 
   const handleDiceRollAndMove = useCallback(
-    function (roll: number) {
+    function (_roll: number, plan: MovePlan) {
       resetEndTurn();
-      rollAndMove(gameStateRef.current, updateGameState, roll);
+      rollAndMove(gameStateRef.current, updateGameState, plan);
     },
     [updateGameState]
+  );
+
+  const showMoveDice = useCallback(
+    () =>
+      showDice(handleDiceRollAndMove, (roll) =>
+        gameStateRef.current ? planMove(gameStateRef.current, roll) : undefined
+      ),
+    [handleDiceRollAndMove]
   );
 
   // setPhase event listener and handler
@@ -166,10 +175,9 @@ function App() {
 
   // showDice event: fired by endTurn/dragon to open the dice modal with the correct handler
   useEffect(() => {
-    const handler = () => showDice(handleDiceRollAndMove);
-    window.addEventListener('showDice', handler);
-    return () => window.removeEventListener('showDice', handler);
-  }, [handleDiceRollAndMove]);
+    window.addEventListener('showDice', showMoveDice);
+    return () => window.removeEventListener('showDice', showMoveDice);
+  }, [showMoveDice]);
 
   useEffect(() => {
     const handleLogMessage = (e: Event) => {
@@ -592,7 +600,7 @@ function App() {
                 if (restored.skippingTurn) {
                   setEndTurn();
                 } else if (restored.turnPhase === 'before-move') {
-                  showDice(handleDiceRollAndMove);
+                  showMoveDice();
                 } else {
                   afterMoveLogic(restored, updateGameState);
                 }
@@ -600,7 +608,7 @@ function App() {
           } else if (restored.skippingTurn) {
             setEndTurn();
           } else if (restored.turnPhase === 'before-move') {
-            showDice(handleDiceRollAndMove);
+            showMoveDice();
           } else {
             afterMoveLogic(restored, updateGameState);
           }
@@ -655,9 +663,9 @@ function App() {
   const startLocalTurn = useCallback(
     (board: GameState) => {
       if (!isLocalTurn(board)) return;
-      showDice(handleDiceRollAndMove);
+      showMoveDice();
     },
-    [handleDiceRollAndMove]
+    [showMoveDice]
   );
 
   const handleStartGame = useCallback(
@@ -708,9 +716,9 @@ function App() {
         return;
       }
 
-      showDice(handleDiceRollAndMove);
+      showMoveDice();
     },
-    [updateGameState, startLocalTurn, handleDiceRollAndMove]
+    [updateGameState, startLocalTurn, showMoveDice]
   );
 
   useOnlineSync({

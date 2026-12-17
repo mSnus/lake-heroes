@@ -12,47 +12,50 @@ import { t } from '../i18n';
 
 const BASE_ENCOUNTER_CHANCE = 1 / 28;
 
+// Yielded tiles are under the King's protection -- not a valid target.
+const raidableTiles = (board: GameState): number[] =>
+  board.activePlayer.ownedTiles.filter((idx) => !board.tiles[idx]?.isYielded);
+
+/** Whether a horde raids the active player on this roll. */
+export function drawsRogueAttack(board: GameState): boolean {
+  const player = board.activePlayer;
+  // No rogue attacks during the game's first two years.
+  if (currentYear(board) <= 2) return false;
+
+  // Max 1 per year
+  if ((player.rogueAttackEncounters ?? 0) >= 1) return false;
+
+  // Gated on fame alone -- this raids the tile's own garrison, not the
+  // player's personal army, so the player's own armyPower/units aren't a
+  // relevant precondition.
+  if (player.fame < 3) return false;
+
+  if (!raidableTiles(board).length) return false;
+  const encounterChance =
+    BASE_ENCOUNTER_CHANCE *
+    (isCursed(player) ? KARMA_CURSED_ENCOUNTER_MULTIPLIER : isBlessed(player) ? KARMA_BLESSED_HOSTILE_MULTIPLIER : 1);
+  return Math.random() < encounterChance;
+}
+
 /**
  * Rogue Attack: a roaming horde raids one of the player's own tiles.
- * Same trigger odds/preconditions as an ambush, plus needing at least one
- * owned tile to actually target. Goes through the normal BattleScreen duel
- * (brawl or automatic, same rule as any other fight) with a synthetic NPC
+ * Goes through the normal BattleScreen duel (brawl or automatic, same rule
+ * as any other fight) with a synthetic NPC
  * "horde" Player standing in for the attacker role, so it always auto-rolls
  * regardless of brawl/non-brawl — there's no real entity to click for it.
  * The tile owner's garrison defends as usual (manual click in brawl mode,
  * same as any other tile battle).
  */
-export function checkRogueAttackEncounter(
+export function startRogueAttackEncounter(
   board: GameState,
   updateGameState: (board: GameState) => void,
-  onContinue: () => void,
-  // Cheat: force a rogue attack — skip the odds/eligibility gates. A target
-  // tile is still structurally required, so this no-ops (falls through) when
-  // the player owns no raidable tile.
-  force = false
+  onContinue: () => void
 ): boolean {
   const player = board.activePlayer;
 
-  if (!force) {
-    // No rogue attacks during the game's first two years.
-    if (currentYear(board) <= 2) return false;
-
-    // Max 1 per year
-    if ((player.rogueAttackEncounters ?? 0) >= 1) return false;
-
-    // Gated on fame alone -- this raids the tile's own garrison, not the
-    // player's personal army, so the player's own armyPower/units aren't a
-    // relevant precondition.
-    if (player.fame < 3) return false;
-  }
-
-  // Yielded tiles are under the King's protection -- not a valid target.
-  const eligibleTiles = player.ownedTiles.filter((idx) => !board.tiles[idx]?.isYielded);
+  // A target tile is structurally required: none left means no raid.
+  const eligibleTiles = raidableTiles(board);
   if (eligibleTiles.length < 1) return false;
-  const encounterChance =
-    BASE_ENCOUNTER_CHANCE *
-    (isCursed(player) ? KARMA_CURSED_ENCOUNTER_MULTIPLIER : isBlessed(player) ? KARMA_BLESSED_HOSTILE_MULTIPLIER : 1);
-  if (!force && Math.random() >= encounterChance) return false;
   player.rogueAttackEncounters = (player.rogueAttackEncounters ?? 0) + 1;
 
   const tileIdx = eligibleTiles[Math.floor(Math.random() * eligibleTiles.length)];

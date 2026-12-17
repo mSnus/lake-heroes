@@ -14,11 +14,8 @@ import { afterMoveLogic } from './afterMoveLogic';
 import { revealTile } from './revealTile';
 import { showRuinsEncounter } from './ruinsEncounter';
 import { say, narrate, narrateMove, openTopic } from '../utils/say';
-import { routesAhead } from '../game/boardPath';
-import { chosenRoute, resetRouteChoice } from '../utils/routeChoiceStore';
-import { pickRoute } from '../ai/decisions';
-import { KARMA_PRISON_CHANCE } from '../game/constants';
-import { isCursed } from '../utils/karma';
+import { resetRouteChoice } from '../utils/routeChoiceStore';
+import { MovePlan } from './movePlan';
 import { setEndTurn } from '../utils/endTurnStore';
 import { gameEvent } from '../utils/events';
 import { isHalted } from '../utils/haltStore';
@@ -26,12 +23,11 @@ import { isHeadlessRun } from '../utils/headlessStore';
 import { setGameMessage } from '../utils/gameMessage';
 import { recordSimTileVisit } from '../utils/simLogStore';
 import { showTreasureScreen, showTavernScreen, showSphynxScreen } from '../utils/screenStore';
-import { checkDragonEncounter } from './dragonEncounter';
-import { checkCaravanEncounter } from './caravanEncounter';
-import { checkAmbushEncounter } from './ambushEncounter';
-import { checkRogueAttackEncounter } from './rogueAttackEncounter';
-import { checkWorkersEncounter } from './workersEncounter';
-import { checkJokerEncounter } from './jokerEncounter';
+import { startDragonEncounter } from './dragonEncounter';
+import { startCaravanEncounter } from './caravanEncounter';
+import { startAmbushEncounter } from './ambushEncounter';
+import { startRogueAttackEncounter } from './rogueAttackEncounter';
+import { startWorkersEncounter } from './workersEncounter';
 import { checkKnightPromotion } from './knightPromotion';
 import { tickWildGarrisons } from '../game/wildGarrison';
 import { t } from '../i18n';
@@ -39,27 +35,12 @@ import { t } from '../i18n';
 export async function rollAndMove(
   board: GameState | null,
   updateGameState: (board: GameState) => void,
-  preRolledValue?: number
+  plan: MovePlan
 ) {
-    if (!board) return;
+  if (!board) return;
 
-  // Use the value already rolled by the dice widget (avoids re-triggering the animation)
-  let roll = preRolledValue !== undefined ? preRolledValue : rollDice();
   const player = board.activePlayer;
-
-  // The road was picked before rolling (bots pick theirs now); the move follows it.
-  const road = player.isComputer || isHeadlessRun()
-    ? pickRoute(board, player, routesAhead(board, player.position))
-    : chosenRoute(board);
-
-  // A cursed player's die is quietly loaded whenever Prison sits on the picked road.
-  if (isCursed(player)) {
-    const prisonStep = road.path.findIndex((slot) => board.tiles[slot]?.id === 'prison') + 1;
-    if (prisonStep >= 1 && Math.random() < KARMA_PRISON_CHANCE) roll = prisonStep;
-  }
-
-  const path = road.path.slice(0, roll);
-  while (path.length < roll) path.push(board.links[path[path.length - 1]][0]);
+  const { roll, path } = plan;
   const route = { dest: path[path.length - 1], path };
   resetRouteChoice();
 
@@ -206,7 +187,7 @@ export async function rollAndMove(
       }
 
       if (tile.id === 'portal') {
-        handlePortal(board, updateGameState, continueTileLogic);
+        handlePortal(board, updateGameState, plan.portalExit ?? 0, continueTileLogic);
         return;
       }
 
@@ -225,12 +206,11 @@ export async function rollAndMove(
         return;
       }
 
-      // Caravans and ambushes only ever meet a player on empty road.
       if (tile.id === 'road') {
         const finish = () => afterMoveLogic(board, updateGameState);
 
-        if (checkCaravanEncounter(board, updateGameState, finish)) return;
-        if (checkAmbushEncounter(board, updateGameState, finish)) return;
+        if (plan.onLanding === 'caravan' && startCaravanEncounter(board, updateGameState, finish)) return;
+        if (plan.onLanding === 'ambush' && startAmbushEncounter(board, updateGameState, finish)) return;
         finish();
         return;
       }
@@ -252,38 +232,35 @@ export async function rollAndMove(
     continueTileLogic();
   };
 
-  // Check random encounters after roll, before movement starts.
+  // Random encounters come after the roll, before movement starts.
   // Phase resets to before-move so encounter screens don't show rolling UI.
   gameEvent('setPhase', 'before-move');
   const continueFn = () => { proceedWithMove().catch(console.error); };
 
-  // Cheat: a forced encounter fires this once, bypassing the usual odds, then
-  // clears the flag. If it can't actually trigger (e.g. a rogue attack with no
-  // owned tile to raid) we fall through to the normal random checks below.
-  const forced = board.forcedEncounter;
   board.forcedEncounter = undefined;
-  if (forced === 'dragon') {
-    if (checkDragonEncounter(board, updateGameState, continueFn, true)) return;
-  } else if (forced === 'caravan-gold') {
-    if (checkCaravanEncounter(board, updateGameState, continueFn, 'gold')) return;
-  } else if (forced === 'caravan-slaves') {
-    if (checkCaravanEncounter(board, updateGameState, continueFn, 'slaves')) return;
-  } else if (forced === 'caravan-horses') {
-    if (checkCaravanEncounter(board, updateGameState, continueFn, 'horses')) return;
-  } else if (forced === 'rogue') {
-    if (checkRogueAttackEncounter(board, updateGameState, continueFn, true)) return;
-  } else if (forced === 'workers') {
-    if (checkWorkersEncounter(board, updateGameState, continueFn, true)) return;
-  } else if (forced === 'joker') {
-    if (checkJokerEncounter(board, updateGameState, continueFn, true)) return;
+  switch (plan.forced ?? plan.beforeMove) {
+    case 'dragon':
+      if (startDragonEncounter(board, updateGameState, continueFn, !!plan.forced)) return;
+      break;
+    case 'caravan-gold':
+      if (startCaravanEncounter(board, updateGameState, continueFn, 'gold')) return;
+      break;
+    case 'caravan-slaves':
+      if (startCaravanEncounter(board, updateGameState, continueFn, 'slaves')) return;
+      break;
+    case 'caravan-horses':
+      if (startCaravanEncounter(board, updateGameState, continueFn, 'horses')) return;
+      break;
+    case 'rogue':
+      if (startRogueAttackEncounter(board, updateGameState, continueFn)) return;
+      break;
+    case 'workers':
+      if (startWorkersEncounter(board, updateGameState, continueFn)) return;
+      break;
+    case 'joker':
+      handleJoker(board, updateGameState, continueFn);
+      return;
   }
-
-  if (checkDragonEncounter(board, updateGameState, continueFn)) return;
-  if (checkRogueAttackEncounter(board, updateGameState, continueFn)) return;
-  if (checkWorkersEncounter(board, updateGameState, continueFn)) return;
-  // One Joker a turn: none at random when the move may end on his tile anyway (the Portal can lead there).
-  const jokerAhead = ['joker', 'portal'].includes(board.tiles[route.dest].id);
-  if (!jokerAhead && checkJokerEncounter(board, updateGameState, continueFn)) return;
 
   await proceedWithMove();
 }

@@ -2,7 +2,7 @@ import { useModal } from '../../utils/diceStore';
 import DiceModal from '../board/DiceModal';
 
 export function ModalRenderer() {
-  const { active, handler, key, rolling } = useModal();
+  const { active, handler, planRoll, key, rolling } = useModal();
 
   if (!active) return null;
 
@@ -10,7 +10,8 @@ export function ModalRenderer() {
     <DiceModal
       key={key}
       rolling={rolling}
-      onRoll={(roll) => (handler as (roll: number) => void)?.(roll)}
+      planRoll={planRoll}
+      onRoll={(roll, plan) => handler?.(roll, plan)}
     />
   );
 }

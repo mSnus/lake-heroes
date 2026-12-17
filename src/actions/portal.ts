@@ -11,26 +11,30 @@ import { PortalScreen } from '../components/screens/PortalScreen';
 import { narrateMove, openTopic } from '../utils/say';
 import { t } from '../i18n';
 
-export function handlePortal(
-  board: GameState,
-  updateGameState: (board: GameState) => void,
-  onContinue: () => void
-) {
-  const player = board.activePlayer;
-  const portalPos = player.position;
-
+/** Where the Portal at `portalPos` throws the active player. */
+export function drawPortalExit(board: GameState, portalPos: number): number {
   // Teleport to any random tile except the portal itself -- a cursed player
   // has a small clandestine chance of landing squarely on Prison instead.
   const prisonIdx = board.tiles.findIndex((t) => t?.id === 'prison');
-  let newPos: number;
-  if (isCursed(player) && prisonIdx >= 0 && prisonIdx !== portalPos && Math.random() < KARMA_PRISON_CHANCE) {
-    newPos = prisonIdx;
-  } else {
-    do {
-      newPos = Math.floor(Math.random() * board.tiles.length);
-    } while (newPos === portalPos);
+  if (isCursed(board.activePlayer) && prisonIdx >= 0 && prisonIdx !== portalPos && Math.random() < KARMA_PRISON_CHANCE) {
+    return prisonIdx;
   }
 
+  let exit: number;
+  do {
+    exit = Math.floor(Math.random() * board.tiles.length);
+  } while (exit === portalPos);
+
+  return exit;
+}
+
+export function handlePortal(
+  board: GameState,
+  updateGameState: (board: GameState) => void,
+  newPos: number,
+  onContinue: () => void
+) {
+  const player = board.activePlayer;
   player.position = newPos;
   player.lastPath = [];
   narrateMove(newPos);

@@ -425,6 +425,7 @@
     "turnOrder": {
       "title": "Orden del turno",
       "step1": "Elige tu camino y tira el dado 🎲 (o agita tu teléfono 📳) para mover a tu héroe por el tablero",
+      "eventDie": "El dado rojo se lanza a la vez y muestra si ocurre algo este turno: un camello — una caravana, un Comodín — su evento aleatorio, un dragón — el Dragón, una tienda — gente libre o mercaderes, dagas cruzadas — saqueadores o bandidos, olas — nada. La caravana o los bandidos te esperan donde termina tu movimiento.",
       "step2": "Actúa según la casilla en la que caigas",
       "step3": "Mejora o vende tus casillas si es necesario",
       "step4": "Termina tu turno ⏳",
@@ -619,7 +620,8 @@
       "item1": "Este juego fue coescrito con la ayuda de asistentes de IA: <strong>Claude</strong> (Anthropic), <strong>Gemini</strong> (Google) y <strong>ChatGPT</strong> (OpenAI).",
       "item2": "La animación de los dados utiliza <em>react-dice-complete</em> de Adam Tyler, bajo licencia ISC.",
       "item3": "La aleatorización del tablero y las batallas usa el clásico algoritmo de <em>barajado Fisher-Yates</em>.",
-      "item4": "Este juego está bajo la <a href=\"https://polyformproject.org/licenses/noncommercial/1.0.0\" target=\"_blank\" rel=\"noopener noreferrer\">PolyForm Noncommercial License 1.0.0</a> — solo uso y distribución no comerciales."
+      "item4": "Este juego está bajo la <a href=\"https://polyformproject.org/licenses/noncommercial/1.0.0\" target=\"_blank\" rel=\"noopener noreferrer\">PolyForm Noncommercial License 1.0.0</a> — solo uso y distribución no comerciales.",
+      "item5": "Los iconos del camello, el Comodín, el dragón y la tienda del dado de eventos son de Delapouite, de <a href=\"https://game-icons.net\" target=\"_blank\" rel=\"noopener noreferrer\">game-icons.net</a>, bajo licencia <a href=\"https://creativecommons.org/licenses/by/3.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 3.0</a> (el Comodín está adaptado)."
     }
   },
   "screenStore": {

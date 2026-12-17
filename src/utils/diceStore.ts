@@ -1,9 +1,13 @@
 import { useSyncExternalStore } from 'react';
 import { vibrateDiceRoll } from './vibrateDiceRoll';
+import type { MovePlan } from '../actions/movePlan';
+
+type PlanRoll = (roll: number) => MovePlan | undefined;
 
 type ModalState = {
   active: boolean;
   handler?: Function;
+  planRoll?: PlanRoll;
   key: number;
   rolling: boolean;
 };
@@ -30,13 +34,14 @@ function emit() {
   listeners.forEach((l) => l());
 }
 
-export function showDice(handler?: Function) {
+/** `planRoll` marks a movement roll, thrown together with the event die. */
+export function showDice(handler?: Function, planRoll?: PlanRoll) {
   if (state.active) {
     console.log('Dice already shown');
     return;
   }
 
-  state = { active: true, handler, key: state.key + 1, rolling: false };
+  state = { active: true, handler, planRoll, key: state.key + 1, rolling: false };
   emit();
 }
 

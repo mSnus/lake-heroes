@@ -422,6 +422,7 @@
     "turnOrder": {
       "title": "Порядок хода",
       "step1": "Выберите дорогу и бросьте кубик 🎲 (или встряхните телефон 📳), чтобы передвинуть героя по полю",
+      "eventDie": "Вместе с обычным кубиком катится красный: он показывает, случится ли что-то в этот ход. Верблюд — караван, Джокер — его случайное событие, дракон — Дракон, шатёр — вольный люд или торговцы, скрещённые кинжалы — налётчики или бандиты, волны — ничего. Караван или бандиты встретятся там, где закончится ваш ход.",
       "step2": "Совершите действие в зависимости от клетки, на которую попали",
       "step3": "При необходимости улучшите или продайте свои клетки",
       "step4": "Закончите ход ⏳",
@@ -616,7 +617,8 @@
       "item1": "Игра создана в соавторстве с ИИ-ассистентами: <strong>Claude</strong> (Anthropic), <strong>Gemini</strong> (Google) и <strong>ChatGPT</strong> (OpenAI).",
       "item2": "Анимация кубика работает на <em>react-dice-complete</em> авторства Adam Tyler, используется по лицензии ISC.",
       "item3": "Случайность на доске и в боях использует классический алгоритм <em>тасования Фишера-Йейтса</em>.",
-      "item4": "Игра распространяется по лицензии <a href=\"https://polyformproject.org/licenses/noncommercial/1.0.0\" target=\"_blank\" rel=\"noopener noreferrer\">PolyForm Noncommercial License 1.0.0</a> — только некоммерческое использование и распространение."
+      "item4": "Игра распространяется по лицензии <a href=\"https://polyformproject.org/licenses/noncommercial/1.0.0\" target=\"_blank\" rel=\"noopener noreferrer\">PolyForm Noncommercial License 1.0.0</a> — только некоммерческое использование и распространение.",
+      "item5": "Значки верблюда, Джокера, дракона и шатра на кубике событий нарисовал Delapouite, <a href=\"https://game-icons.net\" target=\"_blank\" rel=\"noopener noreferrer\">game-icons.net</a>, лицензия <a href=\"https://creativecommons.org/licenses/by/3.0/\" target=\"_blank\" rel=\"noopener noreferrer\">CC BY 3.0</a> (Джокер доработан)."
     }
   },
   "screenStore": {

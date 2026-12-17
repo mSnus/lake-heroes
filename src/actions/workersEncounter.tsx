@@ -33,26 +33,11 @@ const freeFolkMilitiaPrice = () => getOverrides().militiaPrice;
 const freeFolkRiderPrice = () => getOverrides().riderPrice;
 const freeFolkUpgradePrice = () => freeFolkRiderPrice() - freeFolkMilitiaPrice();
 
-/**
- * Workers: a free-standing hire opportunity, independent of the Tavern or
- * King's Castle. Exists to rescue a player who has lost their whole army
- * and owns no tiles -- with nothing left to garrison or claim with, they'd
- * otherwise be stuck until they happen to land on the Tavern or get
- * outplayed into irrelevance. Also just another source of units generally.
- *
- * Unlike caravans/ambushes this never fights -- it's a pure hire dialogue
- * at the King's Castle prices, but gold only (no food/arms), so there's nothing
- * to force a kind of, only whether it fires at all.
- */
-export function checkWorkersEncounter(
-  board: GameState,
-  updateGameState: (board: GameState) => void,
-  onContinue: () => void,
-  force = false
-): boolean {
+/** Whether Free Folk or Traders turn up on this roll. */
+export function drawsWorkers(board: GameState): boolean {
   const player = board.activePlayer;
 
-  // Tracked on every check, whether or not an encounter can actually fire
+  // Tracked on every draw, whether or not an encounter can actually fire
   // this turn, so "how long has this player held zero units" stays accurate
   // across turns it wasn't even eligible to roll (year 1, already used this
   // year, etc).
@@ -62,22 +47,36 @@ export function checkWorkersEncounter(
     player.zeroUnitsSinceYear = currentYear(board);
   }
 
-  if (!force) {
-    // No workers during the game's first two years.
-    if (currentYear(board) <= 2) return false;
+  // No workers during the game's first two years.
+  if (currentYear(board) <= 2) return false;
 
-    // Max 1 per year.
-    if ((player.workersEncounters ?? 0) >= 1) return false;
+  // Max 1 per year.
+  if ((player.workersEncounters ?? 0) >= 1) return false;
 
-    const longTermZero =
-      player.units === 0 &&
-      player.zeroUnitsSinceYear !== undefined &&
-      currentYear(board) - player.zeroUnitsSinceYear > 1;
-    const chance = longTermZero ? ENCOUNTER_CHANCE * LONG_TERM_ZERO_MULT : ENCOUNTER_CHANCE;
-    if (Math.random() >= chance) return false;
-  }
+  const longTermZero =
+    player.units === 0 &&
+    player.zeroUnitsSinceYear !== undefined &&
+    currentYear(board) - player.zeroUnitsSinceYear > 1;
+  return Math.random() < (longTermZero ? ENCOUNTER_CHANCE * LONG_TERM_ZERO_MULT : ENCOUNTER_CHANCE);
+}
 
-  // Encounter!
+/**
+ * Workers: a free-standing hire opportunity, independent of the Tavern or
+ * King's Castle. Exists to rescue a player who has lost their whole army
+ * and owns no tiles -- with nothing left to garrison or claim with, they'd
+ * otherwise be stuck until they happen to land on the Tavern or get
+ * outplayed into irrelevance. Also just another source of units generally.
+ *
+ * Unlike caravans/ambushes this never fights -- it's a pure hire dialogue
+ * at the King's Castle prices, but gold only (no food/arms), so there's no
+ * kind to pick, only whether it fires at all.
+ */
+export function startWorkersEncounter(
+  board: GameState,
+  updateGameState: (board: GameState) => void,
+  onContinue: () => void
+): boolean {
+  const player = board.activePlayer;
   player.workersEncounters = (player.workersEncounters ?? 0) + 1;
   updateGameState(board);
 

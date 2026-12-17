@@ -42,6 +42,19 @@ The result is announced in a toast and stays on the banner until another message
 
 ## Random encounters
 
+All of them are drawn the moment the movement dice are thrown (`src/actions/movePlan.ts`), and the red event die shows the result:
+
+| Face | Event |
+|---|---|
+| 🐫 Camel | Caravan |
+| 🃏 Joker | Random Joker |
+| 🐉 Dragon | Dragon, flying over or attacking |
+| ⛺ Tent | Free Folk or Traveling Traders |
+| ⚔️ Crossed daggers | Rogue raid or bandit ambush |
+| ≋ Waves | Nothing |
+
+The die only shows the draw: its faces aren't equally likely, and the chances are the ones below. If one event comes before the move and another on landing (about 1–2% of turns), it shows the first. Zombies, Hero's Hour and landing on the Joker tile aren't on the die.
+
 ### Before the move
 
 Checked in this order, at most one per turn (`src/actions/rollAndMove.ts`).
@@ -71,6 +84,8 @@ Checked in this order, at most one per turn (`src/actions/rollAndMove.ts`).
 **🃏 Joker:** 5% per turn once everyone has fame 5 (see above).
 
 ### On landing
+
+Drawn with the dice, from the player's state before the move.
 
 **🐫 Caravan:** only on empty road. 1/6 per eligible landing, at most once a year. A raid for its gold, slaves or horses. Full rules in `caravan.md`.
 

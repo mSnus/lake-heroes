@@ -9,29 +9,30 @@ import { currentYear } from '../game/year';
 import { t } from '../i18n';
 import { playerSpanHtml } from '../utils/html';
 
-export function checkAmbushEncounter(
-  board: GameState,
-  updateGameState: (board: GameState) => void,
-  onContinue: () => void
-): boolean {
+/** Whether bandits lie in wait on the empty road this roll ends on. */
+export function drawsAmbush(board: GameState): boolean {
   const player = board.activePlayer;
-  const ENCOUNTER_CHANCE =
-    (1 / 14) *
-    (isCursed(player) ? KARMA_HOSTILE_ENCOUNTER_MULTIPLIER : isBlessed(player) ? KARMA_BLESSED_HOSTILE_MULTIPLIER : 1);
 
   // No ambushes during the game's first two years
   if (currentYear(board) <= 2) return false;
-
-  // No ambushes while the player is at (or leaving) the prison tile
-  if (board.tiles[player.position]?.id === 'prison') return false;
 
   if (player.fame <= KNIGHT_FAME) return false;
   if (player.armyPower <= 15) return false;
 
   // Max 1 per year
   if ((player.ambushEncounters ?? 0) >= 1) return false;
-  if (Math.random() >= ENCOUNTER_CHANCE) return false;
+  const encounterChance =
+    (1 / 14) *
+    (isCursed(player) ? KARMA_HOSTILE_ENCOUNTER_MULTIPLIER : isBlessed(player) ? KARMA_BLESSED_HOSTILE_MULTIPLIER : 1);
+  return Math.random() < encounterChance;
+}
 
+export function startAmbushEncounter(
+  board: GameState,
+  updateGameState: (board: GameState) => void,
+  onContinue: () => void
+): boolean {
+  const player = board.activePlayer;
   player.ambushEncounters = (player.ambushEncounters ?? 0) + 1;
   updateGameState(board);
 

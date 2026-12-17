@@ -31,12 +31,25 @@ const FAME_THRESHOLD_ENCOUNTER = 4;
 const FAME_THRESHOLD_ATTACK = 5;
 const YEAR_THRESHOLD = 3;
 
-export function checkDragonEncounter(
+/** Whether the Dragon shows up on this roll. */
+export function drawsDragon(board: GameState): boolean {
+  const player = board.activePlayer;
+  if (currentYear(board) <= 4) return false;
+
+  if (player.dragonEncounteredLastTurn) {
+    player.dragonEncounteredLastTurn = false;
+    return false;
+  }
+
+  if ((player.dragonEncounters ?? 0) >= MAX_ENCOUNTERS_PER_YEAR) return false;
+  return Math.random() < ENCOUNTER_CHANCE * (isCursed(player) ? KARMA_CURSED_ENCOUNTER_MULTIPLIER : 1);
+}
+
+export function startDragonEncounter(
   board: GameState,
   updateGameState: (board: GameState) => void,
   onContinue: () => void,
-  // Cheat: force a dragon *attack* — skip the odds/eligibility gates and both
-  // "soars overhead" outcomes, going straight to the attack branch below.
+  // Cheat: force a dragon *attack* — skip both "soars overhead" outcomes.
   force = false
 ): boolean {
   const player = board.activePlayer;
@@ -51,27 +64,6 @@ export function checkDragonEncounter(
         ? baseAttackChance * KARMA_BLESSED_HOSTILE_MULTIPLIER
         : baseAttackChance;
 
-  if (!force) {
-    if (currentYear(board) <= 4) {
-      return false;
-    }
-
-    if (player.dragonEncounteredLastTurn) {
-      player.dragonEncounteredLastTurn = false;
-      return false;
-    }
-
-    if ((player.dragonEncounters ?? 0) >= MAX_ENCOUNTERS_PER_YEAR) {
-      return false;
-    }
-
-    const encounterChance = ENCOUNTER_CHANCE * (isCursed(player) ? KARMA_CURSED_ENCOUNTER_MULTIPLIER : 1);
-    if (Math.random() >= encounterChance) {
-      return false;
-    }
-  }
-
-  // Encounter!
   player.dragonEncounters = (player.dragonEncounters ?? 0) + 1;
   player.dragonEncounteredLastTurn = true;
 

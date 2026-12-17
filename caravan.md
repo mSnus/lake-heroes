@@ -4,10 +4,9 @@ A trade caravan sometimes crosses a player's path. They can raid it for its carg
 
 ## When it appears
 
-Checked once per turn, after the move, **only when the player lands on an empty road tile**. All of these must hold:
+Drawn once per turn, as the dice are thrown, **only when the move ends on an empty road tile** (or the Portal leads to one). The event die shows a camel. All of these must hold before the move:
 
 - The game is past its first 2 years.
-- The player isn't at, or leaving, Prison.
 - The player's army is at least half their militia cap.
 - They didn't meet a caravan on their previous turn.
 - They haven't met one yet this year (at most 1 per year).

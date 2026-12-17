@@ -20,40 +20,36 @@ import { KARMA_BLESSED_CARAVAN_MULTIPLIER } from '../game/constants';
  * target for the same payout. */
 const CARAVAN_GUARD_RATIO = 0.765;
 
-export function checkCaravanEncounter(
+/** Whether a caravan crosses the empty road this roll ends on. */
+export function drawsCaravan(board: GameState): boolean {
+  const player = board.activePlayer;
+
+  // No caravans during the game's first two years
+  if (currentYear(board) <= 2) return false;
+
+  // Not enough units to threaten a caravan -- needs at least half the
+  // militia cap filled, not just some flat minimum.
+  if (player.units < player.armyCapacity.militia / 2) return false;
+
+  // No back-to-back
+  if (player.caravanEncounteredLastTurn) {
+    player.caravanEncounteredLastTurn = false;
+    return false;
+  }
+
+  // Max 1 per year
+  if ((player.caravanEncounters ?? 0) >= 1) return false;
+  return Math.random() < (1 / 6) * (isBlessed(player) ? KARMA_BLESSED_CARAVAN_MULTIPLIER : 1);
+}
+
+export function startCaravanEncounter(
   board: GameState,
   updateGameState: (board: GameState) => void,
   onContinue: () => void,
-  // Cheat: force a caravan, guaranteeing one prize kind is present and
-  // skipping the usual odds/eligibility gates.
+  // Cheat: guarantee one prize kind is present.
   force?: 'gold' | 'slaves' | 'horses'
 ): boolean {
   const player = board.activePlayer;
-  const ENCOUNTER_CHANCE = (1 / 6) * (isBlessed(player) ? KARMA_BLESSED_CARAVAN_MULTIPLIER : 1);
-
-  if (!force) {
-    // No caravans during the game's first two years
-    if (currentYear(board) <= 2) return false;
-
-    // No caravans while the player is at (or leaving) the prison tile
-    if (board.tiles[player.position]?.id === 'prison') return false;
-
-    // Not enough units to threaten a caravan -- needs at least half the
-    // militia cap filled, not just some flat minimum.
-    if (player.units < player.armyCapacity.militia / 2) return false;
-
-    // No back-to-back
-    if (player.caravanEncounteredLastTurn) {
-      player.caravanEncounteredLastTurn = false;
-      return false;
-    }
-
-    // Max 1 per year
-    if ((player.caravanEncounters ?? 0) >= 1) return false;
-    if (Math.random() >= ENCOUNTER_CHANCE) return false;
-  }
-
-  // Encounter!
   player.caravanEncounters = (player.caravanEncounters ?? 0) + 1;
   player.caravanEncounteredLastTurn = true;
   updateGameState(board);

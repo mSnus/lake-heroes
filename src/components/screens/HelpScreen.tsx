@@ -100,6 +100,7 @@ const HelpScreen: React.FC = () => {
           <h3>{t('helpScreen.turnOrder.title')}</h3>
           <ol>
             <HtmlLi html={t('helpScreen.turnOrder.step1')} />
+            <HtmlLi html={t('helpScreen.turnOrder.eventDie')} />
             <HtmlLi html={t('helpScreen.turnOrder.step2')} />
             <HtmlLi html={t('helpScreen.turnOrder.step3')} />
             <HtmlLi html={t('helpScreen.turnOrder.step4')} />
@@ -418,6 +419,7 @@ const HelpScreen: React.FC = () => {
             <HtmlLi html={t('helpScreen.copyrights.item2')} />
             <HtmlLi html={t('helpScreen.copyrights.item3')} />
             <HtmlLi html={t('helpScreen.copyrights.item4')} />
+            <HtmlLi html={t('helpScreen.copyrights.item5')} />
           </ul>
 
           <div className="help-screen-continue">
