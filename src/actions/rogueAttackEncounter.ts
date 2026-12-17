@@ -121,7 +121,7 @@ export function startRogueAttackEncounter(
   };
 
   // No decision here either -- a rogue raid always has to be fought.
-  if (isHeadlessRun()) {
+  if (player.isComputer || isHeadlessRun()) {
     startBattle();
     return true;
   }

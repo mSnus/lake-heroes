@@ -24,6 +24,7 @@ import {
   pickGarrisonAction,
 } from '../ai/decisions';
 import { findSyndicateSaleCandidate } from '../ai/syndicate';
+import { useTransitionPhase } from '../utils/transitionStore';
 import { provokeZombiesByLoot } from '../actions/zombieAmbushEncounter';
 
 // Matches the ~600ms auto-roll delay BattleScreen already uses for NPC sides.
@@ -199,6 +200,7 @@ export function BotController({ gameState, updateGameState }: Props) {
   const screen = useScreen();
   const { active: diceActive, rolling } = useModal();
   const endTurnReady = useEndTurnReady();
+  const transitionPhase = useTransitionPhase();
 
   useEffect(() => {
     const player = gameState?.activePlayer;
@@ -206,6 +208,9 @@ export function BotController({ gameState, updateGameState }: Props) {
     // or every connected player would run the same bot turn independently.
     // Offline it is always true, so this is unchanged for a local game.
     if (!gameState || !player?.isComputer || !isLocallyDriven(player, gameState)) return;
+
+    // A screen still behind the black transition would be dismissed before anyone saw it.
+    if (transitionPhase !== 'idle') return;
 
     const nextAction = computeNextBotAction({
       board: gameState,
@@ -225,7 +230,7 @@ export function BotController({ gameState, updateGameState }: Props) {
       nextAction.run();
     }, nextAction.delayMs);
     return () => clearTimeout(t);
-  }, [gameState, screen, diceActive, rolling, endTurnReady, updateGameState]);
+  }, [gameState, screen, diceActive, rolling, endTurnReady, transitionPhase, updateGameState]);
 
   return null;
 }

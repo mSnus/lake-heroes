@@ -64,8 +64,8 @@ export function startAmbushEncounter(
   };
 
   // No decision here -- an ambush always has to be fought, so there's
-  // nothing for a headless run to skip straight to but the battle itself.
-  if (isHeadlessRun()) {
+  // nothing for a bot or a headless run to do but go straight to the battle.
+  if (player.isComputer || isHeadlessRun()) {
     startBattle();
     return true;
   }

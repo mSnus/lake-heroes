@@ -8,7 +8,7 @@ import { shouldAttackCaravan } from '../ai/decisions';
 import { rollCaravanPrize, CaravanPrize } from '../game/caravanPrize';
 import { announce } from '../utils/announce';
 import { currentYear } from '../game/year';
-import { narrate } from '../utils/say';
+import { narrate, say } from '../utils/say';
 import { t } from '../i18n';
 import { playerSpanHtml } from '../utils/html';
 import { isBlessed } from '../utils/karma';
@@ -106,11 +106,15 @@ export function startCaravanEncounter(
     );
   };
 
-  if (isHeadlessRun()) {
+  if (player.isComputer || isHeadlessRun()) {
     if (shouldAttackCaravan(player, defendingUnits)) {
       announce(player, 'botController.attackTheCaravan');
       startBattle();
-    } else onContinue();
+    } else {
+      say(t('caravanEncounter.narrateLetPass', { playerName: player.name }), 'info');
+      onContinue();
+    }
+
     return true;
   }
 

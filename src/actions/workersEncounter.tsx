@@ -3,7 +3,7 @@ import { GameState } from '../game/GameState';
 import { showScreenWithFog, clearScreen } from '../utils/screenStore';
 import { isHeadlessRun } from '../utils/headlessStore';
 import { currentYear } from '../game/year';
-import { setEndTurn } from '../utils/endTurnStore';
+import { resetEndTurn } from '../utils/endTurnStore';
 import { planArmyPurchase } from '../ai/botPlans';
 import { buyUnits } from './buyUnits';
 import { sellUnits } from './sellUnits';
@@ -13,7 +13,7 @@ import { Resource } from '../game/resources';
 import WorkersModal from '../components/screens/WorkersModal';
 import TravelingTradersModal from '../components/screens/TravelingTradersModal';
 import { announce } from '../utils/announce';
-import { narrate } from '../utils/say';
+import { narrate, say } from '../utils/say';
 import { t } from '../i18n';
 
 /** Once the encounter fires, this likely a Traveling Traders fair instead
@@ -82,18 +82,17 @@ export function startWorkersEncounter(
 
   if (Math.random() < TRADING_FAIR_CHANCE) {
     const demandResource: Resource = Math.random() < 0.5 ? 'food' : 'arms';
-    narrate(t('travelingTraders.narrateVisit', { playerName: player.name }));
+    const visit = t('travelingTraders.narrateVisit', { playerName: player.name });
 
-    // No bot logic here -- bots already hire every turn through their own
-    // regular budget (planTurnHire), so there's nothing for them to do at
-    // a resource-trading fair. Headless skips the screen outright; a live
-    // bot still shows it, then dismisses itself (see the modal's own
-    // self-drive effect).
-    if (isHeadlessRun()) {
-      setEndTurn();
+    // Bots already hire every turn through their own regular budget (planTurnHire),
+    // so there's nothing for them to do at a resource-trading fair.
+    if (player.isComputer || isHeadlessRun()) {
+      say(visit, 'info');
+      onContinue();
       return true;
     }
 
+    narrate(visit);
     showScreenWithFog({
       screenType: 'traveling-traders',
       background: 'assets/screens/caravan.jpg',
@@ -112,10 +111,15 @@ export function startWorkersEncounter(
     return true;
   }
 
-  narrate(t('workersEncounter.narrateVisit', { playerName: player.name }));
+  const visit = t('workersEncounter.narrateVisit', { playerName: player.name });
+  const moveOn = () => {
+    // Hiring marks the turn as ready to end, but the move is still to come.
+    resetEndTurn();
+    onContinue();
+  };
 
-  // Same decision WorkersModal's own self-drive effect makes.
-  if (isHeadlessRun()) {
+  if (player.isComputer || isHeadlessRun()) {
+    say(visit, 'info');
     const steps = planArmyPurchase(player, { militiaPrice: freeFolkMilitiaPrice(), riderPrice: freeFolkRiderPrice() });
     if (steps.length > 0) announce(player, 'botController.hireWorkers');
     for (const step of steps) {
@@ -124,10 +128,11 @@ export function startWorkersEncounter(
       else buyUnits(board, step.count, updateGameState, step.tier, step.tier === 'riders' ? freeFolkRiderPrice() : freeFolkMilitiaPrice(), true);
     }
 
-    setEndTurn();
+    moveOn();
     return true;
   }
 
+  narrate(visit);
   showScreenWithFog({
     screenType: 'workers',
     background: 'assets/screens/caravan.jpg',
@@ -145,7 +150,7 @@ export function startWorkersEncounter(
       },
       onSkip: () => {
         clearScreen();
-        onContinue();
+        moveOn();
       },
     }),
   });
