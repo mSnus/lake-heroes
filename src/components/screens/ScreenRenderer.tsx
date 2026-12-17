@@ -28,7 +28,6 @@ export const ScreenRenderer: React.FC<ScreenRendererProps> = ({ gameState }) => 
   // do this turn. Other screens stay visible.
   const isSelfDrivingModal = config.screenType === 'kings-castle' || config.screenType === 'tavern-result' || config.screenType === 'stables-result';
   const isGuardsFee = !!config.encounter && config.encounter.canFight !== undefined;
-  const isCaravan = config.screenType === 'caravan';
 
   const hideForBot = gameState.activePlayer.isComputer && (isSelfDrivingModal || isGuardsFee);
   const hiddenStyle: React.CSSProperties | undefined = hideForBot
@@ -130,34 +129,21 @@ export const ScreenRenderer: React.FC<ScreenRendererProps> = ({ gameState }) => 
         )}
 
         <div
-          className={'game-menu' + (isGuardsFee ? ' pay-or-fight-grid' : '')}
+          className={'game-menu' + (isGuardsFee ? ' pay-or-fight-grid' : ' event-menu')}
           style={
             // 2 buttons -> 2x1, 3 -> 3x1, 4 -> 2x2 (wraps automatically at 2 cols).
             isGuardsFee ? ({ '--pay-or-fight-cols': buttons.length === 4 ? 2 : buttons.length } as React.CSSProperties) : undefined
           }
         >
-            {buttons.map((btn, i) =>
-              // The caravan and guards/fee screens decorate every button;
-              // everything else stays as plain menu buttons.
-              buttons.length === 1 || isCaravan || isGuardsFee ? (
-                <DecoratedButton
-                  key={i}
-                  disabled={btn.disabled}
-                  onClick={() => handleButtonClick(btn.onClick, btn.action)}
-                >
-                  {btn.label}
-                </DecoratedButton>
-              ) : (
-                <button
-                  key={i}
-                  className="game-menu-button"
-                  disabled={btn.disabled}
-                  onClick={() => handleButtonClick(btn.onClick, btn.action)}
-                >
-                  {btn.label}
-                </button>
-              )
-            )}
+          {buttons.map((btn, i) => (
+            <DecoratedButton
+              key={i}
+              disabled={btn.disabled}
+              onClick={() => handleButtonClick(btn.onClick, btn.action)}
+            >
+              {btn.label}
+            </DecoratedButton>
+          ))}
         </div>
       </ScreenBackground>
     </div>
