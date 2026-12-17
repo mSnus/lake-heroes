@@ -633,8 +633,7 @@
     "you": "Tú",
     "dragonInSky": "{who} ve un dragón negro gigante pasar por el cielo",
     "scatterAndHide": "Dispérsate y escóndete, para que no ataque",
-    "rollDiceInstead": "Tirar Dado en su Lugar 🎲",
-    "challengeTheDragon": "Desafiar al Dragón 🐉",
+    "challengeTheDragon": "Desafiar 🐉",
     "promotionTitle": "Ascenso",
     "promotionMessage": "Por tu valor y fama, ¡el Rey asciende a {playerSpan} a Caballero!<br />Ahora también puedes reclutar jinetes 🐎",
     "keepCalmAndCarryOn": "⚜️ Mantén la calma y sigue adelante"
@@ -765,7 +764,7 @@
   "fightDragon": {
     "willDareChallenge": "Un dragón aterrador custodia un montón de oro y joyas. ¿Se atreverá {playerSpan} a desafiarlo?",
     "needsAtLeast": "{playerName} necesita al menos {riders}🐎 y {militia}🧍 para desafiar al Dragón",
-    "notNow": "Ahora No"
+    "notNow": "Ahora no"
   },
   "sellTile": {
     "sold": "{playerName} vendió {tileName} por {gold} de oro y {units} unidades"

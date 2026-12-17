@@ -600,8 +600,7 @@
     "you": "You",
     "dragonInSky": "{who} sees a giant black dragon passing on the sky",
     "scatterAndHide": "Scatter and hide, so he doesn't attack",
-    "rollDiceInstead": "Roll Dice Instead 🎲",
-    "challengeTheDragon": "Challenge the Dragon 🐉",
+    "challengeTheDragon": "Challenge 🐉",
     "promotionTitle": "Promotion",
     "promotionMessage": "For your valor and fame, the King promotes {playerSpan} to a Knight!<br />Now you could also recruit riders 🐎",
     "keepCalmAndCarryOn": "⚜️ Keep calm and carry on"
@@ -727,7 +726,7 @@
   "fightDragon": {
     "willDareChallenge": "A terrifying dragon guards a pile of gold and jewels. Will {playerSpan} dare to challenge it?",
     "needsAtLeast": "{playerName} needs at least {riders}🐎 and {militia}🧍 to challenge the Dragon",
-    "notNow": "Not Now"
+    "notNow": "Not now"
   },
   "sellTile": {
     "sold": "{playerName} sold {tileName} for {gold} gold and {units} units"

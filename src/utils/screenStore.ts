@@ -251,7 +251,7 @@ export function showDragonChallengeScreen(
   message: string,
   onFight: () => void,
   onDecline: () => void,
-  declineLabel = t('screenStore.rollDiceInstead')
+  declineLabel = t('fightDragon.notNow')
 ): void {
   showScreen({
     screenType: 'dragon',

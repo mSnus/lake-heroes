@@ -30,8 +30,7 @@ export function fightDragon(board: GameState | null, updateGameState: (board: Ga
 export function offerDragonChallenge(
   board: GameState,
   updateGameState: (board: GameState) => void,
-  onDecline: () => void,
-  declineLabel?: string
+  onDecline: () => void
 ) {
   const p = board.activePlayer;
   showDragonChallengeScreen(
@@ -39,8 +38,7 @@ export function offerDragonChallenge(
       playerSpan: playerSpanHtml(p.name, p.color),
     }),
     () => fightDragon(board, updateGameState),
-    onDecline,
-    declineLabel
+    onDecline
   );
 }
 
@@ -60,5 +58,5 @@ export function challengeDragonFromBoard(
     return;
   }
 
-  offerDragonChallenge(board, updateGameState, () => clearScreen(), t('fightDragon.notNow'));
+  offerDragonChallenge(board, updateGameState, () => clearScreen());
 }
