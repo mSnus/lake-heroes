@@ -239,3 +239,32 @@ body.screen-open {
     width: 100%;
   }
 }
+
+/* Too narrow for the side pane beside the board (a tablet held upright): stack them, as on phones. */
+@media screen and (min-width: 769px) and (max-aspect-ratio: 4/3) {
+  :root {
+    --board-height: min(100vw * var(--map-height) / var(--map-width), 62vh);
+  }
+
+  @supports (height: 1dvh) {
+    :root {
+      --board-height: min(100vw * var(--map-height) / var(--map-width), 62dvh);
+    }
+  }
+
+  #mainContainer {
+    flex-direction: column;
+  }
+
+  .board-section {
+    width: 100vw;
+    height: var(--board-height);
+    aspect-ratio: auto;
+    margin: 0;
+  }
+
+  .side-pane {
+    height: auto;
+    min-height: 0;
+  }
+}

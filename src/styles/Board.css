@@ -548,6 +548,19 @@
   z-index: 7000;
 }
 
+.dice-box {
+  top: calc(100vw * 5 / 4 - 25px);
+  right: 8px;
+}
+
+@media (min-width: 769px) {
+  .dice-box {
+    top: calc(100vh - 64px);
+    top: calc(100dvh - 64px);
+    right: 20px;
+  }
+}
+
 /* The roll-dice / end-turn button: the season dial with the dice or the
    hourglass over it, faded in and out rather than mounted and unmounted. */
 .main-dial {

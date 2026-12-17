@@ -30,7 +30,16 @@
       .screen-common {
             width: calc(100vh * var(--board-aspect-ratio));
             max-width: calc(100vh * var(--board-aspect-ratio));
+            width: calc(100dvh * var(--board-aspect-ratio));
+            max-width: calc(100dvh * var(--board-aspect-ratio));
             padding: 0;
+      }
+}
+
+@media (min-width: 769px) and (max-aspect-ratio: 4/3) {
+      .screen-common {
+            width: 100%;
+            max-width: 100%;
       }
 }
 

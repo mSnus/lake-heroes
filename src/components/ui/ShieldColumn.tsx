@@ -25,7 +25,6 @@ import { resetRemoteMove } from '../../online/remoteMoveStore';
 import ShareCodesScreen from '../menu/ShareCodesScreen';
 import { useMapEditStore, enableMapEditMode, disableMapEditMode } from '../../utils/mapEditStore';
 import { t } from '../../i18n';
-import { isMobileLayout } from '../board/common';
 import { removeFromStorage } from '../../utils/storage';
 import SaveSlotsScreen from '../menu/SaveSlotsScreen';
 import { openEruda } from '../../utils/eruda';
@@ -384,11 +383,7 @@ export const ShieldColumn: React.FC<ShieldColumnProps> = ({
 
       <div
         className="dice-box"
-        style={{
-          ...colStyle,
-          top: isMobileLayout() ? 'calc(100vw * 5 / 4 - 25px)' : 'calc(100vh - 64px)',
-          right: isMobileLayout() ? '8px' : '20px',
-        }}
+        style={{ ...colStyle, right: undefined }}
       >
         <div
           className="main-dial"

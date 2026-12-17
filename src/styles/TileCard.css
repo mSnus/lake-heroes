@@ -539,6 +539,14 @@
 @media screen and (min-width: 769px) {
   .current-tile-card-wrapper {
     left: calc(50vh * var(--board-aspect-ratio) - var(--current-tile-width) / 2);
+    left: calc(50dvh * var(--board-aspect-ratio) - var(--current-tile-width) / 2);
     top: calc(20vh * var(--board-aspect-ratio) - 40px);
+  }
+}
+
+@media screen and (min-width: 769px) and (max-aspect-ratio: 4/3) {
+  .current-tile-card-wrapper {
+    left: calc(50vw - var(--current-tile-width) / 2);
+    top: calc(var(--board-height) * 0.2 - 40px);
   }
 }
