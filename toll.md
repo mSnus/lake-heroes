@@ -16,7 +16,7 @@ The "price at its current level" is:
 - **Level 1:** the claim price.
 - **Levels 2 and 3:** the cost of that upgrade alone, not the total paid so far.
 
-Upgrades to levels 2 and 3 cost 1.5× their base coefficients (`UPGRADE_PRICE_MULT`), so every upgrade now costs at least the claim price and the `max` is only a safeguard.
+For tolls, levels 2 and 3 are priced at 1.5× their base coefficients (`TOLL_UPGRADE_PRICE_MULT`), so every upgrade counts for at least the claim price and the `max` is only a safeguard. The upgrades themselves cost 3× (`UPGRADE_PRICE_MULT`), but tolls didn't double with them.
 
 | Group | Level 1 | Level 2 | Level 3 |
 |---|---|---|---|

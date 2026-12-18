@@ -1,4 +1,4 @@
-import { BONUS_GOLD_RATIO, TURN_INCOME_RATIO, GOLD_TILE_INCOME_MULT, FEE_MULTIPLIER, LEVEL_3_UPGRADE_MULT, ANNUAL_DEFAULT_GOLD_MULT, FORTIFIED_TILE_GROUPS, UPGRADE_PRICE_MULT, UPGRADE_INCOME_MULT } from './constants';
+import { BONUS_GOLD_RATIO, TURN_INCOME_RATIO, GOLD_TILE_INCOME_MULT, FEE_MULTIPLIER, LEVEL_3_UPGRADE_MULT, ANNUAL_DEFAULT_GOLD_MULT, FORTIFIED_TILE_GROUPS, UPGRADE_PRICE_MULT, TOLL_UPGRADE_PRICE_MULT, UPGRADE_INCOME_MULT } from './constants';
 import { getOverrides } from '../utils/overridesStore';
 import groups from '../settings/groups.json';
 import { computeArmyPower, remainingCapacity, garrisonSlotCapacity, garrisonSlotsForLevel, UNIT_POWER, isBanzaiAttack } from './army';
@@ -176,13 +176,17 @@ export class Tile implements TileJSON {
    * Level 1 is the purchase price; 2 and 3 are upgrade costs, both at the
    * upgrade rate (LEVEL_3_UPGRADE_MULT is 1, so level 3 costs no premium). */
   get prices(): { [level: number]: number } {
+    return this.pricesAt(UPGRADE_PRICE_MULT);
+  }
+
+  private pricesAt(upgradeMult: number): { [level: number]: number } {
     const ov = getOverrides();
     const upgradeBase = ov.tileBasePrice * ov.tileUpgradeMult;
     const out: { [level: number]: number } = {};
     for (const key of Object.keys(this._priceCoeffs)) {
       const lvl = Number(key);
       const goldBase = lvl <= 1 ? ov.tileBasePrice : lvl >= 3 ? upgradeBase * LEVEL_3_UPGRADE_MULT : upgradeBase;
-      out[lvl] = lvl >= 2 ? roundGold(this._priceCoeffs[lvl] * goldBase * UPGRADE_PRICE_MULT) : this._priceCoeffs[lvl] * goldBase;
+      out[lvl] = lvl >= 2 ? roundGold(this._priceCoeffs[lvl] * goldBase * upgradeMult) : this._priceCoeffs[lvl] * goldBase;
     }
 
     return out;
@@ -293,10 +297,11 @@ export class Tile implements TileJSON {
     return this.getDefence(level);
   }
 
-  /** Toll a visitor owes: the current level's own price or the tile's base
-   * price, whichever is larger -- not the two summed. */
+  /** Toll a visitor owes: the current level's own price (at the toll upgrade
+   * rate) or the tile's base price, whichever is larger -- not the two summed. */
   get fee(): number {
-    return roundGold(Math.max(this.prices[this.level] || 0, this.prices[1] || 0) * FEE_MULTIPLIER);
+    const prices = this.pricesAt(TOLL_UPGRADE_PRICE_MULT);
+    return roundGold(Math.max(prices[this.level] || 0, prices[1] || 0) * FEE_MULTIPLIER);
   }
 
   isOwned(): boolean {
