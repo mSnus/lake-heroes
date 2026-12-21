@@ -216,7 +216,14 @@ export function showTileEncounterScreen(
   const tile = board.activeTile;
   const owner = board.players.find((p) => p.id === tile.owner);
 
-  // A jailed owner collects no fee; the tile can still be razed from its Tile Card.
+  if (owner && tile.smouldering) {
+    say(t('afterMoveLogic.smoulderingNoToll', { tileName: tile.name }), 'info');
+    player.hasResolvedTileEncounterThisTurn = true;
+    setEndTurn();
+    return;
+  }
+
+  // A jailed owner collects no fee; the tile can still be attacked from its Tile Card.
   if (owner && isJailed(board, owner)) {
     if (player.isComputer && canRazeJailedTile(board) && shouldSeekRevenge(player, tile.defence)) {
       announce(player, tile.garrison > 0 ? 'botController.fight' : 'botController.takeUndefendedTile', {

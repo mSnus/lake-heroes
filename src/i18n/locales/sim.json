@@ -264,7 +264,8 @@
     "yielded": "yielded",
     "abandoned": "🏚️🧟‍♀️",
     "groupEffect": "Boosted by your {group}",
-    "tileLimitReached": "You already own {max} tiles"
+    "tileLimitReached": "You already own {max} tiles",
+    "raze": "Attack"
   },
   "tileClaimScreen": {
     "claimedBy": "{player} is now {fame} {gold}",
@@ -439,7 +440,7 @@
       "discoverBody": "new tiles and get rewarded for that",
       "own": "<strong> Own tiles</strong> by defeating their guards — claiming costs no gold; a tile's price still sets its toll, upgrades and sale value. Visiting own tiles brings you {visitGoldMult}x its own income, or {visitUnitsShare}x🧍🏻 from a Tower",
       "tileLimit": "<strong>At most {maxTiles} tiles</strong> — you can own up to {maxTiles} tiles, yielded ones included. At the limit you can still loot, but to claim a new tile you first have to sell one.",
-      "landingOnOpponent": "<strong>Landing on an opponent's tile</strong> — its toll 💰 (half the tile's price) is collected automatically. Once it is paid, you may leave peacefully or fight ⚔️ for revenge; a win razes 🔥 the tile: it loses all upgrades, becomes unowned and cannot be claimed until the next round. If you cannot cover a toll, sell or yield tiles; if that is still not enough, you become a prisoner of war, skip a turn in prison, then receive the King's ransom to continue. If the owner is in prison, there's no toll, and you may raze the tile from its card.",
+      "landingOnOpponent": "<strong>Landing on an opponent's tile</strong> — its toll 💰 (half the tile's price) is collected automatically. Once it is paid, you may leave peacefully or attack ⚔️; a win takes the tile with its upgrades. A captured tile smoulders 🔥 until its new owner's next turn: no toll, no income, and it can't be attacked. If you cannot cover a toll, sell or yield tiles; if that is still not enough, you become a prisoner of war, skip a turn in prison, then receive the King's ransom to continue. If the owner is in prison, there's no toll, and you may attack the tile from its card.",
       "syndicates": "<strong>Syndicates</strong> — own every tile of some group and you form a syndicate: its income is <strong>doubled</strong>",
       "groupEffects": "<strong>Group effects</strong> — owning any Mill makes your food tiles of other groups pay ×1.5, any Crafts tile does the same for other groups' arms tiles, and any Camp for unit tiles (Towers)",
       "sellAnytime": "<strong>Sell</strong> — tiles can be sold at any time for the full price of the tile and its upgrades. Click the tile's heading to reveal the Sell/Yield buttons.",
@@ -460,7 +461,7 @@
       "treasureChest": "🪎 <strong>Treasure Chest</strong> — gold reward, sized small/medium/large.",
       "tavern": "🍺 <strong>Tavern</strong> — recruit units",
       "sphynx": "🦁 <strong>Sphynx</strong>: <br/>Roll dice 🎲:<br/> <b>1,2</b> - lose half of your 🟡<br/><b>3,4</b> - lose 1/3 🧍<br/> <b>5</b> - nothing, exhale 🌬️<br/> <b>6</b> - gain half of your 🟡",
-      "prison": "⛓️ <strong>Prison</strong> — skip a turn, and your karma resets to 0. While you're in prison, no one pays for visiting your tiles, and others may raze them. The loser of a Hero's Hour duel ends up here too.",
+      "prison": "⛓️ <strong>Prison</strong> — skip a turn, and your karma resets to 0. While you're in prison, no one pays for visiting your tiles, and others may attack them. The loser of a Hero's Hour duel ends up here too.",
       "joker": "🃏 <strong>Joker</strong> — triggers a random global event, see below for the full list.",
       "ruins": "🏚️ <strong>Ruins</strong> — landing here always triggers a fight against monster occupants, see below for details.",
       "stables": "🐴 <strong>Stables</strong> — 3-12 free riders for knights"
@@ -714,14 +715,16 @@
     "logLine": "⚔️ Hero's Hour: {attackerName} vs {defenderName} — {outcomeLabel} ({unitsBefore}→{unitsAfter}🧍{goldPart})"
   },
   "afterMoveLogic": {
-    "ownerInPrison": "{ownerName} is in prison, so no toll is collected here — but the tile can still be razed",
+    "ownerInPrison": "{ownerName} is in prison, so no toll is collected here — but the tile can still be attacked",
     "defencelessItsMine": "Defenceless? it's mine",
     "payFee": "🕊️ Pay {fee}🟡",
     "battle": "🔥 Fight to raze",
     "acceptLoss": "Accept loss 😢",
     "sellHeader": "Sell tiles to pay the {fee}🟡 fee, raise an army, or temporary yield to King for half a price",
     "sellTiles": "Sell tiles 💰",
-    "enjoysYieldedVisit": "{playerName} enjoys visiting {tileName} while it's yielded"
+    "enjoysYieldedVisit": "{playerName} enjoys visiting {tileName} while it's yielded",
+    "revenge": "⚔️ Attack",
+    "smoulderingNoToll": "{tileName} is still smouldering after its capture: no toll is collected, and it can’t be attacked"
   },
   "fightDragon": {
     "willDareChallenge": "A terrifying dragon guards a pile of gold and jewels. Will {playerSpan} dare to challenge it?",
@@ -812,27 +815,26 @@
     "winsVerb": "wins a battle",
     "losesVerb": "loses a battle",
     "tiesVerb": "ties",
-    "razedPart": ", razed {tileName}",
     "lostUnitsPart": ", lost {army} ({before}→{after})",
     "gainedUnitsPart": ", gained {army} ({before}→{after})",
     "gainedGoldPart": ", gained {gold}🟡",
     "lostGoldPart": ", lost {gold}🟡 ({before}→{after})",
-    "logLine": "⚔️ {attackerName} {outcomeVerb} with {defenderLabel}{capturePart}{unitsPart}{goldPart}"
+    "logLine": "⚔️ {attackerName} {outcomeVerb} with {defenderLabel}{capturePart}{unitsPart}{goldPart}",
+    "capturedPart": ", captured {tileName}"
   },
   "resolveTileBattle": {
     "losingSuffix": "\nlosing {army}",
     "claims": "{attackerName} claims {tileName}{lossStr}!",
     "contractFulfilled": "📜 King's contract fulfilled: +{award}🟡!",
-    "razedGameMessage": "{attackerName} razed {tileName}{lossStr}{plunderStr}!",
-    "razes": "{attackerName} razes {tileName}{lossStr}{plunderStr}!",
-    "plunderSuffix": ", plundering {gold}🟡",
     "lostBattleGameMessage": "{attackerName} lost the battle for {tileName}{lossStr}",
     "retreats": "{attackerName} retreats from {tileName}{lossStr}",
     "degradedGameMessage": "{attackerName}'s assault degraded {tileName} to level {level}{lossStr}",
     "degradedMessage": "No fee paid and {tileName} degraded{lossStr}",
     "stalemateGameMessage": "{attackerName}'s assault on {tileName} ends in a stalemate{lossStr}",
     "armyRetreats": "{attackerName}'s army retreats{lossStr}",
-    "theGuards": "the guards"
+    "theGuards": "the guards",
+    "captures": "{attackerName} captures {tileName}{lossStr}!",
+    "capturedGameMessage": "{attackerName} captured {tileName}{lossStr}!"
   },
   "resolveCaravanBattle": {
     "whileUnitsLostGame": " while {army} were lost",
@@ -1332,8 +1334,7 @@
     "found": "found the {items}",
     "joker": "The {event} happened.",
     "dragonAttack": "The Dragon attacked.",
-    "dragonFight": "Fought the Dragon.",
-    "razed": "Razed {tileName} ({ownerName})."
+    "dragonFight": "Fought the Dragon."
   },
   "victory": {
     "heading": "Glorious victory!",
@@ -1347,5 +1348,8 @@
       "t4": "fabulous",
       "t5": "glorious"
     }
+  },
+  "tollScreen": {
+    "tileLimitNoAttack": "You already own {max} tiles, so you can’t take another one"
   }
 }

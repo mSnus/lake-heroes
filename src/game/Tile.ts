@@ -66,6 +66,8 @@ export interface TileJSON {
    * persists across rounds and drives the tile's Zombie-guarded wild garrison
    * (see game/battleGrid/engine.ts's zombie kind). */
   abandoned?: boolean;
+  /** Just taken from a rival: no toll, income or attack until the new owner's next turn. */
+  smouldering?: boolean;
   /** Owner has yielded the tile to the King: still owned, but produces no
    * yearly/visit bonus, can't be attacked by a Rogue Attack, and its
    * garrison can't be adjusted, until taken back. */
@@ -105,6 +107,7 @@ export class Tile implements TileJSON {
   wildBase?: number;
   razedInRound?: number;
   abandoned: boolean;
+  smouldering: boolean;
   isYielded: boolean;
 
   constructor(data: Partial<TileJSON> = {}) {
@@ -153,6 +156,7 @@ export class Tile implements TileJSON {
     this.wildBase = data.wildBase;
     this.razedInRound = data.razedInRound;
     this.abandoned = data.abandoned ?? false;
+    this.smouldering = data.smouldering ?? false;
     this.isYielded = data.isYielded ?? false;
   }
 
@@ -315,7 +319,7 @@ export class Tile implements TileJSON {
   /** True while a razed tile is still "on fire" — unbuyable for the rest of
    * the round it was razed in (GameState.round hasn't advanced past it). */
   isOnFire(currentRound: number): boolean {
-    return this.razedInRound !== undefined && currentRound <= this.razedInRound;
+    return (!!this.smouldering && this.isOwned()) || (this.razedInRound !== undefined && currentRound <= this.razedInRound);
   }
 
   isAffordable(
@@ -413,6 +417,7 @@ export class Tile implements TileJSON {
       wildBase: this.wildBase,
       razedInRound: this.razedInRound,
       abandoned: this.abandoned,
+      smouldering: this.smouldering,
       isYielded: this.isYielded,
     };
   }

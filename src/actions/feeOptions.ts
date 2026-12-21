@@ -1,4 +1,5 @@
 import { GameState } from '../game/GameState';
+import { atTileLimit } from '../game/tileLimit';
 import { Player } from '../game/Player';
 import { Tile } from '../game/Tile';
 import { getFeeMultiplier } from '../game/artifacts';
@@ -39,7 +40,8 @@ export function computeFeeOptions(board: GameState, player: Player, tile: Tile):
     { gold: 0, units: 0 }
   );
 
-  const canFight = player.armyPower > 0;
+  // A won attack takes the tile, so a human at the tile limit can't attack.
+  const canFight = player.armyPower > 0 && (player.isComputer || !atTileLimit(board, player));
 
   return { fee, defence, canFight, sellable, hasSellableTiles };
 }

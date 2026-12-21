@@ -260,7 +260,7 @@
     "claimIt": "¡Reclamarla!",
     "loot": "Saqueo",
     "pass": "Pasar",
-    "raze": "Arrasar",
+    "raze": "Atacar",
     "lootGain": "{playerName} saqueó {tileName} y ganó {reward}",
     "lootSoldiersLost": "{playerName} no logró saquear {tileName}, {amount}🧍 perdidos",
     "lootSoldiersAndFameLost": "{playerName} no logró saquear {tileName}, perdió todos sus {amount}🧍 y 1🏆",
@@ -459,7 +459,7 @@
       "discoverBody": "nuevas casillas y ser recompensado por ello",
       "own": "<strong> Posee casillas</strong> derrotando a sus guardias — reclamar no cuesta oro; el precio de una casilla sigue marcando su peaje, sus mejoras y su valor de venta. Visitar tus propias casillas te aporta {visitGoldMult}x su ingreso, o {visitUnitsShare}x🧍🏻 de una Torre",
       "tileLimit": "<strong>Como máximo {maxTiles} casillas</strong> — puedes poseer hasta {maxTiles} casillas, contando las cedidas. En el límite aún puedes saquear, pero para reclamar una casilla nueva primero tienes que vender una.",
-      "landingOnOpponent": "<strong>Caer en la casilla de un oponente</strong> — su peaje 💰 (la mitad del precio de la casilla) se cobra automáticamente. Tras pagarlo, puedes marcharte en paz o luchar ⚔️ por venganza; una victoria arrasa 🔥 la casilla: pierde sus mejoras, queda sin dueño y no se puede reclamar hasta la siguiente ronda. Si no puedes cubrir un peaje, vende o cede casillas; si aún no basta, te conviertes en prisionero de guerra, pierdes un turno en prisión y después recibes el rescate del Rey para continuar. Si el dueño está en prisión, no hay peaje y puedes arrasar la casilla desde su tarjeta.",
+      "landingOnOpponent": "<strong>Caer en la casilla de un oponente</strong> — su peaje 💰 (la mitad del precio de la casilla) se cobra automáticamente. Tras pagarlo, puedes marcharte en paz o atacar ⚔️; una victoria te da la casilla con sus mejoras. Una casilla capturada humea 🔥 hasta el siguiente turno de su nuevo dueño: sin peaje, sin ingresos y no se puede atacar. Si no puedes cubrir un peaje, vende o cede casillas; si aún no basta, te conviertes en prisionero de guerra, pierdes un turno en prisión y después recibes el rescate del Rey para continuar. Si el dueño está en prisión, no hay peaje y puedes atacar la casilla desde su tarjeta.",
       "syndicates": "<strong>Sindicatos</strong> — posee todas las casillas de un grupo y formarás un sindicato: su ingreso se <strong>duplica</strong>",
       "groupEffects": "<strong>Efectos de grupo</strong> — tener cualquier Molino hace que tus casillas de comida de otros grupos rindan ×1,5; cualquier casilla de Oficios hace lo mismo con las de armas de otros grupos, y cualquier Campamento con las de unidades (Torres)",
       "sellAnytime": "<strong>Vender</strong> — las casillas pueden venderse en cualquier momento por el precio total de la casilla y sus mejoras. Haz clic en el encabezado de la casilla para ver los botones de Vender/Ceder.",
@@ -480,7 +480,7 @@
       "treasureChest": "🪎 <strong>Cofre del Tesoro</strong> — recompensa en oro, de tamaño pequeño/mediano/grande.",
       "tavern": "🍺 <strong>Taberna</strong> — recluta unidades",
       "sphynx": "🦁 <strong>Esfinge</strong>: <br/>Tira el dado 🎲:<br/> <b>1,2</b> - pierdes la mitad de tu 🟡<br/><b>3,4</b> - pierdes 1/3 de tus 🧍<br/> <b>5</b> - nada, exhala 🌬️<br/> <b>6</b> - ganas la mitad de tu 🟡",
-      "prison": "⛓️ <strong>Prisión</strong> — pierdes un turno y tu karma vuelve a 0. Mientras estás en prisión, nadie paga por visitar tus casillas y los demás pueden arrasarlas. El perdedor de un duelo de la Hora del Héroe también acaba aquí.",
+      "prison": "⛓️ <strong>Prisión</strong> — pierdes un turno y tu karma vuelve a 0. Mientras estás en prisión, nadie paga por visitar tus casillas y los demás pueden atacarlas. El perdedor de un duelo de la Hora del Héroe también acaba aquí.",
       "joker": "🃏 <strong>Comodín</strong> — desencadena un evento global aleatorio, ver la lista completa abajo.",
       "ruins": "🏚️ <strong>Ruinas</strong> — caer aquí siempre desencadena una lucha contra sus ocupantes monstruosos, ver los detalles abajo.",
       "portal": "🌀 <strong>Portal</strong> — te teletransporta a otra casilla aleatoria, cuyo efecto se resuelve entonces.",
@@ -747,19 +747,21 @@
     "logLine": "⚔️ La Hora del Héroe: {attackerName} vs {defenderName} — {outcomeLabel} ({unitsBefore}→{unitsAfter}🧍{goldPart})"
   },
   "afterMoveLogic": {
-    "ownerInPrison": "{ownerName} está en prisión, así que aquí no se cobra peaje — pero la casilla aún puede ser arrasada",
+    "ownerInPrison": "{ownerName} está en prisión, así que aquí no se cobra peaje — pero la casilla aún puede ser atacada",
     "defencelessItsMine": "¿Indefensa? es mía",
     "goWithPeace": "🕊️ Ir en paz",
-    "revenge": "🔥Venganza",
+    "revenge": "⚔️ Atacar",
     "tollShortfall": "{playerName} entrega todo lo que tiene ({paid}🟡) para el peaje de {tileName}, pero aún debe {remaining}🟡",
-    "enjoysYieldedVisit": "{playerName} disfruta visitando {tileName} mientras está cedida"
+    "enjoysYieldedVisit": "{playerName} disfruta visitando {tileName} mientras está cedida",
+    "smoulderingNoToll": "{tileName} aún humea tras su captura: no se cobra peaje y no se puede atacar"
   },
   "tollScreen": {
     "payMoreHeader": "paga {amount} más:",
     "goToPrison": "⛓️ Ir a prisión, avergonzado",
     "yieldFor": "Ceder por {gold}",
     "sellFor": "Vender por {gold}",
-    "payGold": "Pagar {gold}"
+    "payGold": "Pagar {gold}",
+    "tileLimitNoAttack": "Ya tienes {max} casillas, así que no puedes tomar otra"
   },
   "fightDragon": {
     "willDareChallenge": "Un dragón aterrador custodia un montón de oro y joyas. ¿Se atreverá {playerSpan} a desafiarlo?",
@@ -850,27 +852,26 @@
     "winsVerb": "gana una batalla",
     "losesVerb": "pierde una batalla",
     "tiesVerb": "empata",
-    "razedPart": ", arrasó {tileName}",
     "lostUnitsPart": ", perdió {army} ({before}→{after})",
     "gainedUnitsPart": ", ganó {army} ({before}→{after})",
     "gainedGoldPart": ", ganó {gold}🟡",
     "lostGoldPart": ", perdió {gold}🟡 ({before}→{after})",
-    "logLine": "⚔️ {attackerName} {outcomeVerb} con {defenderLabel}{capturePart}{unitsPart}{goldPart}"
+    "logLine": "⚔️ {attackerName} {outcomeVerb} con {defenderLabel}{capturePart}{unitsPart}{goldPart}",
+    "capturedPart": ", capturó {tileName}"
   },
   "resolveTileBattle": {
     "losingSuffix": "\nperdiendo {army}",
     "claims": "¡{attackerName} reclama {tileName}{lossStr}!",
     "contractFulfilled": "📜 ¡Contrato del Rey cumplido: +{award}🟡!",
-    "razedGameMessage": "¡{attackerName} arrasó {tileName}{lossStr}{plunderStr}!",
-    "razes": "¡{attackerName} arrasa {tileName}{lossStr}{plunderStr}!",
-    "plunderSuffix": ", saqueando {gold}🟡",
     "lostBattleGameMessage": "{attackerName} perdió la batalla por {tileName}{lossStr}",
     "retreats": "{attackerName} se retira de {tileName}{lossStr}",
     "degradedGameMessage": "El asalto de {attackerName} degradó {tileName} al nivel {level}{lossStr}",
     "degradedMessage": "No se pagó la tarifa y {tileName} se degradó{lossStr}",
     "stalemateGameMessage": "El asalto de {attackerName} a {tileName} termina en un empate{lossStr}",
     "armyRetreats": "El ejército de {attackerName} se retira{lossStr}",
-    "theGuards": "la guardia"
+    "theGuards": "la guardia",
+    "captures": "¡{attackerName} captura {tileName}{lossStr}!",
+    "capturedGameMessage": "¡{attackerName} capturó {tileName}{lossStr}!"
   },
   "resolveCaravanBattle": {
     "whileUnitsLostGame": " mientras se perdían {army}",
@@ -1363,8 +1364,7 @@
     "found": "encontró {items}",
     "joker": "Sucedió: {event}.",
     "dragonAttack": "El Dragón atacó.",
-    "dragonFight": "Luchó contra el Dragón.",
-    "razed": "Arrasó {tileName} ({ownerName})."
+    "dragonFight": "Luchó contra el Dragón."
   },
   "victory": {
     "heading": "¡Gloriosa victoria!",

@@ -32,7 +32,7 @@ With several players on the tile, the mover picks whom to challenge.
 - Karma reset to 0, which also lifts a loot ban.
 - One skipped turn, unless a Medal of Honor or Medal of Distinction spares it.
 - The usual fine when leaving.
-- While inside, nobody collects tolls on their tiles, and other players can raze them.
+- While inside, nobody collects tolls on their tiles, and other players can attack and take them.
 
 **A draw** is rare, since battles are set up not to tie. Both sides then lose a quarter of the smaller army's size, and nobody goes to Prison.
 

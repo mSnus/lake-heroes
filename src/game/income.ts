@@ -86,7 +86,7 @@ export function playerTurnIncome(board: GameState, player: Player): TileIncome {
 export function playerRawTurnIncome(board: GameState, player: Player): TileIncome {
   const total: TileIncome = { gold: 0, food: 0, arms: 0, units: 0 };
   for (const tile of board.tiles) {
-    if (!tile || tile.owner !== player.id) continue;
+    if (!tile || tile.owner !== player.id || tile.smouldering) continue;
     const income = tileTurnIncome(tile, ownerIncomeMultiplier(board, player, tile), undefined, board);
     total.gold += income.gold;
     total.food += income.food;

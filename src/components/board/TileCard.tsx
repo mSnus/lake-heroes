@@ -459,10 +459,17 @@ export const TileCard: React.FC<TileCardProps> = ({
                   <div className="tile-card-base-row">
                     {tile.owner !== activePlayer?.id && (
                       <div>
-                        <div className="big-icon-hint">
-                          <Gold amount={tile.fee} where={'before'} />
-                          <div>{t('tileCard.fee')}</div>
-                        </div>
+                        {isOnFire ? (
+                          <div className="big-icon-hint">
+                            <div>🔥</div>
+                            <div>{t('tileCard.stillSmoldering')}</div>
+                          </div>
+                        ) : (
+                          <div className="big-icon-hint">
+                            <Gold amount={tile.fee} where={'before'} />
+                            <div>{t('tileCard.fee')}</div>
+                          </div>
+                        )}
                       </div>
                     )}
 

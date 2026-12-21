@@ -76,3 +76,10 @@
   cursor: pointer;
   white-space: nowrap;
 }
+
+.toll-limit-note {
+  grid-column: 1 / -1;
+  color: #ff8a8a;
+  text-align: center;
+  font-size: 0.95rem;
+}

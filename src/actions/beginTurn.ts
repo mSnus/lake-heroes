@@ -1,4 +1,5 @@
 import { GameState } from '../game/GameState';
+import { endSmouldering } from '../game/tileOwnership';
 import { gameEvent } from '../utils/events';
 import { say } from '../utils/say';
 import { DRAGON_UNITS_THRESHOLD, offerDragonChallenge, fightDragon } from './fightDragon';
@@ -57,6 +58,7 @@ export function beginTurn(board: GameState, updateGameState: (board: GameState) 
   board.activePlayer.owedToll = 0;
   board.activePlayer.hasSettledTollThisTurn = false;
   board.activePlayer.hasLootedThisTurn = false;
+  endSmouldering(board, board.activePlayer);
 
   if (board.activePlayerIndex === 0) {
     // The last player's turn just ended, so this is also where the shared

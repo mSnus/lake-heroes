@@ -1,7 +1,7 @@
 import { GameState } from '../../game/GameState';
 import { Player } from '../../game/Player';
 import { Tile } from '../../game/Tile';
-import { razeTile, grantTile } from '../../game/tileOwnership';
+import { captureTile, grantTile } from '../../game/tileOwnership';
 import { changeFame } from '../../utils/fame';
 import { changeKarma } from '../../utils/karma';
 import {
@@ -18,7 +18,6 @@ import { resolveKingsContractOnClaim } from '../../game/kingsContracts';
 import { makeRoomForClaim } from '../makeRoomForClaim';
 import { recordStatEvent } from '../../game/statistics';
 import { setGameMessage } from '../../utils/gameMessage';
-import { noteTurnEvent } from '../../game/turnSummary';
 import { t } from '../../i18n';
 
 /**
@@ -26,11 +25,8 @@ import { t } from '../../i18n';
  * - Win on an unowned tile = CLAIM: attacker loses killed units, pays the
  *   level-1 gold price (units are already spent in the fight), and gains
  *   ownership. New owner's garrison starts empty — they must station troops.
- * - Win on an owned tile = RAZE: attacker loses killed units, ownership
- *   cleared, level reset, garrison restored to the tile's authored baseline
- *   (see wildGarrison.ts, which keeps growing it further the longer it sits
- *   unclaimed) — and the tile goes "on fire" (unbuyable) for the rest of
- *   this round.
+ * - Win on an owned tile = CAPTURE: attacker loses killed units and takes
+ *   the tile with its upgrades; it smoulders until the new owner's next turn.
  * - Defeat: attacker loses killed units. On an owned tile, the owner's real
  *   garrison takes real losses too (defenderUnitsKilled); on an unowned
  *   (wild-guarded) tile, the guard count is untouched -- they aren't a real
@@ -88,21 +84,14 @@ export function resolveTileBattle(
 
       victoryBg = true;
     } else {
-      // Read before the raze resets the level -- what the owner sank into
-      // the tile is what there is to loot.
-      const plunder = Math.floor(tile.currentPrice.gold / 2 / 5) * 5;
-      razeTile(board, tile);
-      attacker.gold += plunder;
+      makeRoomForClaim(board, attacker, tile);
+      captureTile(board, tile, attacker);
 
       changeKarma(attacker, -1);
-      if (defender) {
-        changeFame(defender, -1);
-        noteTurnEvent(t('summaryLog.razed', { tileName: tile.name, ownerName: defender.name }));
-      }
+      if (defender) changeFame(defender, -1);
 
-      const plunderStr = plunder > 0 ? t('resolveTileBattle.plunderSuffix', { gold: plunder }) : '';
-      setGameMessage(board, t('resolveTileBattle.razedGameMessage', { attackerName: attacker.name, tileName: tile.name, lossStr, plunderStr }));
-      message = t('resolveTileBattle.razes', { attackerName: attacker.name, tileName: tile.name, lossStr, plunderStr });
+      setGameMessage(board, t('resolveTileBattle.capturedGameMessage', { attackerName: attacker.name, tileName: tile.name, lossStr }));
+      message = t('resolveTileBattle.captures', { attackerName: attacker.name, tileName: tile.name, lossStr });
       victoryBg = true;
     }
   } else if (outcome === 'defender') {

@@ -67,7 +67,7 @@ The constants live in `src/game/constants.ts`:
 
 ## Bots and karma
 
-Bots weigh karma before the two acts that cost it, looting and revenge (which razes the tile on a win). After their usual checks pass, they go through with it only with this chance (`karmaWillingness`):
+Bots weigh karma before the two acts that cost it, looting and attacking a rival's tile (which takes it on a win). After their usual checks pass, they go through with it only with this chance (`karmaWillingness`):
 
 | Karma | 0 and up | −1 | −2 | −3 | −4 | −5 |
 |---|---|---|---|---|---|---|

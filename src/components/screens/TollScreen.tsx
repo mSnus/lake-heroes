@@ -24,6 +24,8 @@ import { fmtPrice } from '../board/TileCard';
 import { announce } from '../../utils/announce';
 import { closeTopic } from '../../utils/say';
 import { changeKarma } from '../../utils/karma';
+import { atTileLimit } from '../../game/tileLimit';
+import { MAX_OWNED_TILES } from '../../game/constants';
 import { useT } from '../../i18n';
 import { tJsx } from '../../i18n/tJsx';
 import '../../styles/GameMenu.css';
@@ -282,6 +284,9 @@ export const TollScreen: React.FC<TollScreenProps> = ({
               {t('afterMoveLogic.revenge')}
             </DecoratedButton>
             <DecoratedButton onClick={handleGoWithPeace}>{t('afterMoveLogic.goWithPeace')}</DecoratedButton>
+            {!player.isComputer && atTileLimit(gameState, player) && (
+              <div className="toll-limit-note">{t('tollScreen.tileLimitNoAttack', { max: MAX_OWNED_TILES })}</div>
+            )}
           </div>
         )}
       </div>

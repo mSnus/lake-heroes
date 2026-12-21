@@ -35,7 +35,7 @@ Prices come from each tile's coefficients in `src/settings/tiles.json`, times a 
 ## What changes it
 
 - **Pipe of Hamelin** (artifact): the payer pays half again, so a quarter of the price (`getFeeMultiplier` in `src/game/artifacts.ts`).
-- **Owner in prison:** no toll. Other players can raze the tile from its Tile Card instead (`src/actions/razeJailedTile.ts`).
+- **Owner in prison:** no toll. Other players can attack the tile from its Tile Card instead (`src/actions/razeJailedTile.ts`).
 - **Yielded tile:** no toll; the visit is free.
 
 Syndicates, garrison size, tile income, the year and the 5× gold income don't affect it.
@@ -50,7 +50,8 @@ The toll is charged automatically on landing (`chargeToll` in `src/actions/after
 
 Once the toll is settled the player chooses:
 - **Go in peace:** +1 karma, up to a maximum of 3.
-- **Revenge:** fight the tile's garrison. A win razes the tile and pays half its price in gold; it costs the attacker 1 karma and the owner 1 fame, and gives the attacker no fame.
+- **Attack:** fight the tile's garrison. A win takes the tile with its upgrades; it costs the attacker 1 karma and the owner 1 fame, and gives the attacker no fame. A human at the tile limit can't attack; a bot sells a tile first.
+- **Smouldering:** a captured tile (by attack, or an empty garrison taken for free) smoulders 🔥 until its new owner's next turn: visitors pay no toll and can't attack it, and it earns no income at a Harvest in between.
 
 ## Bots
 

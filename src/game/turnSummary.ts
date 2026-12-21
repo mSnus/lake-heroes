@@ -38,7 +38,7 @@ export function turnPlayerId(): number | null {
   return current?.playerId ?? null;
 }
 
-/** A Joker or Dragon event, or a razed tile, during this turn, as its own short sentence. */
+/** A Joker or Dragon event during this turn, as its own short sentence. */
 export function noteTurnEvent(sentence: string): void {
   current?.events.push(sentence);
 }
@@ -58,7 +58,7 @@ function list(items: string[]): string {
 
 /**
  * One line for the turn just played: tolls paid, tiles taken and lost, artifacts found,
- * tiles razed, Joker and Dragon events -- or null when none of that happened.
+ * Joker and Dragon events -- or null when none of that happened.
  */
 export function finishTurnSummary(board: GameState): string | null {
   const snap = current;

@@ -323,7 +323,7 @@ export function shouldSeekRevenge(player: Player, defence: number): boolean {
 
   if (player.armyPower < powerRatio * defence) return false;
 
-  // A won revenge razes the tile, which costs karma.
+  // A won attack takes the tile, which costs karma.
   return Math.random() < karmaWillingness(player);
 }
 

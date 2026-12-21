@@ -30,6 +30,7 @@ export function razeTile(board: GameState, tile: Tile): void {
   tile.wildBase = undefined;
   tile.razedInRound = board.round;
   tile.abandoned = true;
+  tile.smouldering = false;
 }
 
 /**
@@ -53,11 +54,25 @@ export function grantTile(board: GameState, tile: Tile, player: Player): void {
   tile.isYielded = false;
   tile.abandoned = false;
   tile.razedInRound = undefined;
+  tile.smouldering = false;
   tile.unclaimedSinceTurn = undefined;
   tile.wildBase = undefined;
   tile.garrisonMilitia = 0;
   tile.garrisonRiders = 0;
   player.ownedTiles.push(tileIdx);
+}
+
+/** Take a rival's tile: upgrades are kept, and it smoulders until the new owner's next turn. */
+export function captureTile(board: GameState, tile: Tile, player: Player): void {
+  const level = tile.level;
+  grantTile(board, tile, player);
+  tile._level = level;
+  tile.smouldering = true;
+}
+
+/** The new owner's turn has come: their captured tiles work as usual again. */
+export function endSmouldering(board: GameState, player: Player): void {
+  for (const tile of board.tiles) if (tile?.owner === player.id && tile.smouldering) tile.smouldering = false;
 }
 
 export interface ClaimAffordability {

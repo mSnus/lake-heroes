@@ -241,6 +241,7 @@ function App() {
           baseGarrison: tile.baseGarrison,
           unclaimedSinceTurn: tile.unclaimedSinceTurn,
           razedInRound: tile.razedInRound,
+          smouldering: tile.smouldering,
         });
       });
 
