@@ -227,6 +227,10 @@
   width: auto;
 }
 
+.bfg-unit-tower .bfg-boss-effect {
+  font-size: calc(var(--bfg-cell) * 0.55);
+}
+
 .bfg-unit-tower .bfg-unit-hp {
   width: var(--bfg-cell);
 }
