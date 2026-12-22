@@ -1,7 +1,7 @@
 import { Tile, TileJSON } from './Tile';
 import { PlayerParams } from './Player';
 import { TurnPhase } from './GameState';
-import { generateMap, BoardMap } from './mapgen/generateMap';
+import { generateMap, BoardMap, MAP_COLS, TWO_PLAYER_MAP_COLS } from './mapgen/generateMap';
 import { placeTiles } from './mapgen/placeTiles';
 import tilesData from '../settings/tiles.json';
 import enLocale from '../i18n/locales/en.json';
@@ -27,11 +27,15 @@ export interface BuiltBoard {
   links: number[][];
 }
 
+export const TWO_PLAYER_REMOVED_TILES = ['lumber-factory', 'pottery-workshop', 'charcoal-burners', 'knives', 'copper-mine', 'arquebus-tower'];
+
 /** A freshly generated road map with the tile templates placed on its slots. */
-export function buildBoardFromTemplates(allTemplates: TileJSON[]): BuiltBoard {
+export function buildBoardFromTemplates(allTemplates: TileJSON[], playerCount?: number): BuiltBoard {
+  const small = playerCount === 2;
+  const templates = small ? allTemplates.filter((t) => !TWO_PLAYER_REMOVED_TILES.includes(t.id)) : allTemplates;
   for (let attempt = 0; attempt < 100; attempt++) {
-    const { map, links } = generateMap();
-    const placed = placeTiles(allTemplates, links);
+    const { map, links } = generateMap(small ? TWO_PLAYER_MAP_COLS : MAP_COLS);
+    const placed = placeTiles(templates, links);
     if (placed) return { tiles: placed.map((t) => new Tile(t as Tile)), map, links };
   }
 

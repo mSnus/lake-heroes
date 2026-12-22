@@ -175,7 +175,7 @@ const EconomySimScreen: React.FC = () => {
         riderPrice,
       });
 
-      const { tiles, map, links } = buildBoardFromTemplates(tilesData as TileJSON[]);
+      const { tiles, map, links } = buildBoardFromTemplates(tilesData as TileJSON[], playerCount);
       const players = Array.from(
         { length: playerCount },
         (_, i) =>

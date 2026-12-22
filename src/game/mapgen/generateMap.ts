@@ -17,6 +17,8 @@ export interface GeneratedMap {
 
 export const MAP_COLS = 11;
 export const MAP_ROWS = 8;
+// A 2-player game gets a narrower map and fewer tiles, for a faster pace.
+export const TWO_PLAYER_MAP_COLS = MAP_COLS - 2;
 const ROAD_SHARE = 0.65;
 const MIN_SIDE_ROAD_GAP = 3;
 // Each side road adds one fork (a 3-exit cell with a choice of way).
@@ -226,7 +228,8 @@ class Builder {
 }
 
 function tryGenerate(cols: number, rows: number): GeneratedMap | null {
-  const outline = blobOutline(cols, rows, 40 + randInt(6));
+  const baseLen = Math.round((40 * (cols + rows)) / (MAP_COLS + MAP_ROWS));
+  const outline = blobOutline(cols, rows, baseLen + randInt(6));
   if (!outline) return null;
   const loop = cutCorners(outline);
   const b = new Builder(cols, rows);

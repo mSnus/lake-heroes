@@ -95,7 +95,8 @@ export function startNewYear(board: GameState): void {
   // random one of the extras is dropped rather than the roll order always
   // favoring Mills first. Just expired (above), so this is always a fresh
   // pick, never a holdover from last year.
-  let promoted = DOUBLE_INCOME_GROUPS.filter(() => Math.random() < DOUBLE_INCOME_CHANCE);
+  const onBoard = DOUBLE_INCOME_GROUPS.filter((g) => board.tiles.some((t) => t?.group === g));
+  let promoted = onBoard.filter(() => Math.random() < DOUBLE_INCOME_CHANCE);
   while (promoted.length > DOUBLE_INCOME_MAX_GROUPS) {
     promoted = promoted.filter((_, i) => i !== Math.floor(Math.random() * promoted.length));
   }

@@ -673,7 +673,7 @@ function App() {
     (playersSetup: PlayerSetup[], online?: boolean) => {
       // The New Game screen prefills from this, however it's opened (the 🏆 button reloads the page).
       saveToStorage(LAST_SETUP_KEY, playersSetup);
-      const { tiles, map, links } = buildBoardFromTemplates(tilesData as TileJSON[]);
+      const { tiles, map, links } = buildBoardFromTemplates(tilesData as TileJSON[], playersSetup.length);
       // "Fog of war" setting: reveal every tile from the start instead of
       // the default, where each is hidden until a player lands on it.
       if (getSettings().disableFogOfWar) {
