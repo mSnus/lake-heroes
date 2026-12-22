@@ -183,16 +183,6 @@ export const TileCard: React.FC<TileCardProps> = ({
   // headcount, and attackerPower is weighted the same way.
   const lvl1Defence = defence(1) * (tile.abandoned ? UNIT_POWER.zombies : 1);
   const attackerPower = activePlayer?.armyPower ?? 0;
-  // Claim button label: raw militia+riders headcount, not the weighted power
-  // score -- riders only get a "+N" suffix when the player actually has any
-  // militia to add it to; with no militia at all, riders show alone instead
-  // of a leading "0+".
-  const attackerArmyLabel = !activePlayer
-    ? '0'
-    : activePlayer.militia > 0
-      ? `${activePlayer.militia}${activePlayer.riders > 0 ? `+${activePlayer.riders}` : ''}`
-      : `${activePlayer.riders}`;
-
   const isBanzai = !!activePlayer && isBanzaiAttack(lvl1Defence, attackerPower);
 
   const attackEmoji = '⚔️' + (isBanzai ? '🩸' : '');
@@ -407,7 +397,7 @@ export const TileCard: React.FC<TileCardProps> = ({
             {tile.name}
             <br />
             {tile.abandoned ? ' ' + t('tileCard.abandoned') : ''}
-            {tile.isOwnable && (
+            {tile.isOwnable && tile.owner && (
               <div>
                 <div className="tile-base-price">
                   {tile.prices[tile.level] ? (
@@ -508,7 +498,11 @@ export const TileCard: React.FC<TileCardProps> = ({
                     className="tile-card-base-row"
                     style={{ display: 'flex', gap: '8px', flexDirection: 'row' }}
                   >
-                    {hasTurnIncome && turnIncomeLabel}
+                    {hasTurnIncome && (
+                      <>
+                        {t('tileCard.income')} {turnIncomeLabel}
+                      </>
+                    )}
                   </div>
 
                   {lootAvailable && (
@@ -532,7 +526,7 @@ export const TileCard: React.FC<TileCardProps> = ({
                         ) : cantAfford ? (
                           <div style={{ color: '#ff4444' }}>{t('tileCard.cantAfford')}</div>
                         ) : (
-                          <div>{t('tileCard.toOwn')}</div>
+                          <div>{t('tileCard.defenders')}</div>
                         )}
 
                         <div className="tile-card-claim-requirements">
@@ -555,18 +549,6 @@ export const TileCard: React.FC<TileCardProps> = ({
                             </>
                           )}
 
-                          {(!cantAfford || goldLacking) && (
-                            <span
-                              style={
-                                goldLacking
-                                  ? { color: '#ff4444', paddingRight: '8px' }
-                                  : { paddingRight: '8px' }
-                              }
-                            >
-                              {goldLacking ? '🔻' : ' '}
-                              <Gold amount={tile.currentPrice.gold ?? 0} where={'before'} />{' '}
-                            </span>
-                          )}
                           {/* The help screen's static sample card skips the unit
                               requirement line — misleading there since a battle now
                               sends the whole army, not a squad sized to Defence. */}
@@ -574,37 +556,10 @@ export const TileCard: React.FC<TileCardProps> = ({
                             <>
                               {'  '}
 
-                              {unitsInsufficient ? (
-                                <div style={{ color: '#ff4444' }}>
-                                  {'🔻'}
-                                  {defence(1)}
-                                  {tile.abandoned ? '🧟‍♀️' : '⚔️'}
-                                </div>
-                              ) : (
-                                <div
-                                  style={{
-                                    display: 'flex',
-                                    flexWrap: 'nowrap',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    gap: '0.1rem',
-                                  }}
-                                >
-                                  <div className="tile-card-attacker-army">{attackerArmyLabel}</div>
-                                  <div
-                                    style={{
-                                      display: 'flex',
-                                      flexDirection: 'column',
-                                      alignItems: 'center',
-                                      lineHeight: 1,
-                                    }}
-                                  >
-                                    <div className="tile-card-attack-emoji">{attackEmoji}</div>
-                                    <div className="tile-card-attack-vs">{t('common.vs')}</div>
-                                  </div>
-                                  <div className="tile-card-attacker-army">{defence(1)}</div>
-                                </div>
-                              )}
+                              <div style={unitsInsufficient ? { color: '#ff4444' } : undefined}>
+                                {unitsInsufficient && '🔻'}
+                                {tile.abandoned ? '🧟‍♀️' : '⚔️'} {defence(1)}
+                              </div>
                             </>
                           )}
                         </div>

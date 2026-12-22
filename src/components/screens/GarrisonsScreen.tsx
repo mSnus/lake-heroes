@@ -54,6 +54,7 @@ export const GarrisonsScreen: React.FC<GarrisonsScreenProps> = ({ gameState, pla
   const totalPool = player.militia + rows.reduce((sum, { tile }) => sum + tile.garrisonMilitia, 0);
   const allocated = rows.reduce((sum, { idx, tile }) => sum + (targets[idx] ?? tile.garrisonMilitia), 0);
   const unassigned = totalPool - allocated;
+  const armyCap = player.armyCapacity.militia;
 
   // After the roll only the tile underfoot can give units back -- say so rather than leave a slider stuck.
   const someLocked = rows.some(({ tile }) => tile.garrisonMilitia > 0 && !canWithdrawFromGarrison(gameState, tile));
@@ -84,12 +85,19 @@ export const GarrisonsScreen: React.FC<GarrisonsScreenProps> = ({ gameState, pla
   };
 
   const handleApply = () => {
-    // Decreases first, so the units they free are there for the increases to draw from.
+    // Decreases first, so the units they free are there for the increases to draw from;
+    // repeated because a full army only takes units back once increases have made room.
     const change = (r: { idx: number; tile: Tile }) => (targets[r.idx] ?? r.tile.garrisonMilitia) - r.tile.garrisonMilitia;
     const ordered = [...rows].sort((a, b) => change(a) - change(b));
-    for (const { idx, tile } of ordered) {
-      const target = targets[idx] ?? tile.garrisonMilitia;
-      if (target !== tile.garrisonMilitia) setTileGarrison(gameState, player, tile, target);
+    for (let moved = true; moved; ) {
+      moved = false;
+      for (const { idx, tile } of ordered) {
+        const target = targets[idx] ?? tile.garrisonMilitia;
+        if (target === tile.garrisonMilitia) continue;
+        const before = tile.garrisonMilitia;
+        setTileGarrison(gameState, player, tile, target);
+        if (tile.garrisonMilitia !== before) moved = true;
+      }
     }
 
     updateGameState(gameState);
@@ -134,6 +142,8 @@ export const GarrisonsScreen: React.FC<GarrisonsScreenProps> = ({ gameState, pla
             // negative. Excludes this row's own value so dragging it
             // doesn't shrink its own headroom.
             const liveMax = Math.max(min, Math.min(max, totalPool - (allocated - value)));
+            // Units taken out must still fit in the army.
+            const liveMin = Math.min(value, Math.max(min, value - Math.max(0, armyCap - unassigned)));
 
             return (
               <React.Fragment key={idx}>
@@ -170,8 +180,8 @@ export const GarrisonsScreen: React.FC<GarrisonsScreenProps> = ({ gameState, pla
                       max={max}
                       maxPosition={liveMax}
                       value={value}
-                      onPreview={(v) => setRowValue(idx, v)}
-                      onCommit={(v) => setRowValue(idx, v)}
+                      onPreview={(v) => setRowValue(idx, Math.max(liveMin, v))}
+                      onCommit={(v) => setRowValue(idx, Math.max(liveMin, v))}
                     />
                   )}
                 </div>

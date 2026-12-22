@@ -82,6 +82,8 @@ export const TileInfoScreen: React.FC<TileInfoScreenProps> = ({
   const [, forceRerender] = useState(0);
 
   const canDecreaseGarrison = canWithdrawFromGarrison(gameState, tile);
+  // Units leaving the garrison must fit in the army.
+  const minGarrison = Math.max(0, tile.garrisonMilitia - player.armyRoom('militia'));
   // Default to whatever's already garrisoned, if anything — only fall back
   // to proposing half the pool for a tile that isn't guarded yet.
   const [garrisonAmount, setGarrisonAmount] = useState(() =>
@@ -94,6 +96,12 @@ export const TileInfoScreen: React.FC<TileInfoScreenProps> = ({
     const clamped = Math.min(maxGarrison, Math.max(0, newValue));
     if (clamped < tile.garrisonMilitia && !canDecreaseGarrison) {
       sayLocal(t('tileCard.garrisonWarning'), 'warning');
+      return;
+    }
+
+    if (clamped < minGarrison) {
+      sayLocal(t('tileCard.armyFullWarning'), 'warning');
+      setGarrisonAmount(minGarrison);
       return;
     }
 

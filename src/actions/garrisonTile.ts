@@ -29,7 +29,7 @@ function moveTier(player: Player, tile: Tile, tier: UnitTier, requestedDelta: nu
     }
   } else {
     const have = tier === 'militia' ? tile.garrisonMilitia : tile.garrisonRiders;
-    const move = Math.min(-requestedDelta, have);
+    const move = Math.min(-requestedDelta, have, player.armyRoom(tier));
     if (move <= 0) return;
     if (tier === 'militia') {
       tile.garrisonMilitia -= move;

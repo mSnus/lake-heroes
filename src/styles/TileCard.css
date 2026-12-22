@@ -514,14 +514,6 @@
   font-family: 'HeroesTextured', serif;
 }
 
-.tile-card-attack-emoji {
-  font-size: 0.9rem;
-}
-
-.tile-card-attack-vs {
-  font-size: 0.7rem;
-}
-
 .tile-card-claim-requirements {
   display: flex;
   flex-direction: row;
@@ -529,11 +521,6 @@
   justify-content: center;
   gap: 4px;
   margin-top: 0.5rem;
-}
-
-.tile-card-attacker-army {
-  color: #120707;
-  font-size: 1rem;
 }
 
 @media screen and (min-width: 769px) {
