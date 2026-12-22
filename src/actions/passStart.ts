@@ -33,7 +33,7 @@ export function passStart(
   if (grace.gold > 0 || units > 0) {
     const parts: string[] = [];
     if (grace.gold > 0) parts.push(`${grace.gold}🟡`);
-    if (units > 0) parts.push(`${units}👬`);
+    if (units > 0) parts.push(`${units}🧍`);
     say(t('king.kingsGraceReceived', { playerName: player.name, summary: parts.join(` ${t('common.and')} `) }), 'info');
   }
 

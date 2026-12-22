@@ -51,7 +51,7 @@ All emojis used across the game UI, grouped by purpose.
 | 🧍 | Warrior / unit |
 | 🧍🏻 | Surviving warrior (battle round) |
 | 🏆 | Fame / leadership |
-| 👬 | Units bonus (per-year income) |
+| 🧍 | Units bonus (per-year income) |
 | 👛 | Purchase cost ("to own") |
 
 ### Combat

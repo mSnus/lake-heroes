@@ -50,10 +50,10 @@ const hypotheticalUnits = (a: KingsGraceReward) => a.tileUnits + a.graceMilitiaO
 /** Where a lap's pay comes from, as the row's tooltip -- the same breakdown
  * the player pane used to hide behind a click on its 🏰 figure. The grace is
  * the one source that can pay riders, so it spells out the tiers instead of
- * a single 👬 headcount. */
+ * a single 🧍 headcount. */
 const annualBreakdown = (t: (k: string, v?: any) => string, a: KingsGraceReward): string => {
   const part = (gold: number, units: number, label: string) => {
-    const items = [gold > 0 ? `${gold}🟡` : null, units > 0 ? `${units}👬` : null].filter(Boolean);
+    const items = [gold > 0 ? `${gold}🟡` : null, units > 0 ? `${units}🧍` : null].filter(Boolean);
     return items.length > 0 ? `${items.join(` ${t('common.and')} `)} ${label}` : null;
   };
 
@@ -184,7 +184,7 @@ const RealmOverviewScreen: React.FC<RealmOverviewScreenProps> = ({ gameState, up
                       +<Gold amount={annual.totalGold} />
                     </span>
                   )}
-                  {hypotheticalUnits(annual) > 0 && <span>+{hypotheticalUnits(annual)}👬</span>}
+                  {hypotheticalUnits(annual) > 0 && <span>+{hypotheticalUnits(annual)}🧍</span>}
                   {annual.kingsHandicap < 1 && (
                     <span className="realm-annual-grace">
                       {t('realmOverview.gracePct', { pct: Math.round(annual.kingsHandicap * 100) })}

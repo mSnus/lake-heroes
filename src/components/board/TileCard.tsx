@@ -530,10 +530,8 @@ export const TileCard: React.FC<TileCardProps> = ({
                         )}
 
                         <div className="tile-card-claim-requirements">
-                          {/* While the tile is unaffordable, a requirement the
-                              player already meets is just noise -- only the
-                              ones actually blocking the claim are shown. */}
-                          {tile.requiredFame > 0 && (!cantAfford || fameLacking) && (
+                          {/* Only a requirement actually blocking the claim is shown. */}
+                          {tile.requiredFame > 0 && fameLacking && (
                             <>
                               <span
                                 style={
@@ -558,7 +556,7 @@ export const TileCard: React.FC<TileCardProps> = ({
 
                               <div style={unitsInsufficient ? { color: '#ff4444' } : undefined}>
                                 {unitsInsufficient && '🔻'}
-                                {tile.abandoned ? '🧟‍♀️' : '⚔️'} {defence(1)}
+                                ⚔️{defence(1)}{tile.abandoned ? '🧟‍♀️' : '🧍'}
                               </div>
                             </>
                           )}
