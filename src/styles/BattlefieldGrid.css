@@ -194,6 +194,43 @@
   font-size: 13px;
 }
 
+/* A tower: its top cell plus the two-cell base below, with a militia on the roof. */
+.bfg-unit-tower {
+  width: calc(var(--bfg-cell) * 2 + 2px);
+  height: calc(var(--bfg-row) + var(--bfg-cell-h) + 2px);
+  justify-content: flex-end;
+  padding-bottom: calc(var(--bfg-cell) * 0.12);
+  box-sizing: border-box;
+}
+
+.bfg-tower-art {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.bfg-tower-art .unit-inline {
+  position: absolute;
+  top: calc(var(--bfg-cell) * -0.42);
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.bfg-unit-emoji .bfg-tower-art .unit-militia {
+  height: calc(var(--bfg-cell) * 0.8);
+  max-height: calc(var(--bfg-cell) * 0.8);
+}
+
+.bfg-tower-img {
+  position: relative;
+  height: calc(var(--bfg-cell) * 1.55);
+  width: auto;
+}
+
+.bfg-unit-tower .bfg-unit-hp {
+  width: var(--bfg-cell);
+}
+
 .bfg-cell-boss .bfg-cell-hex {
   fill: #8c1c00;
   opacity: 0.5;

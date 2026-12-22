@@ -19,7 +19,7 @@ import { TollScreen } from '../components/screens/TollScreen';
 import { computeFeeOptions, FeeOptions } from './feeOptions';
 import { checkZombieAmbushEncounter } from './zombieAmbushEncounter';
 import { setGameMessage } from '../utils/gameMessage';
-import { getCharacterConfig, shouldSeekRevenge, sortTilesBySacrifice, pickHeroHourTarget, pickTilesToYield, sellResourcesForToll } from '../ai/decisions';
+import { getCharacterConfig, shouldSeekRevenge, sortTilesBySacrifice, pickHeroHourTarget, pickTilesToYield, sellResourcesForToll, tileAttackDefence } from '../ai/decisions';
 import { yieldTile } from './yieldTile';
 import { showBattleScreen } from '../game/battleGrid/battleResolution';
 import { announce } from '../utils/announce';
@@ -225,7 +225,7 @@ export function showTileEncounterScreen(
 
   // A jailed owner collects no fee; the tile can still be attacked from its Tile Card.
   if (owner && isJailed(board, owner)) {
-    if (player.isComputer && canRazeJailedTile(board) && shouldSeekRevenge(player, tile.defence)) {
+    if (player.isComputer && canRazeJailedTile(board) && shouldSeekRevenge(player, tileAttackDefence(tile))) {
       announce(player, tile.garrison > 0 ? 'botController.fight' : 'botController.takeUndefendedTile', {
         tile: tile.shortName,
       });
@@ -369,7 +369,7 @@ function resolveGuardsHeadless(
   }
 
   player.hasSettledTollThisTurn = true;
-  if (shouldSeekRevenge(player, opts.defence)) {
+  if (shouldSeekRevenge(player, tileAttackDefence(tile))) {
     announce(player, 'botController.fight', { tile: tile.shortName });
     fightTile(board, updateGameState);
   } else {

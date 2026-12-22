@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect, useId, useMemo } from 'react';
 import { GridBattleState, TurnEvent, BattleSide, GridUnit, UnitKind } from '../../game/battleGrid/types';
 import { BrawlPlan, adjacentCells, energyFor } from '../../game/battleGrid/engine';
-import { cellKey, isBoss, isLarge, unitCells } from '../../game/battleGrid/footprint';
+import { cellKey, cellsAt, isBoss, isLarge, isTower, unitCells } from '../../game/battleGrid/footprint';
 import { useT } from '../../i18n';
 import Militia from '../snippets/Militia';
 import Rider from '../snippets/Rider';
@@ -141,9 +141,11 @@ const UnitBars: React.FC<{ unit: GridUnit; hidden?: boolean }> = ({ unit, hidden
       <span className="bfg-unit-hp">
         <span className="bfg-unit-hp-fill" style={{ width: `${hpPct}%` }} />
       </span>
-      <span className="bfg-unit-energy">
-        <span className="bfg-unit-energy-fill" style={{ width: `${energyPct}%` }} />
-      </span>
+      {!isTower(unit.kind) && (
+        <span className="bfg-unit-energy">
+          <span className="bfg-unit-energy-fill" style={{ width: `${energyPct}%` }} />
+        </span>
+      )}
     </span>
   );
 };
@@ -244,7 +246,7 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
     completedRef.current = false;
   }, [manualSide, battle.turn]);
 
-  const sideUnits = manualSide ? units.filter((u) => u.side === manualSide && u.hp > 0) : [];
+  const sideUnits = manualSide ? units.filter((u) => u.side === manualSide && u.hp > 0 && !isTower(u.kind)) : [];
   const enemies = manualSide ? units.filter((u) => u.side !== manualSide && u.hp > 0) : [];
 
   // Once every one of this side's units has a placement, hand the plan back.
@@ -499,10 +501,19 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
 
   const emojiFor = (u: GridUnit): React.ReactNode => {
     const icon = u.side === 'attacker' ? attackerIcon : defenderIcon;
-    const override = typeof icon === 'string' ? icon : icon?.[u.kind];
+    const override = typeof icon === 'string' ? (isTower(u.kind) ? undefined : icon) : icon?.[u.kind];
     if (override) return override;
     const sideColor = u.side === 'attacker' ? attackerColor : defenderColor;
     const sideKnight = u.side === 'attacker' ? attackerKnight : defenderKnight;
+    if (u.kind === 'tower') {
+      return (
+        <span className="bfg-tower-art">
+          <Militia amount="" color={sideColor} />
+          <img src="assets/sprites/tower.svg" alt="🏰" className="bfg-tower-img" />
+        </span>
+      );
+    }
+
     if (u.kind === 'militia') return <Militia amount="" color={sideColor} knight={sideKnight} />;
     if (u.kind === 'rider') return <Rider amount="" color={sideColor} />;
 
@@ -532,9 +543,17 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
     left: `calc(${col - 1 + (row % 2 === 0 ? 0.5 : 0)} * (var(--bfg-cell) + ${GRID_GAP_PX}px))`,
     top: `calc(${row - 1} * (var(--bfg-row) + ${GRID_GAP_PX}px))`,
   });
+  // A tower's box: its top cell's row and the two-cell base below it.
+  const towerStyle = (col: number, row: number): React.CSSProperties => {
+    const base = cellsAt('tower', { col, row })[1];
+    return { left: cellStyle(base.col, base.row).left, top: cellStyle(col, row).top };
+  };
+
+  const styleFor = (u: GridUnit) => (isLarge(u.kind) ? largeStyle : isTower(u.kind) ? towerStyle : cellStyle)(u.col, u.row);
   const bossCells = new Set(units.filter((u) => isLarge(u.kind)).flatMap(unitCells).map(cellKey));
   // Drawn first, so the one-cell units around a large one stay on top of it.
-  const drawnUnits = [...units].sort((a, b) => Number(isLarge(b.kind)) - Number(isLarge(a.kind)));
+  const multiCell = (u: GridUnit) => Number(isLarge(u.kind) || isTower(u.kind));
+  const drawnUnits = [...units].sort((a, b) => multiCell(b) - multiCell(a));
 
   const enemiesById = new Map(enemies.map((e) => [e.id, e]));
   // The enemy's cell facing the attacker, so marks on a large one spread around it.
@@ -609,13 +628,18 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
           {drawnUnits.map((u) => {
             const op = originalOpacity(u);
             const boss = isBoss(u.kind);
+            // A boss or a tower stays visible through its hits: the icon shows on top of it.
+            const sturdy = boss || isTower(u.kind);
             const effect = overrideEmoji.get(u.id);
             return (
               <div
                 key={u.id}
-                className={'bfg-unit bfg-unit-' + u.side + (actedIds.has(u.id) ? ' bfg-unit-acted' : '') + (isLarge(u.kind) ? ' bfg-unit-large' : '')}
+                className={
+                  'bfg-unit bfg-unit-' + u.side + (actedIds.has(u.id) ? ' bfg-unit-acted' : '') +
+                  (isLarge(u.kind) ? ' bfg-unit-large' : '') + (isTower(u.kind) ? ' bfg-unit-tower' : '')
+                }
                 style={{
-                  ...(isLarge(u.kind) ? largeStyle : cellStyle)(u.col, u.row),
+                  ...styleFor(u),
                   ...(op !== undefined ? { opacity: op } : {}),
                   // A unit moved out this turn is invisible but stays
                   // mounted here (its twin now stands at the destination) --
@@ -627,9 +651,8 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
                 title={`${u.kind} ${u.hp}/${u.maxHp} hp, ${u.energy}/${energyFor(u.kind)} energy`}
                 onClick={() => revealHp(u.id)}
               >
-                {/* A boss stays visible through its hits: the icon shows on top of it. */}
-                <span className="bfg-unit-emoji">{boss && effect !== '☠️' ? emojiFor(u) : (effect ?? emojiFor(u))}</span>
-                {boss && effect && effect !== '☠️' && <span className="bfg-boss-effect">{effect}</span>}
+                <span className="bfg-unit-emoji">{sturdy && effect !== '☠️' ? emojiFor(u) : (effect ?? emojiFor(u))}</span>
+                {sturdy && effect && effect !== '☠️' && <span className="bfg-boss-effect">{effect}</span>}
                 <UnitBars unit={u} />
                 {(boss || hpRevealId === u.id) && (
                   <span className="bfg-unit-hp-label">{Math.max(0, u.hp)}/{u.maxHp}</span>

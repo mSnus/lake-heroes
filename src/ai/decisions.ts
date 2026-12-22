@@ -18,7 +18,8 @@ import {
 } from '../game/constants';
 import { karmaWillingness } from '../utils/karma';
 import { Resource, harvestSellPrice, resourcesGoldValue, tradeResource, unitGoldValue } from '../game/resources';
-import { FOOD_SELL_PRICE, ARMS_SELL_PRICE } from '../game/constants';
+import { FOOD_SELL_PRICE, ARMS_SELL_PRICE, TOWER_POWER } from '../game/constants';
+import { tileTowers } from '../game/battleGrid/battleSetup';
 import { yieldRefund } from '../actions/yieldTile';
 
 export function getCharacterConfig(player: Player): CharacterConfig | null {
@@ -326,6 +327,10 @@ export function shouldSeekRevenge(player: Player, defence: number): boolean {
   // A won attack takes the tile, which costs karma.
   return Math.random() < karmaWillingness(player);
 }
+
+/** A tile's garrison plus its towers, as a bot weighs an attack on it; an empty garrison is taken without a fight. */
+export const tileAttackDefence = (tile: Tile): number =>
+  tile.garrison > 0 ? tile.defence + tileTowers(tile) * TOWER_POWER : tile.defence;
 
 /** Dragon: same threshold for both the proactive challenge and a random ambush. */
 export function shouldChallengeDragon(player: Player): boolean {

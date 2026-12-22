@@ -10,6 +10,9 @@ import {
   DRAGON_BOSS_DMG_MIN,
   DRAGON_BOSS_DMG_MAX,
   BOSS_TARGETS,
+  TOWER_HP,
+  TOWER_DMG_MIN,
+  TOWER_DMG_MAX,
   ABSORB_BASE,
   ABSORB_PER_ROLL_POINT,
   MILITIA_ENERGY,
@@ -17,9 +20,9 @@ import {
   ENERGY_DEPLETED_DAMAGE_MULT,
 } from '../constants';
 import { getOverrides } from '../../utils/overridesStore';
-import { edgeAnchor, generateObstacles, placeAtEdge } from './placement';
-import { Placed, cellKey, cellsAt, fits, isBoss, isLarge, unitCells, unitDistance } from './footprint';
-import { Cell, hexDistance, neighborOffsetsFor, visualPos } from './hex';
+import { edgeAnchor, generateObstacles, placeAtEdge, towerAnchors, towerCells } from './placement';
+import { Placed, cellKey, cellsAt, fits, isBoss, isLarge, isTower, unitCells, unitDistance } from './footprint';
+import { Cell, hexDistance, neighborOffsetsFor, rowsByCenterDistance, visualPos } from './hex';
 import { BattleSide, GridBattleState, GridUnit, StepTurnOptions, TurnEvent, TurnResult, UnitKind } from './types';
 
 export { adjacentCells } from './hex';
@@ -28,7 +31,8 @@ export { adjacentCells } from './hex';
 // a movement/pathfinding helper below is given -- the single thing that
 // makes an obstacle cell actually impassable everywhere.
 function obstacleKeySet(state: GridBattleState): Set<string> {
-  return new Set(state.obstacles.map((o) => `${o.col},${o.row}`));
+  const towers = state.units.filter((u) => isTower(u.kind)).flatMap(unitCells);
+  return new Set([...state.obstacles, ...towers].map(cellKey));
 }
 
 // A unit that moved this turn defends less effectively -- it hasn't set its
@@ -62,6 +66,7 @@ function hpFor(kind: UnitKind): number {
   const ov = getOverrides();
   if (kind === 'dragon') return DRAGON_HP;
   if (kind === 'dragonBoss') return DRAGON_BOSS_HP;
+  if (kind === 'tower') return TOWER_HP;
   if (kind === 'zombie') return ov.zombieHp;
   return kind === 'rider' ? ov.riderHp : ov.militiaHp;
 }
@@ -89,6 +94,9 @@ function rollDamage(u: GridUnit, pctBonus: number, flatBonus: number, rng: () =>
   } else if (u.kind === 'dragonBoss') {
     min = DRAGON_BOSS_DMG_MIN;
     max = DRAGON_BOSS_DMG_MAX;
+  } else if (u.kind === 'tower') {
+    min = TOWER_DMG_MIN;
+    max = TOWER_DMG_MAX;
   } else if (u.kind === 'rider') {
     min = ov.riderDmgMin;
     max = ov.riderDmgMax;
@@ -139,6 +147,8 @@ interface SideComp {
   dragon?: boolean;
   /** Adds the one big Dragon to this side, on top of its other units. */
   dragonBoss?: boolean;
+  /** A defended tile's towers (see towerAnchors). */
+  towers?: number;
   /** Battle simulator only (see simulate.ts) — overrides the militia-slot
    * and/or rider-slot units' hp/damage range for this side, independent of
    * getOverrides(). Undefined in every real (non-simulator) call. */
@@ -163,7 +173,19 @@ export function createBattle(
   let stableIndex = 0;
   const units: GridUnit[] = [];
   const reserves: GridUnit[] = [];
-  const obstacles = generateObstacles(cols, rows, Math.random, attacker.dragonBoss || defender.dragonBoss ? 'dragonBoss' : undefined);
+  const towerAt = towerAnchors(defender.towers ?? 0, cols, rows);
+  const fixed = towerCells(towerAt);
+  const bossStart = defender.dragonBoss
+    ? cellsAt('dragonBoss', { col: cols - 2, row: rowsByCenterDistance(rows)[0] })
+    : [];
+  const obstacles = generateObstacles(
+    cols,
+    rows,
+    Math.random,
+    attacker.dragonBoss || defender.dragonBoss ? 'dragonBoss' : undefined,
+    [...fixed, ...bossStart],
+    fixed
+  );
 
   const makeUnit = (side: BattleSide, kind: UnitKind, hp: number, dmgMin?: number, dmgMax?: number): GridUnit => ({
     id: `${side}-${stableIndex}`,
@@ -197,9 +219,13 @@ export function createBattle(
       ),
     ];
 
+    if (side === 'defender') {
+      for (const at of towerAt) units.push({ ...makeUnit(side, 'tower', hpFor('tower')), ...at });
+    }
+
     const opening = queue.slice(0, BATTLE_START_UNITS);
     // Back to front: the queue's tail (militia) at the edge, riders ahead of it.
-    const unplaced = placeAtEdge([...opening].reverse(), side, cols, rows, obstacles);
+    const unplaced = placeAtEdge([...opening].reverse(), side, cols, rows, [...obstacles, ...fixed]);
     units.push(...opening.filter((u) => !unplaced.has(u)));
     reserves.push(...opening.filter((u) => unplaced.has(u)));
     reserves.push(...queue.slice(BATTLE_START_UNITS));
@@ -239,10 +265,11 @@ export function sideRiders(state: GridBattleState, side: BattleSide): number {
   return [...state.units, ...state.reserves].filter((u) => u.side === side && u.kind === 'rider').length;
 }
 
-/** How many of a side's units are still in the fight, field and reserve. */
+/** How many of a side's units are still in the fight, field and reserve -- towers aside. */
 export function sideRemaining(state: GridBattleState, side: BattleSide): number {
   return (
-    state.units.filter((u) => u.side === side).length + state.reserves.filter((u) => u.side === side).length
+    state.units.filter((u) => u.side === side && !isTower(u.kind)).length +
+    state.reserves.filter((u) => u.side === side).length
   );
 }
 
@@ -647,7 +674,7 @@ function resolveCombat(
         roll = Math.round(roll * ENERGY_DEPLETED_DAMAGE_MULT);
       }
 
-      if (!isBoss(atk.kind)) atk.energy = Math.max(0, atk.energy - 1);
+      if (!isBoss(atk.kind) && !isTower(atk.kind)) atk.energy = Math.max(0, atk.energy - 1);
       const absorbed = rollAbsorption(absorbBonusFor(u), rng) * defenceFactor(idx + 1);
       // A partial soak always lets a point through, however feeble the
       // swing -- only an outright block (a first-stage 6, which survives
@@ -662,8 +689,8 @@ function resolveCombat(
       const fromBehind = isFromBehind(atk, u);
       const critChance = CRITICAL_HIT_CHANCE * (fromBehind ? BEHIND_CRIT_MULT : 1);
       const isCritical = hit > 0 && wasWounded && !critical && rng() < critChance;
-      // No single blow fells a boss: its criticals land double damage instead.
-      if (isCritical && isBoss(u.kind)) total += hit;
+      // No single blow fells a boss or a tower: their criticals land double damage instead.
+      if (isCritical && (isBoss(u.kind) || isTower(u.kind))) total += hit;
       else if (isCritical) critical = true;
       events.push({
         type: 'attack',
@@ -743,6 +770,11 @@ export function planBrawlSide(
     // Already claimed as another wounded unit's swap reserve this turn --
     // that claim stands in for its own plan entirely, no independent move.
     if (plan[u.id]) continue;
+    if (isTower(u.kind)) {
+      plan[u.id] = { col: u.col, row: u.row };
+      continue;
+    }
+
     if (livingAdjacentEnemies(u, living).length >= 1) {
       // The last unit standing on its side never swaps out or pulls back
       // (see isLastAlive) -- nothing left to protect by doing so, so it
@@ -767,6 +799,7 @@ export function planBrawlSide(
             : friends.find(
                 (f) =>
                   !plan[f.id] &&
+                  !isTower(f.kind) &&
                   isLarge(f.kind) === isLarge(u.kind) &&
                   f.swapCooldown === 0 &&
                   livingAdjacentEnemies(f, living).length === 0 &&

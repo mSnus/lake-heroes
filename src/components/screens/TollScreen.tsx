@@ -19,7 +19,7 @@ import { chargeToll, triggerPrisonerOfWar } from '../../actions/afterMoveLogic';
 import { fightTile } from '../../actions/fightTile';
 import { sellTile, sellRefund } from '../../actions/sellTile';
 import { yieldTile, yieldRefund } from '../../actions/yieldTile';
-import { shouldSeekRevenge, sortTilesBySacrifice, pickTilesToYield, sellResourcesForToll } from '../../ai/decisions';
+import { shouldSeekRevenge, sortTilesBySacrifice, pickTilesToYield, sellResourcesForToll, tileAttackDefence } from '../../ai/decisions';
 import { fmtPrice } from '../board/TileCard';
 import { announce } from '../../utils/announce';
 import { closeTopic } from '../../utils/say';
@@ -177,7 +177,7 @@ export const TollScreen: React.FC<TollScreenProps> = ({
         return;
       }
 
-      const revenge = canFight && shouldSeekRevenge(player, tile.defence);
+      const revenge = canFight && shouldSeekRevenge(player, tileAttackDefence(tile));
       announce(player, revenge ? 'botController.fight' : 'botController.noRevenge', { tile: tile.shortName });
       await wait();
       if (cancelled) return;

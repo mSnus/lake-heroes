@@ -42,6 +42,8 @@ export interface BattleSetup {
   attackerGridTotal: number;
   defenderGridTotal: number;
   garrisonAbsorbBonus: number;
+  /** An owned tile's towers, one per level. */
+  towers: number;
   attackerRollBonus: number;
   defenderRollBonus: number;
   /** Grid sides a local human may switch to manual control. */
@@ -50,6 +52,11 @@ export interface BattleSetup {
   /** The grid side of the human who started the fight (or got ambushed) --
    * the only side offered an escape. */
   escapeSide: BattleSide | null;
+}
+
+/** Towers that stand by a tile in battle: one per level, owned tiles only. */
+export function tileTowers(tile: Tile | undefined): number {
+  return tile?.isOwned() ? tile.level : 0;
 }
 
 /**
@@ -146,6 +153,8 @@ export function buildBattleSetup(props: BattleScreenProps): BattleSetup {
     ? tile.getGarrisonAbsorbBonus(tile.level)
     : Math.round((statOverrides?.defenderPctBonus ?? 0) / ABSORB_PER_ROLL_POINT);
 
+  const towers = tileTowers(isTile ? tile : undefined);
+
   const attackerArtifactBonus = getArtifactRollBonus(attacker, { isDragon: isDragonFight });
   const defenderArtifactBonus =
     defender && !isTile && !isRogue ? getArtifactRollBonus(defender, { isDragon: isDragonFight }) : 0;
@@ -177,6 +186,7 @@ export function buildBattleSetup(props: BattleScreenProps): BattleSetup {
     attackerGridTotal,
     defenderGridTotal,
     garrisonAbsorbBonus,
+    towers,
     attackerRollBonus,
     defenderRollBonus,
     attackerManual,
@@ -191,7 +201,7 @@ export function buildBattleSetup(props: BattleScreenProps): BattleSetup {
  * headless runner (which runs it straight to completion).
  */
 export function buildInitialBattleState(setup: BattleSetup): GridBattleState {
-  const { attackerSized, defenderSized, isZombieAmbush, isDragonFight, tile, statOverrides } = setup;
+  const { attackerSized, defenderSized, isZombieAmbush, isDragonFight, tile, statOverrides, towers } = setup;
 
   return createBattle(
     {
@@ -214,6 +224,7 @@ export function buildInitialBattleState(setup: BattleSetup): GridBattleState {
       riders: defenderSized.ridersCount,
       dragon: isDragonFight,
       dragonBoss: isDragonFight,
+      towers,
       zombie: statOverrides ? statOverrides.defenderKind === 'zombie' : !!tile?.abandoned,
       // A 'normal' test defender shares the attacker's own militia stats,
       // same as simulate.ts — its own hp/dmg inputs are ignored.

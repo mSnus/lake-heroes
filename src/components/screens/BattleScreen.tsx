@@ -507,12 +507,15 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
     animateCombat(state, events);
   };
 
-  const isManualSide = (side: BattleSide) =>
-    manualControlRef.current && (side === 'attacker' ? attackerManual : defenderManual);
+  // Towers never move, so a side with nothing else left is played automatically.
+  const isManualSide = (side: BattleSide, s: GridBattleState) =>
+    manualControlRef.current &&
+    (side === 'attacker' ? attackerManual : defenderManual) &&
+    s.units.some((u) => u.side === side && u.kind !== 'tower');
 
   const brawlAttackerPhase = (s: GridBattleState) => {
     if (escapedRef.current) return;
-    if (isManualSide('attacker')) {
+    if (isManualSide('attacker', s)) {
       manualBaseRef.current = s;
       setBattle(s);
       setBrawlManualSide('attacker');
@@ -525,7 +528,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
 
   const brawlDefenderPhase = (s: GridBattleState) => {
     if (escapedRef.current) return;
-    if (isManualSide('defender')) {
+    if (isManualSide('defender', s)) {
       manualBaseRef.current = s;
       setBattle(s);
       setBrawlManualSide('defender');
