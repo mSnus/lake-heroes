@@ -10,10 +10,11 @@ export const OBSTACLE_EMOJIS = ['⛰️', '🌲', '🌳', '🌵', '🕳️'];
 const SINGLE_OBSTACLE_RATIO = 0.04;
 // Plus this many grouped obstacles of GROUP_SIZE_MIN..MAX adjacent cells.
 const OBSTACLE_GROUPS_MIN = 1;
-const OBSTACLE_GROUPS_MAX = 3;
+const OBSTACLE_GROUPS_MAX = 5;
 const GROUP_SIZE_MIN = 2;
 const GROUP_SIZE_MAX = 4;
-const MAX_OBSTACLE_CELLS = 8;
+// A tile's towers already fill its battlefield, so it gets less scenery.
+export const MAX_OBSTACLE_CELLS_WITH_TOWERS = 8;
 // Columns at each edge kept clear: armies open and reinforce there.
 const CLEAR_EDGE_COLS = 2;
 const CLEAR_EDGE_COLS_LARGE = 3;
@@ -127,7 +128,8 @@ function canCross(kind: UnitKind, cols: number, rows: number, obstacles: Cell[])
  * dropped rather than ever narrowing the board to fewer passages.
  * `largeKind`: a large unit fights here, so it must be able to cross too.
  * `reserved`: cells of fixed or opening large units, kept clear with a ring
- * around them; `fixed`: the ones that also block movement (towers).
+ * around them; `fixed`: the ones that also block movement (towers);
+ * `maxCells`: a cap on obstacle cells.
  */
 export function generateObstacles(
   cols: number,
@@ -135,7 +137,8 @@ export function generateObstacles(
   rng: () => number = Math.random,
   largeKind?: UnitKind,
   reserved: Cell[] = [],
-  fixed: Cell[] = []
+  fixed: Cell[] = [],
+  maxCells: number = Infinity
 ): BattleObstacle[] {
   const clearCols = largeKind ? CLEAR_EDGE_COLS_LARGE : CLEAR_EDGE_COLS;
   const keepClear = new Set(
@@ -197,7 +200,7 @@ export function generateObstacles(
 
   const groups = randInt(OBSTACLE_GROUPS_MIN, OBSTACLE_GROUPS_MAX, rng);
   for (let g = 0; g < groups; g++) {
-    const size = Math.min(randInt(GROUP_SIZE_MIN, GROUP_SIZE_MAX, rng), MAX_OBSTACLE_CELLS - obstacles.length);
+    const size = Math.min(randInt(GROUP_SIZE_MIN, GROUP_SIZE_MAX, rng), maxCells - obstacles.length);
     if (size < GROUP_SIZE_MIN) break;
     for (let attempt = 0; attempt < PLACEMENT_ATTEMPTS; attempt++) {
       const seed = randomFree();
@@ -208,7 +211,7 @@ export function generateObstacles(
   }
 
   const singles = Math.round(cols * rows * SINGLE_OBSTACLE_RATIO);
-  for (let i = 0; i < singles && obstacles.length < MAX_OBSTACLE_CELLS; i++) {
+  for (let i = 0; i < singles && obstacles.length < maxCells; i++) {
     for (let attempt = 0; attempt < PLACEMENT_ATTEMPTS; attempt++) {
       const c = randomFree();
       if (!c) break;

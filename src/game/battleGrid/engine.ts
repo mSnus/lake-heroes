@@ -20,7 +20,7 @@ import {
   ENERGY_DEPLETED_DAMAGE_MULT,
 } from '../constants';
 import { getOverrides } from '../../utils/overridesStore';
-import { edgeAnchor, generateObstacles, placeAtEdge, towerAnchors, towerCells } from './placement';
+import { MAX_OBSTACLE_CELLS_WITH_TOWERS, edgeAnchor, generateObstacles, placeAtEdge, towerAnchors, towerCells } from './placement';
 import { Placed, cellKey, cellsAt, fits, isBoss, isLarge, isTower, unitCells, unitDistance } from './footprint';
 import { Cell, hexDistance, neighborOffsetsFor, rowsByCenterDistance, visualPos } from './hex';
 import { BattleSide, GridBattleState, GridUnit, StepTurnOptions, TurnEvent, TurnResult, UnitKind } from './types';
@@ -184,7 +184,8 @@ export function createBattle(
     Math.random,
     attacker.dragonBoss || defender.dragonBoss ? 'dragonBoss' : undefined,
     [...fixed, ...bossStart],
-    fixed
+    fixed,
+    towerAt.length ? MAX_OBSTACLE_CELLS_WITH_TOWERS : Infinity
   );
 
   const makeUnit = (side: BattleSide, kind: UnitKind, hp: number, dmgMin?: number, dmgMax?: number): GridUnit => ({
