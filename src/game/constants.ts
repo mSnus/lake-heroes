@@ -273,8 +273,8 @@ export const BOSS_TARGETS = 3;
 export const TOWER_HP = 100;
 export const TOWER_DMG_MIN = 6;
 export const TOWER_DMG_MAX = 12;
-// What one tower is worth in militia, measured in headless battles.
-export const TOWER_POWER = 8;
+// Garrison militia one tower is worth: simulated 8-10.3 across levels 1-3 and garrisons 4-32.
+export const TOWER_POWER = 10;
 // Per-side cap on how many real militia/riders get their own grid unit —
 // above this, army composition is proportionally downscaled (see
 // game/battleGrid/scale.ts).
