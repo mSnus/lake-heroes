@@ -2,7 +2,7 @@ import { GameState } from '../game/GameState';
 import { showScreenWithFog, clearScreen } from '../utils/screenStore';
 import { showBattleScreen } from '../game/battleGrid/battleResolution';
 import { getPlayerImageSrc } from '../game/PlayerOptions';
-import { formatArmy, CARAVAN_EMOJI } from '../utils/formatArmy';
+import { formatArmy } from '../utils/formatArmy';
 import { isHeadlessRun } from '../utils/headlessStore';
 import { shouldAttackCaravan } from '../ai/decisions';
 import { rollCaravanPrize, CaravanPrize } from '../game/caravanPrize';
@@ -14,11 +14,9 @@ import { playerSpanHtml } from '../utils/html';
 import { isBlessed } from '../utils/karma';
 import { KARMA_BLESSED_CARAVAN_MULTIPLIER } from '../game/constants';
 
-/** Share of the escort its cargo is worth that actually stands and fights.
- * 0.765 is 15% below the 0.9 this started at -- the prize is unaffected,
- * since it is priced off the full escort, so this makes a caravan a softer
- * target for the same payout. */
-const CARAVAN_GUARD_RATIO = 0.765;
+/** Share of the escort its cargo is worth that actually stands and fights:
+ * with the 70-100% escort roll, 63-90% of the player's own army. */
+const CARAVAN_GUARD_RATIO = 0.9;
 
 /** Whether a caravan crosses the empty road this roll ends on. */
 export function drawsCaravan(board: GameState): boolean {
@@ -135,7 +133,6 @@ export function startCaravanEncounter(
       playerSpan: playerSpanHtml(player.name, player.color),
       gold: player.gold,
       army: formatArmy(player.militia, player.riders),
-      guards: formatArmy(defendingMilitia, defendingRiders, CARAVAN_EMOJI),
       caravanDesc,
     }),
     buttons: [

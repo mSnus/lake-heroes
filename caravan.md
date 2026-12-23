@@ -21,7 +21,7 @@ A caravan is checked before an ambush, so a turn that meets one skips the ambush
 ## The caravan
 
 - **Escort:** mirrors the player's own army, tier by tier. Each tier is 70–100% of the player's militia and riders, at least 1 unit.
-- **Guards who fight:** 76.5% of the escort (`CARAVAN_GUARD_RATIO`).
+- **Guards who fight:** 90% of the escort (`CARAVAN_GUARD_RATIO`), i.e. 63-90% of the player's army.
 
 **Cargo**, each kind rolled on its own (`src/game/caravanPrize.ts`):
 
