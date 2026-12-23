@@ -6,6 +6,7 @@ import { rollDice } from '../game/Dice';
 import { changeFame } from '../utils/fame';
 import { changeKarma } from '../utils/karma';
 import { closeTopic, sayInTopic } from '../utils/say';
+import { roundGold, unitGoldValue } from '../game/resources';
 import { t } from '../i18n';
 
 /**
@@ -21,7 +22,7 @@ export function canLoot(player: Player): boolean {
 
 // Share of the tile's price a successful loot also carries off, in gold.
 
-const formatIncome = (income: TileIncome): string => {
+export const formatIncome = (income: TileIncome): string => {
   const parts = [
     income.gold ? `${income.gold}🟡` : '',
     income.food ? `${income.food}🥙` : '',
@@ -52,8 +53,20 @@ export function lootTile(board: GameState, player: Player, tile: Tile, roll: num
   closeTopic();
 }
 
+/** Hand a loot prize over; units beyond the army cap come as their gold value instead. Returns what was given. */
+export function grantLootPrize(player: Player, income: TileIncome): TileIncome {
+  const units = Math.min(income.units, player.armyRoom('militia'));
+  const extraGold = roundGold((income.units - units) * unitGoldValue('militia'));
+  player.gold += income.gold + extraGold;
+  player.food += income.food;
+  player.arms += income.arms;
+  player.gainMilitia(units);
+  return { ...income, gold: income.gold + extraGold, units };
+}
+
 function lootOutcome(board: GameState, player: Player, tile: Tile, roll: number): void {
   player.hasLootedThisTurn = true;
+  player.lootedTileThisTurn = board.tiles.indexOf(tile);
   const about = { actor: player.name, subject: tile.name };
   changeKarma(player, -1);
 
@@ -96,12 +109,7 @@ function lootOutcome(board: GameState, player: Player, tile: Tile, roll: number)
   }
 
   const mult = roll === 3 ? 0.5 : roll === 6 ? 2 : 1;
-  const income = lootPrize(tile, board, mult);
-
-  player.gold += income.gold;
-  player.food += income.food;
-  player.arms += income.arms;
-  player.units += income.units;
+  const income = grantLootPrize(player, lootPrize(tile, board, mult));
 
   sayInTopic(
     t('topics.lootGain', { reward: formatIncome(income) }),

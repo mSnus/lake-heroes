@@ -16,6 +16,8 @@ import {
 } from './common';
 import { resolveKingsContractOnClaim } from '../../game/kingsContracts';
 import { makeRoomForClaim } from '../makeRoomForClaim';
+import { formatIncome, grantLootPrize } from '../lootTile';
+import { lootPrize } from '../../game/income';
 import { recordStatEvent } from '../../game/statistics';
 import { setGameMessage } from '../../utils/gameMessage';
 import { t } from '../../i18n';
@@ -70,11 +72,17 @@ export function resolveTileBattle(
     const lossStr = killed ? t('resolveTileBattle.losingSuffix', { army: killed }) : '';
 
     if (claiming) {
+      // Spoils as from a normal loot, unless this very tile was looted this turn.
+      const spoils =
+        attacker.lootedTileThisTurn === board.tiles.indexOf(tile) ? null : lootPrize(tile, board);
       makeRoomForClaim(board, attacker, tile);
       grantTile(board, tile, attacker);
       changeFame(attacker, 1);
 
       message = t('resolveTileBattle.claims', { attackerName: attacker.name, tileName: tile.name, lossStr });
+      if (spoils) {
+        message += ' ' + t('resolveTileBattle.claimSpoils', { reward: formatIncome(grantLootPrize(attacker, spoils)) });
+      }
 
       const contractResult = resolveKingsContractOnClaim(board, attacker.position, attacker);
       if (contractResult.fulfilled && contractResult.award) {

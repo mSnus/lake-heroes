@@ -122,6 +122,8 @@ export class Player {
    * on an unowned tile, see actions/lootTile.ts. Only one per turn,
    * regardless of which tile. */
   hasLootedThisTurn: boolean;
+  /** Board index of the tile looted this turn -- claiming it then brings no spoils. */
+  lootedTileThisTurn?: number;
   isComputer: boolean;
   character?: CharacterId;
   artifacts: string[];

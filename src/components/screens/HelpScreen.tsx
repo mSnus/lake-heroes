@@ -2,6 +2,7 @@ import React from 'react';
 import { clearScreen } from '../../utils/screenStore';
 import tilesData from '../../settings/tiles.json';
 import { Tile, TileJSON } from '../../game/Tile';
+import { TWO_PLAYER_REMOVED_TILES } from '../../game/TileSet';
 import { TileCard } from '../board/TileCard';
 import { DecoratedButton } from '../ui/DecoratedButton';
 import '../../styles/HelpScreen.css';
@@ -24,6 +25,9 @@ import {
   ZOMBIE_DMG_MIN,
   ZOMBIE_DMG_MAX,
   BOSS_TARGETS,
+  TOWER_HP,
+  TOWER_DMG_MIN,
+  TOWER_DMG_MAX,
   DRAGON_BOSS_DMG_MAX,
   DRAGON_BOSS_DMG_MIN,
   DRAGON_BOSS_HP,
@@ -244,6 +248,11 @@ const HelpScreen: React.FC = () => {
           <ul>
             <HtmlLi html={t('helpScreen.travel.fork')} />
             <HtmlLi html={t('helpScreen.travel.emptyRoad')} />
+            <HtmlLi
+              html={t('helpScreen.travel.twoPlayers', {
+                tiles: TWO_PLAYER_REMOVED_TILES.map((id) => t(`tiles.${id}.name`)).join(', '),
+              })}
+            />
             <HtmlLi html={t('helpScreen.travel.portal')} />
           </ul>
 
@@ -339,6 +348,14 @@ const HelpScreen: React.FC = () => {
                   })}
                 </li>
                 <li>
+                  {t('helpScreen.battle.bossStatLine', {
+                    icon: '🏯',
+                    hp: TOWER_HP,
+                    dmgMin: TOWER_DMG_MIN,
+                    dmgMax: TOWER_DMG_MAX,
+                  })}
+                </li>
+                <li>
                   {t('helpScreen.battle.unitStatLine', {
                     icon: `🐉 × ${DRAGON_MINIONS}`,
                     hp: DRAGON_HP,
@@ -366,6 +383,7 @@ const HelpScreen: React.FC = () => {
             <HtmlLi html={t('helpScreen.battle.controls')} />
             <HtmlLi html={t('helpScreen.battle.fromBehind')} />
             <HtmlLi html={t('helpScreen.battle.boss', { targets: BOSS_TARGETS, minions: DRAGON_MINIONS })} />
+            <HtmlLi html={t('helpScreen.battle.towers')} />
             <HtmlLi html={t('helpScreen.battle.escape')} />
             <HtmlLi html={t('helpScreen.battle.heroHour')} />
           </ul>

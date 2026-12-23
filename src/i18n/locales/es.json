@@ -437,7 +437,7 @@
       "title": "Recursos 🟡🥙⚔️ y unidades 🧍",
       "item1": "El oro 🟡 compra casillas y mejoras. La comida 🥙 y las armas ⚔️ son la materia de un ejército: en el Castillo del Rey un 🧍 cuesta <strong>{militiaCost}</strong>, un 🐎 <strong>{riderCost}</strong>.",
       "itemHarvest": "Cada año termina con una <strong>🌾 Cosecha</strong>, un turno en el que todos cobran los ingresos de sus casillas. Algunos grupos (Molinos, Granjas, Campos, Minas u Oficios) pueden tener suerte y pagar el doble ese año. La comida y las armas se pueden comprar, vender o intercambiar.",
-      "itemLoot": "🦇 Las casillas sin dueño se pueden <strong>saquear</strong>: tira un dado por una parte de su ingreso anual más una cuarta parte de su precio en oro — con 4-5 te lo llevas todo, con 3 la mitad, con 6 el doble. Con 1-2 tu escuadrón es descubierto: pierdes unidades (otra tirada oculta), o Fama si ya no te quedan, o ambas cosas si la pérdida supera lo que tenías. Saquear cuesta 1 de karma; con −5 de karma no puedes saquear hasta que vuelva a 0.",
+      "itemLoot": "🦇 Las casillas sin dueño se pueden <strong>saquear</strong>: tira un dado por una parte de su ingreso anual más una cuarta parte de su precio en oro — con 4-5 te lo llevas todo, con 3 la mitad, con 6 el doble. Con 1-2 tu escuadrón es descubierto: pierdes unidades (otra tirada oculta), o Fama si ya no te quedan, o ambas cosas si la pérdida supera lo que tenías. Saquear cuesta 1 de karma; con −5 de karma no puedes saquear hasta que vuelva a 0. Las unidades que superen el límite de tu ejército llegan en oro.",
       "item3": "Toca tu ejército para abrir la pantalla de <strong>Ejército</strong>: contrata unidades en cualquier momento al precio de la Taberna, vende unidades por su precio completo, monta 🧍 como 🐎 (solo Caballeros) o desmóntalos.",
       "item4": "Puedes contratar unidades en el Castillo del Rey, en la Taberna🧍/Establos🐎 (pagando el doble de oro) o con la Gente Libre (solo oro, al precio del Castillo)",
       "item5": "Envía unidades a guarnecer tus casillas para liberar espacio en tu ejército, de cara a las nuevas unidades que puedan unirse en la Taberna o llegar como Gracia del Rey."
@@ -452,16 +452,16 @@
     },
     "karma": {
       "title": "Karma 🕊️",
-      "item1": "Saquear, arrasar e iniciar duelos de la Hora del Héroe bajan tu karma; marcharte en paz tras pagar un peaje, vencer a zombis y liberar esclavos lo suben. Se mantiene entre −5 y +5, se acerca 1 paso a 0 cada año y la prisión lo reinicia.",
+      "item1": "Saquear, quitarle una casilla a otro jugador e iniciar duelos de la Hora del Héroe bajan tu karma; marcharte en paz tras pagar un peaje, vencer a zombis y liberar esclavos lo suben. Se mantiene entre −5 y +5, se acerca 1 paso a 0 cada año y la prisión lo reinicia.",
       "item2": "Con −3 o menos 🕷️ los peligros te encuentran más a menudo y el Comodín es casi siempre malo. Con 3 o más 🌈 te encuentran menos, las caravanas más, el Comodín es casi siempre amable y tienes un 50% de librarte de la Peste, el Terremoto, el Meteorito y el Huracán."
     },
     "tiles": {
       "title": "Casillas 🧩",
       "discoverTitle": "Descubrir",
       "discoverBody": "nuevas casillas y ser recompensado por ello",
-      "own": "<strong> Posee casillas</strong> derrotando a sus guardias — reclamar no cuesta oro; el precio de una casilla sigue marcando su peaje, sus mejoras y su valor de venta. Visitar tus propias casillas te aporta {visitGoldMult}x su ingreso, o {visitUnitsShare}x🧍🏻 de una Torre",
+      "own": "<strong> Posee casillas</strong> derrotando a sus guardias — reclamar no cuesta oro; el precio de una casilla sigue marcando su peaje, sus mejoras y su valor de venta. Visitar tus propias casillas te aporta {visitGoldMult}x su ingreso, o {visitUnitsShare}x🧍🏻 de una Torre. Reclamar con éxito también trae el botín de un saqueo exitoso (salvo que hayas saqueado esa casilla este turno).",
       "tileLimit": "<strong>Como máximo {maxTiles} casillas</strong> — puedes poseer hasta {maxTiles} casillas, contando las cedidas. En el límite aún puedes saquear, pero para reclamar una casilla nueva primero tienes que vender una.",
-      "landingOnOpponent": "<strong>Caer en la casilla de un oponente</strong> — su peaje 💰 (la mitad del precio de la casilla) se cobra automáticamente. Tras pagarlo, puedes marcharte en paz o atacar ⚔️; una victoria te da la casilla con sus mejoras. Una casilla capturada humea 🔥 hasta el siguiente turno de su nuevo dueño: sin peaje, sin ingresos y no se puede atacar. Si no puedes cubrir un peaje, vende o cede casillas; si aún no basta, te conviertes en prisionero de guerra, pierdes un turno en prisión y después recibes el rescate del Rey para continuar. Si el dueño está en prisión, no hay peaje y puedes atacar la casilla desde su tarjeta.",
+      "landingOnOpponent": "<strong>Caer en la casilla de un oponente</strong> — su peaje 💰 (la mitad del precio base de la casilla, más si está mejorada) se cobra automáticamente. Tras pagarlo, puedes marcharte en paz o atacar ⚔️ su guarnición y sus torres; una victoria te da la casilla con sus mejoras. Una casilla capturada humea 🔥 hasta el siguiente turno de su nuevo dueño: sin peaje, sin ingresos y no se puede atacar. Si no puedes cubrir un peaje, vende o cede casillas; si aún no basta, te conviertes en prisionero de guerra, pierdes un turno en prisión y después recibes el rescate del Rey para continuar. Si el dueño está en prisión, no hay peaje y puedes atacar la casilla desde su tarjeta.",
       "syndicates": "<strong>Sindicatos</strong> — posee todas las casillas de un grupo y formarás un sindicato: su ingreso se <strong>duplica</strong>",
       "groupEffects": "<strong>Efectos de grupo</strong> — tener cualquier Molino hace que tus casillas de comida de otros grupos rindan ×1,5; cualquier casilla de Oficios hace lo mismo con las de armas de otros grupos, y cualquier Campamento con las de unidades (Torres)",
       "sellAnytime": "<strong>Vender</strong> — las casillas pueden venderse en cualquier momento por el precio total de la casilla y sus mejoras. Haz clic en el encabezado de la casilla para ver los botones de Vender/Ceder.",
@@ -470,10 +470,10 @@
     },
     "tileUpgrades": {
       "title": "Mejoras de casilla ⬆️",
-      "item1": "<strong>Mejora las casillas</strong> pagando 🟡 para aumentar sus ingresos y defensa. Haz clic en el botón ⬆️ para mejorar, haz clic en el título para ver las mejoras posibles.",
+      "item1": "<strong>Mejora las casillas</strong> pagando 🟡 para aumentar sus ingresos y defensa. Haz clic en el botón ⬆️ para mejorar, haz clic en el título para ver las mejoras posibles. Las mejoras a los niveles 2 y 3 son caras, pero cada nivel da a la casilla una torre 🏯 que lucha por ella en batalla.",
       "item2": "Cada espacio de guarnición alberga hasta {slotCapacity} defensores. La capacidad de una casilla es de {level1Capacity}/{level2Capacity}/{level3Capacity} defensores en los niveles 1/2/3; las Torres también mejoran las tiradas de sus defensores.",
       "item3": "Las mejoras no se pueden vender por separado ni desmantelar, pero su precio se suma al valor de la casilla.",
-      "item4": "Puedes enviar unidades a guarnecer una casilla en cualquier momento. Puedes recuperarlas en tu ejército desde cualquier casilla antes de tirar el dado, o más tarde en el turno mientras visitas esa casilla.",
+      "item4": "Puedes enviar unidades a guarnecer una casilla en cualquier momento. Puedes recuperarlas en tu ejército desde cualquier casilla antes de tirar el dado, o más tarde en el turno mientras visitas esa casilla. Las unidades solo vuelven mientras tu ejército tenga sitio para ellas.",
       "item5": "Las casillas mejoradas permiten guarniciones más grandes y las ayudan a encajar los golpes: una guarnición absorbe parte de cada impacto, y el nivel de la casilla se suma — 🏯 +{level1Pct}%, 🏯🏯 +{level2Pct}%, 🏯🏯🏯 +{level3Pct}% absorbido. Los Campamentos y las Torres absorben un {fortifiedPct}% adicional."
     },
     "specialTiles": {
@@ -506,6 +506,7 @@
       "title": "Viaje 🧭",
       "fork": "<strong>Elegir el camino</strong> — antes de tirar, el camino de delante (6 pasos) se marca con puntos de tu color y sus posibles finales se marcan con un círculo; se elige uno al azar. Toca otro final para tomar el camino que lleva allí, y vuelve a tocarlo para alternar entre los caminos que llegan a él. Después avanzas por ese camino tantos pasos como diga el dado. Los caminos también pueden ir en sentido contrario al del tablero, pero no se ofrece ninguno que pase por las casillas de tu último movimiento ni por otro tramo de camino que recorrió (un Portal lo borra), ni que vuelva por el tronco de una bifurcación a la que llegaste por uno de sus ramales; la elección al azar solo va hacia delante.",
       "emptyRoad": "<strong>Camino vacío</strong> — no todos los tramos del camino tienen una casilla. En un camino vacío no pasa nada, salvo que solo allí se encuentran caravanas y emboscadas, y también pueden darse duelos de la Hora del Héroe.",
+      "twoPlayers": "<strong>Dos jugadores</strong> — una partida de 2 jugadores se juega en un mapa más estrecho, sin estas casillas: {tiles}.",
       "portal": "Un Portal puede enviarte directamente a cualquier otra casilla, incluido el Castillo del Rey; entonces se aplica el efecto normal de esa casilla."
     },
     "overviewControls": {
@@ -551,6 +552,7 @@
       "controls": "Toda batalla empieza en automático. El botón ⚔️ cambia tu bando entre control automático y manual, desde su próximo movimiento. En modo manual también hay botones de Deshacer ⬅️ y Terminar turno 🚩. 🏁 termina toda la batalla de una vez, en automático.",
       "fromBehind": "Un golpe por la espalda (desde el lado del borde inicial del objetivo) tiene <strong>el doble de probabilidad</strong> de ser crítico.",
       "boss": "El Dragón 🐉 es una sola unidad enorme que ocupa <strong>7 casillas</strong>, así que hasta 12 unidades pueden rodearlo. Golpea a <strong>{targets} unidades</strong> cada ronda y nunca se cansa; los golpes críticos le hacen el doble de daño en vez de matarlo. <strong>{minions} dragones pequeños</strong> luchan a su lado.",
+      "towers": "Cuando atacas la casilla de otro jugador, sus torres 🏯 también luchan — una por cada nivel de la casilla. Una torre ocupa <strong>3 celdas</strong>, nunca se mueve ni se cansa; los golpes críticos le hacen doble daño en vez de destruirla. La casilla solo se gana cuando caen su guarnición y sus torres; las torres no cuentan como unidades perdidas.",
       "escape": "El jugador que inició la lucha puede 🏃 <strong>huir</strong> (pulsa dos veces): cuenta como derrota y se pierde la mitad de las unidades en el campo; el resto y la reserva se salvan.",
       "heroHour": "<strong>Hora del Héroe</strong> — desde el quinto año, terminar tu movimiento donde está el ejército de otro jugador (en una casilla o en un camino vacío) te permite retarlo, a costa de 1 de karma. Ambos bandos pierden las unidades caídas; el perdedor va a prisión y pierde 1🏆, el ganador gana 1🏆. Un duelo se salta el peaje de esa casilla.",
       "phasesTitle": "Fases de la batalla",
@@ -864,6 +866,7 @@
   "resolveTileBattle": {
     "losingSuffix": "\nperdiendo {army}",
     "claims": "¡{attackerName} reclama {tileName}{lossStr}!",
+    "claimSpoils": "Botín: {reward}.",
     "contractFulfilled": "📜 ¡Contrato del Rey cumplido: +{award}🟡!",
     "lostBattleGameMessage": "{attackerName} perdió la batalla por {tileName}{lossStr}",
     "retreats": "{attackerName} se retira de {tileName}{lossStr}",
