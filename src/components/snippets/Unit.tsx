@@ -1,7 +1,7 @@
 import React from 'react';
 
 export interface UnitProps {
-  amount: number | string;
+  amount: React.ReactNode;
   maxAmount?: string;
   where?: 'before' | 'after';
   color?: string;

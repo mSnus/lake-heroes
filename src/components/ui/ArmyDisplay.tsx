@@ -43,6 +43,10 @@ interface ArmyDisplayProps {
   pendingMilitia?: number;
   pendingRiders?: number;
   className?: string;
+  /** Shows a tier's count in gold once it is at capacity. */
+  markFull?: boolean;
+  /** Shown right after the militia badge (the stats panel's unit income). */
+  militiaSuffix?: React.ReactNode;
   /** Told when a sell/mount/dismount picker opens or closes. */
   onActionOpenChange?: (open: boolean) => void;
 }
@@ -65,6 +69,8 @@ export const ArmyDisplay: React.FC<ArmyDisplayProps> = ({
   pendingMilitia = 0,
   pendingRiders = 0,
   className,
+  markFull = false,
+  militiaSuffix,
   onActionOpenChange,
 }) => {
   const t = useT();
@@ -126,7 +132,12 @@ export const ArmyDisplay: React.FC<ArmyDisplayProps> = ({
   const badge = (tier: UnitTier) => {
     const count = tier === 'riders' ? riders : militia;
     const pending = tier === 'riders' ? pendingRiders : pendingMilitia;
-    const label = `${count + pending}`;
+    const label =
+      markFull && count >= capacity[tier] ? (
+        <span className="army-full-amount">{count + pending}</span>
+      ) : (
+        `${count + pending}`
+      );
     const labelMax = `/ ${formatArmyCap(capacity[tier])}`;
 
     return (
@@ -155,7 +166,10 @@ export const ArmyDisplay: React.FC<ArmyDisplayProps> = ({
     <div className={['army-display', className].filter(Boolean).join(' ')}>
       <div className="squad-columns">
         <div className="squad-column">
-          <span className="squad-badge">{badge('militia')}</span>
+          <span className="squad-badge">
+            {badge('militia')}
+            {militiaSuffix}
+          </span>
           {(onUpgrade && canUpgradeToRiders) || onSell ? (
             <div className="squad-column-actions">
               {onUpgrade &&

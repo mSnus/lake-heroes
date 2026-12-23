@@ -125,16 +125,12 @@ export const CurrentPlayer: React.FC<CurrentPlayerProps> = ({ gameState, updateG
                   spriteColor={activePlayer.image}
                   isKnight={activePlayer.isKnight}
                   className="player-stats-army-slots"
+                  markFull
+                  militiaSuffix={
+                    turnIncome.units > 0 && <span className="player-stats-turn-income">+{turnIncome.units}</span>
+                  }
                 />
               </div>
-
-              {turnIncome.units > 0 && (
-                <div className="player-stats-income-row">
-                  <span className="player-stats-turn-income player-stats-army">
-                    <Militia amount={`+${turnIncome.units}`} color={activePlayer.image} knight={activePlayer.isKnight} />
-                  </span>
-                </div>
-              )}
             </div>
 
             <div
@@ -160,14 +156,12 @@ export const CurrentPlayer: React.FC<CurrentPlayerProps> = ({ gameState, updateG
           </div>
         </div>
 
-        {(atUnitCapacity || noUnitIncomeAtFame1) && (
+        {activePlayer.fame === 1 && (atUnitCapacity || noUnitIncomeAtFame1) && (
           <div className="player-stats-income-hint">
             <span className="player-stats-turn-income">
               {atUnitCapacity
                 ? t('currentPlayer.maxCapacityReached', { fame: activePlayer.fame })
-                : noUnitIncomeAtFame1
-                  ? t('currentPlayer.gainMoreFame')
-                  : ''}
+                : t('currentPlayer.gainMoreFame')}
             </span>
           </div>
         )}
@@ -178,36 +172,29 @@ export const CurrentPlayer: React.FC<CurrentPlayerProps> = ({ gameState, updateG
           id="statsOwnedResources"
           onClick={openKingdomOverview}
         >
-          <div className="player-stats-inline-row">
-            <img src="assets/sprites/moneybag.svg" alt="🟡" className="gold-icon" />
+          <img src="assets/sprites/moneybag.svg" alt="🟡" className="gold-icon" />
 
-            <strong>
-              <Gold amount={activePlayer.gold ?? 0} />
-            </strong>
+          <div className="player-stats-wallet">
+            <div className="player-stats-inline-row">
+              <strong>
+                <Gold amount={activePlayer.gold ?? 0} />
+              </strong>
+              {turnIncome.gold > 0 && <span className="player-stats-turn-income">+{turnIncome.gold}</span>}
+            </div>
 
-            {turnIncome.gold > 0 && (
-              <div className="player-stats-income-row">
-                <span className="player-stats-turn-income">+{turnIncome.gold ?? 0}</span>
-              </div>
-            )}
-          </div>
+            <div className="player-stats-inline-row">
+              <strong>
+                <Food amount={activePlayer.food ?? 0} />
+              </strong>
+              {turnIncome.food > 0 && <span className="player-stats-turn-income">+{turnIncome.food}</span>}
+            </div>
 
-          <div className="player-stats-inline-row">
-            <strong>
-              <Food amount={activePlayer.food ?? 0} />
-            </strong>
-            {turnIncome.food > 0 && (
-              <span className="player-stats-turn-income">+{turnIncome.food}</span>
-            )}
-          </div>
-
-          <div className="player-stats-inline-row">
-            <strong>
-              <Arms amount={activePlayer.arms ?? 0} />
-            </strong>
-            {turnIncome.arms > 0 && (
-              <span className="player-stats-turn-income">+{turnIncome.arms}</span>
-            )}
+            <div className="player-stats-inline-row">
+              <strong>
+                <Arms amount={activePlayer.arms ?? 0} />
+              </strong>
+              {turnIncome.arms > 0 && <span className="player-stats-turn-income">+{turnIncome.arms}</span>}
+            </div>
           </div>
         </div>
 

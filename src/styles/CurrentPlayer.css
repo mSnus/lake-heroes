@@ -135,9 +135,27 @@
 
 .player-stats-gold {
   flex: 1;
+  width: 100%;
   min-width: 0;
   min-height: 1.6rem;
   justify-content: space-between;
+}
+
+.player-stats-wallet {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.player-stats-wallet .player-stats-inline-row {
+  gap: 3px;
+}
+
+.army-full-amount {
+  color: #b6973b;
 }
 
 .player-stats-resources {
@@ -222,7 +240,9 @@
   }
 
   .player-pane {
-    width: 96%;
+    box-sizing: border-box;
+    width: 100%;
+    padding-right: 8px;
     font-size: 1.2rem;
     flex-direction: row;
     justify-content: flex-start;
@@ -239,6 +259,10 @@
 
   .player-stats-contracts {
     flex-basis: 100%;
+  }
+
+  .player-stats-wallet {
+    font-size: 0.85em;
   }
 
   .player-stats-army-slots,
