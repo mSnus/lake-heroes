@@ -3,7 +3,7 @@ import { GameState } from '../../game/GameState';
 import groupsData from '../../settings/groups.json';
 
 import type { BoardMap } from '../../game/mapgen/generateMap';
-import { cqiToPct, dragonLair, layerSizeCqi, slotPosition, CELL_CQI, TILE_CQI } from './mapGeometry';
+import { cqiToPct, dragonLair, layerSizeCqi, slotPosition, CELL_CQI, MAP_MARGIN_COLS, TILE_CQI } from './mapGeometry';
 import { RoadMap } from './RoadMap';
 import { currentYearTurn } from '../../game/year';
 import { getTilePosition, isMobileLayout, parseTileName } from './common';
@@ -70,7 +70,7 @@ const DRAGON_RISE = 0.13;
 
 function lairStyle(map: BoardMap): React.CSSProperties {
   const { x, y, w, h } = dragonLair(map);
-  const pct = cqiToPct(map, (x + w / 2) * CELL_CQI, (y + h / 2 - w * 1.5 * DRAGON_RISE) * CELL_CQI);
+  const pct = cqiToPct(map, (x + MAP_MARGIN_COLS + w / 2) * CELL_CQI, (y + h / 2 - w * 1.5 * DRAGON_RISE) * CELL_CQI);
   return { left: pct.x + '%', top: pct.y + '%' };
 }
 

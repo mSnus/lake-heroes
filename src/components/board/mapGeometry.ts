@@ -4,9 +4,14 @@ import { lairBlock, type BoardMap } from '../../game/mapgen/generateMap';
 export const CELL_CQI = 25;
 /** Matches .board-generated .tile's own box (1.875x the classic 14.8cqi). */
 export const TILE_CQI = 27.75;
+/** Scenery-only columns drawn on each side of a map, so its roads clear the overlay buttons. */
+export const MAP_MARGIN_COLS = 1;
+
+/** Columns drawn, margins included. */
+export const drawnCols = (map: BoardMap): number => map.cols + 2 * MAP_MARGIN_COLS;
 
 export function layerSizeCqi(map: BoardMap): { w: number; h: number } {
-  return { w: map.cols * CELL_CQI, h: map.rows * CELL_CQI };
+  return { w: drawnCols(map) * CELL_CQI, h: map.rows * CELL_CQI };
 }
 
 /** A cqi offset as a percentage of the map layer, per axis. */
@@ -18,7 +23,7 @@ export function cqiToPct(map: BoardMap, dx: number, dy: number): { x: number; y:
 /** Top-left of a slot's tile box, in % of the map layer -- same convention as the classic map.json. */
 export function slotPosition(map: BoardMap, slot: number): { x: number; y: number; textPos: string | null } {
   const { x, y } = map.slots[slot];
-  const pct = cqiToPct(map, (x + 0.5) * CELL_CQI - TILE_CQI / 2, (y + 0.5) * CELL_CQI - TILE_CQI / 2);
+  const pct = cqiToPct(map, (x + MAP_MARGIN_COLS + 0.5) * CELL_CQI - TILE_CQI / 2, (y + 0.5) * CELL_CQI - TILE_CQI / 2);
   return { x: pct.x, y: pct.y, textPos: null };
 }
 

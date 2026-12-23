@@ -1,7 +1,7 @@
 import React from 'react';
 import type { BoardMap } from '../../game/mapgen/generateMap';
 import { piecesFor } from '../../game/mapgen/roads';
-import { dragonLair } from './mapGeometry';
+import { dragonLair, drawnCols, MAP_MARGIN_COLS } from './mapGeometry';
 
 const SCENERY_DIR = 'assets/scenery';
 
@@ -56,7 +56,8 @@ export const RoadMap: React.FC<{ map: BoardMap; yearTurn: number; dragonAwake: b
   const season = SEASONS[(yearTurn - 1) % SEASONS.length];
   const lair = dragonLair(map);
   const salt = map.cells.reduce((sum, m, i) => sum + m * (i + 1), 0) % 997;
-  const cellW = 100 / map.cols;
+  const cellW = 100 / drawnCols(map);
+  const left = (x: number) => `${(x + MAP_MARGIN_COLS) * cellW}%`;
   const cellH = 100 / map.rows;
   const inLair = (x: number, y: number) => x >= lair.x && x < lair.x + lair.w && y >= lair.y && y < lair.y + lair.h;
   // As wide as the lair: a one-cell lair (older maps) shrinks the cliff to one column.
@@ -65,16 +66,19 @@ export const RoadMap: React.FC<{ map: BoardMap; yearTurn: number; dragonAwake: b
 
   return (
     <div className="map-squares" aria-hidden>
-      {map.cells.map((mask, i) => {
-        const x = i % map.cols;
-        const y = Math.floor(i / map.cols);
-        const name = mask || inLair(x, y) ? 'grass' : scenery(cellRandom(i, salt));
+      {Array.from({ length: drawnCols(map) * map.rows }, (_, k) => {
+        const x = (k % drawnCols(map)) - MAP_MARGIN_COLS;
+        const y = Math.floor(k / drawnCols(map));
+        const inside = x >= 0 && x < map.cols;
+        // Map cells keep their own index (their old scenery); margin cells take indexes past the map's.
+        const i = inside ? y * map.cols + x : map.cells.length + k;
+        const name = (inside && map.cells[i]) || inLair(x, y) ? 'grass' : scenery(cellRandom(i, salt));
         return (
           <div
-            key={`s${i}`}
+            key={`s${k}`}
             className="map-square"
             style={{
-              left: `${x * cellW}%`,
+              left: left(x),
               top: `${y * cellH}%`,
               // 1px of overlap hides sub-pixel seams between neighbouring squares.
               width: `calc(${cellW}% + 1px)`,
@@ -91,7 +95,7 @@ export const RoadMap: React.FC<{ map: BoardMap; yearTurn: number; dragonAwake: b
         alt=""
         draggable={false}
         style={{
-          left: `${lair.x * cellW}%`,
+          left: left(lair.x),
           top: `${(lair.y + lair.h / 2 - cliffH / 2) * cellH}%`,
           width: `${cliffW * cellW}%`,
           height: `${cliffH * cellH}%`,
@@ -112,7 +116,7 @@ export const RoadMap: React.FC<{ map: BoardMap; yearTurn: number; dragonAwake: b
             alt=""
             draggable={false}
             style={{
-              left: `${(x + 0.5 - ROAD_SCALE / 2) * cellW}%`,
+              left: left(x + 0.5 - ROAD_SCALE / 2),
               top: `${(y + 0.5 - ROAD_SCALE / 2) * cellH}%`,
               width: `${ROAD_SCALE * cellW}%`,
               height: `${ROAD_SCALE * cellH}%`,
