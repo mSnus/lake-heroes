@@ -338,8 +338,15 @@ export const TileInfoScreen: React.FC<TileInfoScreenProps> = ({
         {tile.spriteImage && (
           <SpriteCircleIcon src={tile.spriteImage} size="5rem" style={{ marginBottom: '0' }} />
         )}
-        <div className="text-title" style={{ marginBottom: '0' }}>
-          {tile.name}
+        <div>
+          <div className="text-title" style={{ marginBottom: '0' }}>
+            {tile.name}
+          </div>
+          {tile.isOwnable && tile.owner && (
+            <div className="tile-info-price">
+              <Gold amount={tile.prices[tile.level] || tile.prices[1]} where="before" />
+            </div>
+          )}
         </div>
       </div>
 

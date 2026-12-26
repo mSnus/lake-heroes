@@ -397,17 +397,6 @@ export const TileCard: React.FC<TileCardProps> = ({
             {tile.name}
             <br />
             {tile.abandoned ? ' ' + t('tileCard.abandoned') : ''}
-            {tile.isOwnable && tile.owner && (
-              <div>
-                <div className="tile-base-price">
-                  {tile.prices[tile.level] ? (
-                    <Gold amount={tile.prices[tile.level]} where={'before'} />
-                  ) : (
-                    <Gold amount={tile.prices[1]} where={'before'} />
-                  )}
-                </div>
-              </div>
-            )}
           </div>
         </div>
       )}
