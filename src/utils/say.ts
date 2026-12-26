@@ -14,6 +14,8 @@ export type SayLevel = 'default' | 'info' | 'success' | 'warning' | 'error' | 'd
 export interface LogGroup {
   topic: string;
   actor: string;
+  /** Lines that supersede each other: true replaces the actor's last line on the topic, false starts a new one. */
+  replace?: boolean;
 }
 
 /**

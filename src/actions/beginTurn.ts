@@ -59,6 +59,7 @@ export function beginTurn(board: GameState, updateGameState: (board: GameState) 
   board.activePlayer.hasSettledTollThisTurn = false;
   board.activePlayer.hasLootedThisTurn = false;
   board.activePlayer.lootedTileThisTurn = undefined;
+  board.activePlayer.hiredThisTurn = undefined;
   endSmouldering(board, board.activePlayer);
 
   if (board.activePlayerIndex === 0) {

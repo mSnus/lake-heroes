@@ -723,7 +723,7 @@
     "turnIncome": "{playerName} recoge {summary} de sus casillas"
   },
   "buyUnits": {
-    "bought": "{playerName} compró {amount} {tier} por {cost}, y ahora tiene {army}.",
+    "bought": "{playerName} compró {units}, y ahora tiene {army}.",
     "notEnoughGold": "No hay suficiente oro para comprar unidades."
   },
   "payFee": {

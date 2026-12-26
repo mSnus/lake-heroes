@@ -35,7 +35,7 @@ import { gameStart } from './actions/gameStart';
 import GameMessage from './components/snippets/GameMessage';
 import { LogDrawer } from './components/board/LogDrawer';
 import { PlayerSetup, setupFromPlayers } from './utils/playerSetup';
-import { LogMessage } from './utils/logMessage';
+import { LogMessage, mergeLogEntry } from './utils/logMessage';
 import { turnPlayerId } from './game/turnSummary';
 import { gameEvent } from './utils/events';
 import { afterMoveLogic } from './actions/afterMoveLogic';
@@ -98,21 +98,6 @@ function trimLog(log: LogMessage[]): LogMessage[] {
     if (!e.summary && dropDetailed > 0) return dropDetailed-- <= 0;
     return true;
   });
-}
-
-const LEVEL_RANK: Record<string, number> = { debug: 0, default: 1, info: 2, success: 3, warning: 4, error: 5 };
-
-/** Appends `entry`, or folds it into the last line when both share an actor and topic:
- * "X upgraded A, upgraded B" rather than two lines. */
-function mergeLogEntry(log: LogMessage[], entry: LogMessage): LogMessage[] {
-  const last = log[log.length - 1];
-  if (!entry.topic || !entry.actor || !last || last.topic !== entry.topic || last.actor !== entry.actor) {
-    return [...log, entry];
-  }
-
-  const part = entry.message.startsWith(`${entry.actor} `) ? entry.message.slice(entry.actor.length + 1) : entry.message;
-  const level = LEVEL_RANK[entry.level] > LEVEL_RANK[last.level] ? entry.level : last.level;
-  return [...log.slice(0, -1), { ...last, message: `${last.message}, ${part}`, level, timestamp: entry.timestamp }];
 }
 
 function App() {

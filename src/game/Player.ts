@@ -124,6 +124,8 @@ export class Player {
   hasLootedThisTurn: boolean;
   /** Board index of the tile looted this turn -- claiming it then brings no spoils. */
   lootedTileThisTurn?: number;
+  /** Units bought this turn, for its one combined log line. */
+  hiredThisTurn?: { militia: number; riders: number };
   isComputer: boolean;
   character?: CharacterId;
   artifacts: string[];

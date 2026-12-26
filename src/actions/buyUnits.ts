@@ -1,7 +1,7 @@
 import { GameState } from '../game/GameState';
 import { say, sayLocal } from '../utils/say';
 import { setEndTurn } from '../utils/endTurnStore';
-import { unitCost, scaleCost, canPay, pay, formatCost } from '../game/resources';
+import { unitCost, scaleCost, canPay, pay } from '../game/resources';
 import { UnitTier } from '../game/army';
 import { formatArmy } from '../utils/formatArmy';
 import { t } from '../i18n';
@@ -26,17 +26,18 @@ export function buyUnits(
     const gained = tier === 'riders' ? player.gainRiders(amount) : player.gainMilitia(amount);
     const paid = scaleCost(unit, gained);
     pay(player, paid);
-    const tierLabel = t(tier === 'riders' ? 'common.tierRiders' : 'common.tierMilitia');
+    const before = player.hiredThisTurn ?? { militia: 0, riders: 0 };
+    const hired = { ...before, [tier]: before[tier] + gained };
+    player.hiredThisTurn = hired;
+    const units = [hired.militia > 0 && `🧍${hired.militia}`, hired.riders > 0 && `🐎${hired.riders}`].filter(Boolean);
     say(
       t('buyUnits.bought', {
         playerName: player.name,
-        amount: gained,
-        tier: tierLabel,
-        cost: formatCost(paid),
+        units: units.join(` ${t('common.and')} `) || formatArmy(0, 0),
         army: formatArmy(player.militia, player.riders),
       }),
       'success',
-      { topic: 'hire', actor: player.name }
+      { topic: 'hire', actor: player.name, replace: before.militia + before.riders > 0 }
     );
     updateGameState(board);
   } else {

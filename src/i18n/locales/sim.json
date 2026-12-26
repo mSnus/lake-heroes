@@ -691,7 +691,7 @@
     "turnIncome": "{playerName} collects {summary} from their tiles"
   },
   "buyUnits": {
-    "bought": "{playerName} bought {amount} {tier} for {cost}, and now has {army}.",
+    "bought": "{playerName} bought {units}, and now has {army}.",
     "notEnoughGold": "Not enough gold to buy units."
   },
   "payFee": {
