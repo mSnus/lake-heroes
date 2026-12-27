@@ -3,7 +3,7 @@ import { GameState } from '../../game/GameState';
 import groupsData from '../../settings/groups.json';
 
 import type { BoardMap } from '../../game/mapgen/generateMap';
-import { cqiToPct, dragonLair, layerSizeCqi, slotPosition, CELL_CQI, MAP_MARGIN_COLS, TILE_CQI } from './mapGeometry';
+import { cqiToPct, cliffGeometry, depth, layerSizeCqi, slotPosition, TILE_CQI } from './mapGeometry';
 import { paintedTile } from './paintedTiles';
 import { RoadMap } from './RoadMap';
 import { currentYearTurn } from '../../game/year';
@@ -60,19 +60,19 @@ function clusterOffset(index: number, count: number, stepPct: number): { dx: num
   return { dx, dy };
 }
 
-// The classic anchor (11cqi, 12.5cqi on a 14.8cqi tile) scaled with the tile; 6cqi cluster step.
+// The classic anchor (11cqi, 12.5cqi on a 14.8cqi tile) scaled with the tile; 7cqi cluster step.
 function generatedIconOffset(map: BoardMap) {
   const anchor = cqiToPct(map, TILE_CQI * (11 / 14.8), TILE_CQI * (12.5 / 14.8));
-  return { anchorXPct: anchor.x, anchorYPct: anchor.y, clusterStepPct: cqiToPct(map, 6, 0).x };
+  return { anchorXPct: anchor.x, anchorYPct: anchor.y, clusterStepPct: cqiToPct(map, 7, 0).x };
 }
 
 /** Where the dragon lies on the cliff art, as a share of its height from the middle. */
 const DRAGON_RISE = 0.13;
 
 function lairStyle(map: BoardMap): React.CSSProperties {
-  const { x, y, w, h } = dragonLair(map);
-  const pct = cqiToPct(map, (x + MAP_MARGIN_COLS + w / 2) * CELL_CQI, (y + h / 2 - w * 1.5 * DRAGON_RISE) * CELL_CQI);
-  return { left: pct.x + '%', top: pct.y + '%' };
+  const cliff = cliffGeometry(map);
+  const rise = cqiToPct(map, 0, cliff.height * DRAGON_RISE).y;
+  return { left: cliff.x + '%', top: cliff.y - rise + '%' };
 }
 
 export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState }) => {
@@ -111,7 +111,14 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
   const wrapperRef = React.useRef<HTMLDivElement>(null);
   const bgLayerRef = React.useRef<HTMLDivElement>(null);
   // Fixed zoom levels; a scale of 0 fits the whole board, others follow the active player.
-  const zoomScales = map ? (isMobile ? GENERATED_ZOOM_SCALES : GENERATED_DESKTOP_ZOOM_SCALES) : CLASSIC_ZOOM_SCALES;
+  // The compressed ground must still cover a tall viewport at the widest zoom.
+  const wrapper = wrapperRef.current;
+  const minScale = map && wrapper?.clientWidth
+    ? (100 * wrapper.clientHeight) / (wrapper.clientWidth * layerSizeCqi(map).h)
+    : 0;
+  const zoomScales = map
+    ? (isMobile ? GENERATED_ZOOM_SCALES : GENERATED_DESKTOP_ZOOM_SCALES).map((s) => Math.max(s, minScale))
+    : CLASSIC_ZOOM_SCALES;
   const maxZoom = zoomScales.length - 1;
   const [zoomLevel, setZoomLevel] = React.useState(0);
   const zoomScale = zoomScales[Math.min(zoomLevel, maxZoom)];
@@ -257,7 +264,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
   const zoomTransform = React.useMemo(() => {
     const v = view();
     return v ? `translate(${v.tx}px, ${v.ty}px) scale(${v.s})` : 'none';
-  }, [zoomLevel, board.activePlayer.position, resizeTick, mapReady, panOffset]);
+  }, [zoomLevel, board.activePlayer.position, resizeTick, mapReady, panOffset, zoomScale, map]);
   const layerScale = view()?.s ?? 1;
 
   // Steps to another fixed level, keeping the board point under (clientX, clientY) in place.
@@ -474,6 +481,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
     };
 
     const isFogged = tile.fogged();
+    if (map && isFogged) tileClass += ' tile-fogged';
     const painted = map && !isFogged ? paintedTile(tile.spriteImage, yearTurn) : undefined;
     const sails = painted && tile.spriteImage === 'assets/sprites/windmill.png' && (yearTurn - 1) % 4 !== 0;
     const isOnFire = tile.isOnFire(board.round);
@@ -493,6 +501,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
         style={{
           top: pos.y + '%',
           left: pos.x + '%',
+          zIndex: map ? depth(map.slots[i].y + 0.5) : undefined,
           ...(mapEdit.active
             ? { cursor: tileDragRef.current?.index === i ? 'grabbing' : 'grab', touchAction: 'none' }
             : {}),
@@ -626,7 +635,9 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
       .filter(({ p }) => displayPosition(p) === tileNumber);
     const indexInCluster = sameTilePlayers.findIndex(({ idx }) => idx === i);
     const { dx, dy } = clusterOffset(indexInCluster, sameTilePlayers.length, offset.clusterStepPct);
-    return { pos, top: pos.y + offset.anchorYPct + dy + '%', left: pos.x + offset.anchorXPct + dx + '%' };
+    const size = map && layerSizeCqi(map);
+    const rowOffset = size ? dy * size.w / size.h : dy;
+    return { pos, top: pos.y + offset.anchorYPct + rowOffset + '%', left: pos.x + offset.anchorXPct + dx + '%' };
   };
 
   const renderPlayer = (player: any, i: number) => {
@@ -767,6 +778,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
         <div className="layer-players">{board.players.map((p, i) => renderPlayer(p, i))}</div>
 
         <div className="layer-tiles" aria-hidden>
+          {map && <RoadMap map={map} yearTurn={yearTurn} dragonAwake={canFightDragon(board.activePlayer)} />}
           {board.tiles.map((tile, i) => renderTile(tile, i))}
         </div>
 
@@ -792,7 +804,6 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
               style={lairStyle(map)}
               onClick={() => challengeDragonFromBoard(board, updateGameState)}
             />
-            <RoadMap map={map} yearTurn={yearTurn} dragonAwake={canFightDragon(board.activePlayer)} />
           </>
         ) : (
           <>

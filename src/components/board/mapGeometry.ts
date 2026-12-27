@@ -4,14 +4,41 @@ import { lairBlock, type BoardMap } from '../../game/mapgen/generateMap';
 export const CELL_CQI = 25;
 /** Matches .board-generated .tile's own box (1.875x the classic 14.8cqi). */
 export const TILE_CQI = 27.75;
-/** Scenery-only columns drawn on each side of a map, so its roads clear the overlay buttons. */
-export const MAP_MARGIN_COLS = 1;
-
-/** Columns drawn, margins included. */
-export const drawnCols = (map: BoardMap): number => map.cols + 2 * MAP_MARGIN_COLS;
+// Oblique projection in cell units. Ground art is transformed once around its
+// centre. Upright sprites and hit targets use the same matrix at their feet.
+export const PITCH = 0.7;
+export const SHEAR = -0.32;
+export const BORDER_ROWS = 2;
+const BORDER_COLS = 2;
+export const drawnRows = (map: BoardMap) => map.rows + 2 * BORDER_ROWS;
+export const drawnCols = (map: BoardMap) => map.cols + 2 * BORDER_COLS;
+// Overscan the ground alone to cover the triangles left by the shear.
+export const groundMargin = (map: BoardMap) =>
+  BORDER_COLS + Math.ceil((Math.abs(SHEAR) * drawnRows(map)) / 2);
 
 export function layerSizeCqi(map: BoardMap): { w: number; h: number } {
-  return { w: drawnCols(map) * CELL_CQI, h: map.rows * CELL_CQI };
+  return { w: drawnCols(map) * CELL_CQI, h: drawnRows(map) * CELL_CQI * PITCH };
+}
+
+export function project(map: BoardMap, x: number, y: number) {
+  return cqiToPct(
+    map,
+    (x + BORDER_COLS + SHEAR * (y - map.rows / 2)) * CELL_CQI,
+    (y + BORDER_ROWS) * CELL_CQI * PITCH
+  );
+}
+
+export const depth = (y: number) => Math.round((y + BORDER_ROWS) * 100);
+
+export function cliffGeometry(map: BoardMap) {
+  const { x, y, w, h } = dragonLair(map);
+  const centre = project(map, x + w / 2, y + h / 2);
+  // Leave clearance for titles and roads immediately north of the peak.
+  const width = w * CELL_CQI * 0.88;
+  const height = width * 1.5;
+  // Raise the summit while keeping the foot inside its reserved footprint.
+  const rise = cqiToPct(map, 0, (height - h * CELL_CQI * PITCH) * 0.36).y;
+  return { x: centre.x, y: centre.y - rise, width, height, zIndex: depth(y + h - 0.5) };
 }
 
 /** A cqi offset as a percentage of the map layer, per axis. */
@@ -21,10 +48,14 @@ export function cqiToPct(map: BoardMap, dx: number, dy: number): { x: number; y:
 }
 
 /** Top-left of a slot's tile box, in % of the map layer -- same convention as the classic map.json. */
-export function slotPosition(map: BoardMap, slot: number): { x: number; y: number; textPos: string | null } {
+export function slotPosition(
+  map: BoardMap,
+  slot: number
+): { x: number; y: number; textPos: string | null } {
   const { x, y } = map.slots[slot];
-  const pct = cqiToPct(map, (x + MAP_MARGIN_COLS + 0.5) * CELL_CQI - TILE_CQI / 2, (y + 0.5) * CELL_CQI - TILE_CQI / 2);
-  return { x: pct.x, y: pct.y, textPos: null };
+  const center = project(map, x + 0.5, y + 0.5);
+  const half = cqiToPct(map, TILE_CQI / 2, TILE_CQI / 2);
+  return { x: center.x - half.x, y: center.y - half.y, textPos: null };
 }
 
 /** The scenery cell nearest the middle of the map -- the lair on maps saved before the 2x3 lair block existed. */

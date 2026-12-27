@@ -1,8 +1,16 @@
 import React from 'react';
 import type { BoardMap } from '../../game/mapgen/generateMap';
 import { piecesFor } from '../../game/mapgen/roads';
-import { dragonLair, drawnCols, MAP_MARGIN_COLS } from './mapGeometry';
-import { Ground, Bridges } from './LandscapeArt';
+import {
+  cliffGeometry,
+  drawnRows,
+  groundMargin,
+  CELL_CQI,
+  SHEAR,
+  PITCH,
+  BORDER_ROWS,
+} from './mapGeometry';
+import { Ground, Bridges, Scenery } from './LandscapeArt';
 import { landscape, cellRandom } from './landscape';
 
 const SCENERY_DIR = 'assets/scenery';
@@ -10,8 +18,6 @@ const SCENERY_DIR = 'assets/scenery';
 const SEASONS = ['winter', 'spring', 'summer', 'autumn'];
 // Road images are 380px with the cell in their middle 270px; the ends overlap the neighbours.
 const ROAD_SCALE = 380 / 270;
-// The cliff art covers exactly 2x3 cells.
-const CLIFF_RATIO = 3 / 2;
 
 /** A generated board: painted terrain with a river, the dragon's cliff (the dragon on it once the player on turn
  * can fight it), road images and bridges over them. */
@@ -21,57 +27,66 @@ const RoadMapView: React.FC<{ map: BoardMap; yearTurn: number; dragonAwake: bool
   dragonAwake,
 }) => {
   const season = SEASONS[(yearTurn - 1) % SEASONS.length];
-  const lair = dragonLair(map);
+  const cliff = cliffGeometry(map);
   const terrain = React.useMemo(() => landscape(map), [map]);
   const { salt } = terrain;
-  const props = { terrain, width: drawnCols(map), height: map.rows, season };
-  const cellW = 100 / drawnCols(map);
-  const left = (x: number) => `${(x + MAP_MARGIN_COLS) * cellW}%`;
-  const cellH = 100 / map.rows;
-  // As wide as the lair: a one-cell lair (older maps) shrinks the cliff to one column.
-  const cliffW = lair.w;
-  const cliffH = cliffW * CLIFF_RATIO;
+  const margin = groundMargin(map);
+  const width = map.cols + 2 * margin;
+  const height = drawnRows(map);
+  const props = { terrain, width, height, margin, season };
+  const cellW = 100 / width;
+  const cellH = 100 / height;
 
   return (
-    <div className="map-squares" data-season={season} aria-hidden>
-      <Ground {...props} />
+    <div className="map-landscape" data-season={season} aria-hidden>
+      <div
+        className="map-squares"
+        style={{
+          width: width * CELL_CQI + 'cqi',
+          height: height * CELL_CQI + 'cqi',
+          transform: `translate(-50%, -50%) matrix(1,0,${SHEAR},${PITCH},0,0)`,
+        }}
+      >
+        <Ground {...props} />
+        {map.cells.map((mask, i) => {
+          const pieces = mask ? piecesFor(mask) : [];
+          if (!pieces.length) return null;
+          const piece = pieces[Math.floor(cellRandom(i, salt + 1) * pieces.length)];
+          const x = i % map.cols;
+          const y = Math.floor(i / map.cols);
+          return (
+            <img
+              key={`r${i}`}
+              className="map-road"
+              src={`assets/roads/${piece.image}.png`}
+              alt=""
+              draggable={false}
+              style={{
+                left: (x + margin + 0.5 - ROAD_SCALE / 2) * cellW + '%',
+                top: `${(y + BORDER_ROWS + 0.5 - ROAD_SCALE / 2) * cellH}%`,
+                width: `${ROAD_SCALE * cellW}%`,
+                height: `${ROAD_SCALE * cellH}%`,
+                transform: `rotate(${piece.quarterTurns * 90}deg)${piece.mirror ? ' scaleX(-1)' : ''}`,
+              }}
+            />
+          );
+        })}
+        <Bridges {...props} />
+      </div>
+      <Scenery terrain={terrain} map={map} />
       <img
         className="map-cliff"
         src={`${SCENERY_DIR}/${dragonAwake ? 'cliff_dragon' : 'cliff'}.png`}
         alt=""
         draggable={false}
         style={{
-          left: left(lair.x),
-          top: `${(lair.y + lair.h / 2 - cliffH / 2) * cellH}%`,
-          width: `${cliffW * cellW}%`,
-          height: `${cliffH * cellH}%`,
+          left: cliff.x + '%',
+          top: cliff.y + '%',
+          width: cliff.width + 'cqi',
+          height: cliff.height + 'cqi',
+          zIndex: cliff.zIndex,
         }}
       />
-
-      {map.cells.map((mask, i) => {
-        const pieces = mask ? piecesFor(mask) : [];
-        if (!pieces.length) return null;
-        const piece = pieces[Math.floor(cellRandom(i, salt + 1) * pieces.length)];
-        const x = i % map.cols;
-        const y = Math.floor(i / map.cols);
-        return (
-          <img
-            key={`r${i}`}
-            className="map-road"
-            src={`assets/roads/${piece.image}.png`}
-            alt=""
-            draggable={false}
-            style={{
-              left: left(x + 0.5 - ROAD_SCALE / 2),
-              top: `${(y + 0.5 - ROAD_SCALE / 2) * cellH}%`,
-              width: `${ROAD_SCALE * cellW}%`,
-              height: `${ROAD_SCALE * cellH}%`,
-              transform: `rotate(${piece.quarterTurns * 90}deg)${piece.mirror ? ' scaleX(-1)' : ''}`,
-            }}
-          />
-        );
-      })}
-      <Bridges {...props} />
     </div>
   );
 };

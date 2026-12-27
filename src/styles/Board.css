@@ -135,9 +135,13 @@
 }
 
 /* Generated board (RoadMap.tsx): continuous terrain and road layers, under every other layer. */
+.map-landscape {
+  pointer-events: none;
+}
 .map-squares {
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 50%;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
@@ -641,21 +645,26 @@
 }
 .map-grove {
   position: absolute;
+  translate: -50% -64%;
+}
+.grove-art {
+  position: absolute;
+  inset: 0;
   background: url(/assets/scenery/highlands.webp) no-repeat;
   background-size: 200% 200%;
   transition: filter 1s;
 }
-.map-squares[data-season='winter'] .map-grove {
+.map-landscape[data-season='winter'] .grove-art {
   filter: saturate(0.46) brightness(1.25) drop-shadow(0 -2px 1px white);
 }
-.map-squares[data-season='spring'] .grove-2 {
+.map-landscape[data-season='spring'] .grove-2 .grove-art {
   filter: brightness(1.09);
 }
-.map-squares[data-season='autumn'] .grove-2 {
+.map-landscape[data-season='autumn'] .grove-2 .grove-art {
   filter: hue-rotate(-59deg) saturate(1.5);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .map-squares:not([data-season='winter']) .map-current {
+  .map-landscape:not([data-season='winter']) .map-current {
     animation: map-flow 5s linear infinite;
   }
 }
@@ -722,7 +731,7 @@
   .map-sails {
     animation: none;
   }
-  .map-grove {
+  .grove-art {
     transition: none;
   }
 }
@@ -742,13 +751,13 @@
   background-image: url(/assets/scenery/meadow.webp);
   opacity: 0;
 }
-.map-squares[data-season='winter'] .map-snowfield {
+.map-landscape[data-season='winter'] .map-snowfield {
   opacity: 1;
 }
-.map-squares[data-season='autumn'] .map-pasture {
+.map-landscape[data-season='autumn'] .map-pasture {
   filter: hue-rotate(-43deg) saturate(0.95);
 }
-.map-squares[data-season='spring'] .map-pasture {
+.map-landscape[data-season='spring'] .map-pasture {
   filter: brightness(1.05) hue-rotate(10deg);
 }
 .map-squares > canvas {
@@ -757,7 +766,7 @@
 .map-road {
   filter: saturate(0.76) brightness(1.16);
 }
-.map-squares[data-season='winter'] .map-road {
+.map-landscape[data-season='winter'] .map-road {
   filter: saturate(0.58) brightness(1.29);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -791,4 +800,102 @@
   .map-pasture {
     transition: none;
   }
+}
+
+/* The ground is oblique. Everything standing on it stays in screen space. */
+.map-cliff {
+  translate: -50% -50%;
+  filter: drop-shadow(1.5cqi 1.1cqi 0.62cqi #16213b62);
+}
+.map-grove::before,
+.board-generated .tile-sprite-container::before,
+.board-generated .layer-players .player-col::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 61% -9% 4% 1%;
+  background: radial-gradient(ellipse, #161d32a3, #26304454 45%, transparent 70%);
+  rotate: 8deg;
+}
+.map-grove::before {
+  inset: 60% -12% 2% 2%;
+}
+.board-generated .layer-players .player-col::before {
+  inset: 79% -14% -13%;
+}
+.board-generated .tile {
+  justify-content: center;
+  scale: 1;
+  pointer-events: none;
+}
+.board-generated .tile-content {
+  position: relative;
+  padding: 0;
+  width: 70%;
+  height: 65%;
+  translate: 0 -12%;
+  pointer-events: auto;
+}
+.board-generated .tile-sprite-container {
+  pointer-events: none;
+}
+.board-generated .tile-title {
+  position: absolute;
+  top: 86%;
+  z-index: 110;
+  margin: 0;
+  padding: 0 0.8cqi;
+  height: auto;
+  font-size: 2.45cqi;
+  line-height: 1.15;
+  white-space: nowrap;
+  opacity: 1;
+  background: #20150dcc;
+  box-shadow: 0 0.2cqi 0.35cqi #25190daa;
+  border-radius: 0.5cqi;
+}
+.board-generated .tile-sprite {
+  filter: drop-shadow(0.65cqi 0.65cqi 0.38cqi #1d203b80);
+  pointer-events: none;
+}
+.board-generated .tile-sprite-special:not(.tile-fogged) {
+  --sprite-size: 38cqi;
+}
+.board-generated .tile-fogged .tile-content {
+  translate: 0;
+}
+.board-generated .tile-fogged .tile-sprite {
+  transform: scale(0.44, 0.31);
+  border-radius: 50%;
+  box-shadow: 0 1.3cqi #574129, 0 2.1cqi #302519, 0 3.2cqi 1.3cqi #1c182790;
+  border: 0.6cqi solid #c0a76e;
+  box-sizing: border-box;
+  opacity: 1;
+}
+.board-generated .tile-fogged .tile-sprite-container::before {
+  display: none;
+}
+.board-generated .player-wrapper {
+  padding: 0;
+}
+.board-generated .player-image.current-player {
+  transform-origin: 50% 93%;
+  transform: scale(1.09);
+}
+.board-generated .route-end {
+  transform: scaleY(0.72);
+}
+.board-generated .route-dot {
+  box-shadow: 0 0 0 0.23cqi #ffefc1, 0 0.35cqi 0.55cqi #000b;
+}
+
+/* Broad sunlight over the tops of the hills, fading toward the foreground. */
+.board-generated::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(165deg, #fff4c328, transparent 38%, transparent 76%, #1816301a),
+    radial-gradient(ellipse at center, transparent 60%, #17233821);
 }

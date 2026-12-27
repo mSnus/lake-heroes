@@ -1,12 +1,13 @@
 import React from 'react';
 import { cellRandom, landscape } from './landscape';
-import { MAP_MARGIN_COLS } from './mapGeometry';
+import type { BoardMap } from '../../game/mapgen/generateMap';
+import { BORDER_ROWS, CELL_CQI, depth, project } from './mapGeometry';
 
 type Terrain = ReturnType<typeof landscape>;
-type Props = { terrain: Terrain; width: number; height: number; season: string };
+type Props = { terrain: Terrain; width: number; height: number; margin: number; season: string };
 
 // Paint once per season, independently of camera transforms, dice and player animation.
-export function Ground({ terrain, width, height, season }: Props) {
+export function Ground({ terrain, width, height, margin, season }: Props) {
   const ref = React.useRef<HTMLCanvasElement>(null);
   React.useEffect(() => {
     const canvas = ref.current!;
@@ -43,17 +44,17 @@ export function Ground({ terrain, width, height, season }: Props) {
     return () => {
       image.onload = null;
     };
-  }, [terrain, width, height, season]);
+  }, [terrain, width, height, margin, season]);
   const winter = season === 'winter';
   const d = React.useMemo(
     () =>
       terrain.course
         .map(
           ({ x, y }, i) =>
-            (i ? 'L' : 'M') + ((x + MAP_MARGIN_COLS) * 100).toFixed(2) + ' ' + y * 100
+            (i ? 'L' : 'M') + ((x + margin) * 100).toFixed(2) + ' ' + (y + BORDER_ROWS) * 100
         )
         .join(' '),
-    [terrain]
+    [terrain, margin]
   );
   return (
     <>
@@ -62,9 +63,11 @@ export function Ground({ terrain, width, height, season }: Props) {
       <canvas ref={ref} width={144 * width} height={144 * height} />
       <svg viewBox={`0 0 ${100 * width} ${100 * height}`} fill="none" strokeLinejoin="round">
         {[
+          [43, '#44301610'],
           [36, '#44301626'],
           [31, winter ? '#929cba' : '#7b723d'],
           [28, winter ? '#fafcff' : '#d7c587'],
+          [25, winter ? '#6d8399' : '#745434'],
           [23, '#316172'],
           [21, winter ? '#b4d7e5' : '#59c7be'],
           [15, winter ? '#90bdcf' : '#2f99a4'],
@@ -72,6 +75,8 @@ export function Ground({ terrain, width, height, season }: Props) {
         ].map(([w, c]) => (
           <path key={w} d={d} stroke={String(c)} strokeWidth={w} />
         ))}
+        <path d={d} transform="translate(-8 0)" stroke="#123046" opacity=".27" strokeWidth="6" />
+        <path d={d} transform="translate(9 0)" stroke="#e0fff3" opacity=".55" strokeWidth="1.6" />
         <path
           d={d}
           className="map-current"
@@ -86,8 +91,8 @@ export function Ground({ terrain, width, height, season }: Props) {
           return (
             <ellipse
               key={i}
-              cx={(x + MAP_MARGIN_COLS) * 100 + (i % 2 ? -1 : 1) * (11 + 4 * r)}
-              cy={y * 100}
+              cx={(x + margin) * 100 + (i % 2 ? -1 : 1) * (11 + 4 * r)}
+              cy={(y + BORDER_ROWS) * 100}
               rx={2.2 * r}
               ry={3.3 * r}
               fill={winter ? '#eeeaf4' : r > 0.83 ? '#9b966b' : '#676952'}
@@ -97,33 +102,51 @@ export function Ground({ terrain, width, height, season }: Props) {
           );
         })}
       </svg>
-      {terrain.scenery.map(({ x, y, size, kind, mirror }, i) => (
-        <span
-          key={i}
-          className={'map-grove grove-' + kind}
-          style={{
-            left: ((x + MAP_MARGIN_COLS - size / 2) * 100) / width + '%',
-            top: ((y - size / 2) * 100) / height + '%',
-            width: (size * 100) / width + '%',
-            height: (size * 100) / height + '%',
-            backgroundPosition: (kind % 2) * 100 + '% ' + (kind >> 1) * 100 + '%',
-            transform: mirror ? 'scaleX(-1)' : undefined,
-          }}
-        />
-      ))}
     </>
   );
 }
 
-export function Bridges({ terrain, width, height }: Props) {
+export function Scenery({ terrain, map }: { terrain: Terrain; map: BoardMap }) {
+  return (
+    <>
+      {terrain.scenery.map(({ x, y, size, kind, mirror }, i) => {
+        const pos = project(map, x, y);
+        return (
+          <span
+            key={i}
+            className={'map-grove grove-' + kind}
+            style={{
+              left: pos.x + '%',
+              top: pos.y + '%',
+              width: size * CELL_CQI + 'cqi',
+              height: size * CELL_CQI + 'cqi',
+              zIndex: depth(y),
+            }}
+          >
+            <span
+              className="grove-art"
+              style={{
+                backgroundPosition: (kind % 2) * 100 + '% ' + (kind >> 1) * 100 + '%',
+                scale: mirror ? '-1 1' : undefined,
+              }}
+            />
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
+export function Bridges({ terrain, width, height, margin }: Props) {
   return (
     <svg viewBox={`0 0 ${100 * width} ${100 * height}`}>
       {terrain.bridges.map(({ x, y, angle }, i) => (
         <g
           key={i}
-          transform={`translate(${(x + MAP_MARGIN_COLS) * 100} ${y * 100}) rotate(${angle}) scale(${angle ? 1.32 : 1} 1)`}
+          transform={`translate(${(x + margin) * 100} ${(y + BORDER_ROWS) * 100}) rotate(${angle}) scale(${angle ? 1.32 : 1} 1)`}
         >
-          <rect x="-19" y="-9" width="38" height="21" rx="3" fill="#36222180" />
+          <rect x="-18" y="-5" width="41" height="21" rx="3" fill="#191f3677" />
+          <rect x="-20" y="-9" width="40" height="21" rx="1" fill="#482c1d" />
           {Array.from({ length: 11 }, (_, n) => (
             <rect
               key={n}
@@ -136,12 +159,23 @@ export function Bridges({ terrain, width, height }: Props) {
               fill={['#c0844b', '#e2a565', '#ecb978'][n % 3]}
             />
           ))}
+          <path d="M-19 10h38" stroke="#a26432" strokeWidth="1.6" />
           {[-8, 8].map((v) => (
             <g key={v}>
               <rect x="-20" y={v - 2} width="40" height="3" fill="#975427" stroke="#552e18" />
               <path d={`M-20 ${v - 1.5}h40`} stroke="#ffe0a3" />
               {[-18, 0, 18].map((u) => (
-                <circle key={u} cx={u} cy={v - 1} r="2" fill="#ffd196" stroke="#60331b" />
+                <g key={u}>
+                  <rect
+                    x={u - 1.8}
+                    y={v - 4}
+                    width="3.6"
+                    height="5.8"
+                    fill="#7c421e"
+                    stroke="#4e2c1b"
+                  />
+                  <circle cx={u} cy={v - 4} r="2.1" fill="#ffd196" stroke="#60331b" />
+                </g>
               ))}
             </g>
           ))}
