@@ -170,6 +170,11 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
     return () => window.removeEventListener('focusActivePlayer', onFocus);
   }, []);
 
+  // A roll drops any manual pan, so the move starts centred on the player.
+  useEffect(() => {
+    if (rolling) setPanOffset({ x: 0, y: 0 });
+  }, [rolling]);
+
   // Zoom out on a turn change, pause at 1x, then zoom back in on whoever's
   // active now. Also plays once on mount (zooms in on the opening player).
   // Skipped when the new active player is already standing on the same tile
