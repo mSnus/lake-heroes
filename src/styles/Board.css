@@ -134,16 +134,14 @@
   height: 11.4cqi;
 }
 
-/* Generated board (RoadMap.tsx): one painted square per cell, under every other layer. */
+/* Generated board (RoadMap.tsx): continuous terrain and road layers, under every other layer. */
 .map-squares {
   position: absolute;
   inset: 0;
   z-index: 0;
-}
-
-.map-square {
-  position: absolute;
-  background-repeat: no-repeat;
+  overflow: hidden;
+  pointer-events: none;
+  background: #abc074;
 }
 
 .map-cliff,
@@ -631,5 +629,166 @@
 @media screen and (max-width: 768px) {
   .tile-title {
     height: 10px;
+  }
+}
+
+.map-squares > svg,
+.map-squares > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.map-grove {
+  position: absolute;
+  background: url(/assets/scenery/highlands.webp) no-repeat;
+  background-size: 200% 200%;
+  transition: filter 1s;
+}
+.map-squares[data-season='winter'] .map-grove {
+  filter: saturate(0.46) brightness(1.25) drop-shadow(0 -2px 1px white);
+}
+.map-squares[data-season='spring'] .grove-2 {
+  filter: brightness(1.09);
+}
+.map-squares[data-season='autumn'] .grove-2 {
+  filter: hue-rotate(-59deg) saturate(1.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-squares:not([data-season='winter']) .map-current {
+    animation: map-flow 5s linear infinite;
+  }
+}
+@keyframes map-flow {
+  to {
+    stroke-dashoffset: -60;
+  }
+}
+.map-sails {
+  width: 80%;
+  height: 80%;
+  left: 52.4%;
+  top: 36.4%;
+  position: absolute;
+  translate: -50% -50%;
+  animation: map-turn 8s linear infinite;
+  filter: drop-shadow(1px 2px 1px #37110077);
+}
+.map-sails b {
+  position: absolute;
+  width: 15%;
+  height: 50%;
+  bottom: 50%;
+  left: 42.5%;
+  background:
+    repeating-linear-gradient(0deg, #8b4c23 0 5%, transparent 5% 16%),
+    linear-gradient(90deg, #ebc486 44%, #985222 45% 55%, #ffe8ae 56%);
+  border: 1.5px solid #5b2b13;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    88% 82%,
+    60% 83%,
+    60% 100%,
+    38% 100%,
+    38% 82%,
+    0 82%
+  );
+  transform-origin: 50% 100%;
+}
+.map-sails b:nth-child(2) {
+  transform: rotate(90deg);
+}
+.map-sails b:nth-child(3) {
+  transform: rotate(180deg);
+}
+.map-sails b:nth-child(4) {
+  transform: rotate(270deg);
+}
+.map-sails:after {
+  content: '';
+  position: absolute;
+  inset: 44%;
+  border-radius: 50%;
+  background: radial-gradient(#945432 12%, #ffd268 20% 39%, #ac5b18 45%);
+  border: 1px solid #612709;
+}
+@keyframes map-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-sails {
+    animation: none;
+  }
+  .map-grove {
+    transition: none;
+  }
+}
+.map-pasture,
+.map-snowfield {
+  position: absolute;
+  inset: 0;
+  background: center/166% 166% no-repeat;
+  transition:
+    opacity 0.85s,
+    filter 0.85s;
+}
+.map-pasture {
+  background-image: url(/assets/scenery/grass.webp);
+}
+.map-snowfield {
+  background-image: url(/assets/scenery/meadow.webp);
+  opacity: 0;
+}
+.map-squares[data-season='winter'] .map-snowfield {
+  opacity: 1;
+}
+.map-squares[data-season='autumn'] .map-pasture {
+  filter: hue-rotate(-43deg) saturate(0.95);
+}
+.map-squares[data-season='spring'] .map-pasture {
+  filter: brightness(1.05) hue-rotate(10deg);
+}
+.map-squares > canvas {
+  opacity: 0.23;
+}
+.map-road {
+  filter: saturate(0.76) brightness(1.16);
+}
+.map-squares[data-season='winter'] .map-road {
+  filter: saturate(0.58) brightness(1.29);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-smoke:before,
+  .map-smoke:after {
+    content: '';
+    position: absolute;
+    left: 64%;
+    top: 9%;
+    width: 13%;
+    height: 13%;
+    background: radial-gradient(#fff9ee, transparent 70%);
+    animation: map-smoke 3s ease-out infinite;
+  }
+  .map-smoke:after {
+    animation-delay: -1.5s;
+  }
+}
+@keyframes map-smoke {
+  from {
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0.85;
+  }
+  to {
+    transform: translate(95%, -240%) scale(2.4);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-snowfield,
+  .map-pasture {
+    transition: none;
   }
 }

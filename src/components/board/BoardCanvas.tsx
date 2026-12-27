@@ -4,6 +4,7 @@ import groupsData from '../../settings/groups.json';
 
 import type { BoardMap } from '../../game/mapgen/generateMap';
 import { cqiToPct, dragonLair, layerSizeCqi, slotPosition, CELL_CQI, MAP_MARGIN_COLS, TILE_CQI } from './mapGeometry';
+import { paintedTile } from './paintedTiles';
 import { RoadMap } from './RoadMap';
 import { currentYearTurn } from '../../game/year';
 import { getTilePosition, isMobileLayout, parseTileName } from './common';
@@ -92,6 +93,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
 
   // Generated road map, or undefined for a save from the classic painted board.
   const map = board.map;
+  const yearTurn = map ? currentYearTurn(board) : 1;
   const posOf = (slot: number) => (map ? slotPosition(map, slot) : getTilePosition(slot));
 
   const [imageReady, setImageReady] = React.useState(false);
@@ -472,6 +474,8 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
     };
 
     const isFogged = tile.fogged();
+    const painted = map && !isFogged ? paintedTile(tile.spriteImage, yearTurn) : undefined;
+    const sails = painted && tile.spriteImage === 'assets/sprites/windmill.png' && (yearTurn - 1) % 4 !== 0;
     const isOnFire = tile.isOnFire(board.round);
     const ownedClass = tile.isOwned() ? 'tile-sprite-owned' : 'tile-sprite-unowned';
 
@@ -546,13 +550,22 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
                         style={
                           isFogged
                             ? undefined
-                            : {
+                            : painted ?? {
                                 backgroundImage: `url(${tile.spriteImage})`,
                                 backgroundSize: 'cover',
                                 backgroundPosition: 'center',
                               }
                         }
-                      ></div>
+                      >
+                        {sails && (
+                          <span className="map-sails" aria-hidden>
+                            <b /><b /><b /><b />
+                          </span>
+                        )}
+                        {painted && tile.spriteImage === 'assets/sprites/tavern.png' && (
+                          <span className="map-smoke" aria-hidden />
+                        )}
+                      </div>
                       {tile.isOwned() && !isFogged && (
                         <div
                           className="tile-walls"
@@ -779,7 +792,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
               style={lairStyle(map)}
               onClick={() => challengeDragonFromBoard(board, updateGameState)}
             />
-            <RoadMap map={map} yearTurn={currentYearTurn(board)} dragonAwake={canFightDragon(board.activePlayer)} />
+            <RoadMap map={map} yearTurn={yearTurn} dragonAwake={canFightDragon(board.activePlayer)} />
           </>
         ) : (
           <>
