@@ -22,6 +22,9 @@ export interface RemoteMove {
 }
 
 let current: RemoteMove | null = null;
+let generation = 0;
+let replaying = false;
+let retireThrough = -1;
 const listeners = new Set<() => void>();
 
 function emit(): void {
@@ -40,6 +43,13 @@ export function setRemoteMove(seat: number, position: number, seq: number): void
 /** Retire the remote move override once the applied state already contains
  * it -- not cleared on every pull, same reasoning as retireLiveBanner. */
 export function retireRemoteMove(eventsThrough: number): void {
+  // The same poll can deliver both the path and its final snapshot. Keep the
+  // visual override until the last step lands, then release it to the board.
+  if (replaying) {
+    retireThrough = Math.max(retireThrough, eventsThrough);
+    return;
+  }
+
   if (current === null || current.seq > eventsThrough) return;
   current = null;
   emit();
@@ -47,6 +57,9 @@ export function retireRemoteMove(eventsThrough: number): void {
 
 /** Leaving the game, or starting a new one. */
 export function resetRemoteMove(): void {
+  generation++;
+  replaying = false;
+  retireThrough = -1;
   current = null;
   emit();
 }
@@ -71,13 +84,17 @@ export function useRemoteMove(): RemoteMove | null {
  * arriving mid-replay of an older one): starting a new one bumps it, and an
  * in-flight older loop notices and stops rather than fighting over the
  * store. */
-let generation = 0;
-
 export async function replayRemoteMoves(steps: RemoteMove[]): Promise<void> {
   const myGeneration = ++generation;
+  replaying = true;
+  retireThrough = -1;
   for (const step of steps) {
     if (myGeneration !== generation) return;
     setRemoteMove(step.seat, step.position, step.seq);
     await new Promise((res) => setTimeout(res, MOVE_STEP_MS));
   }
+
+  if (myGeneration !== generation) return;
+  replaying = false;
+  if (retireThrough >= 0) retireRemoteMove(retireThrough);
 }

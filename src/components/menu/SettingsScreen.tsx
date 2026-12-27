@@ -93,6 +93,20 @@ const SettingsScreen: React.FC = () => {
         </div>
 
         <div className="settings-field">
+          <label htmlFor="hero-motion">{t('settingsScreen.heroMotion')}</label>
+          <select
+            id="hero-motion"
+            className="settings-language-select"
+            value={settings.heroMotion}
+            onChange={(e) => setSettings({ heroMotion: e.target.value as typeof settings.heroMotion })}
+          >
+            <option value="system">{t('settingsScreen.motionSystem')}</option>
+            <option value="on">{t('settingsScreen.motionOn')}</option>
+            <option value="off">{t('settingsScreen.motionOff')}</option>
+          </select>
+        </div>
+
+        <div className="settings-field">
           <label className="settings-toggle-label">
             <input
               type="checkbox"

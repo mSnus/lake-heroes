@@ -38,23 +38,56 @@
 }
 
 /* Move the hit target and contact shadow with the animated token. */
-.board-generated .layer-players .map-hero-anchor {
+.layer-players .map-hero-anchor {
   pointer-events: none;
+}
+.map-hero-anchor:has(.map-hero[data-moving]) {
+  z-index: 4;
 }
 .map-hero {
   pointer-events: auto;
   cursor: pointer;
 }
+.map-hero[data-moving] {
+  will-change: transform;
+}
 .map-hero .player-image {
+  transform-origin: 50% 93%;
+  scale: var(--facing, 1) 1;
   display: block;
   background-size: 400% 400%;
   background-repeat: no-repeat;
   filter: drop-shadow(0.25cqi 0.4cqi 0.22cqi #20160ecd);
 }
+.map-hero .player-image[data-mounted] {
+  background-position: 0% 66.66667%;
+}
 .map-hero .current-player {
   filter: drop-shadow(0 0 0.32cqi #fffbc9) drop-shadow(0 0 0.75cqi #ffc800);
 }
-.map-hero-grouped .player-image {
+.board-generated .map-hero-grouped .player-image {
   width: 13cqi;
   min-height: 13cqi;
+}
+
+/* Only the active player idles. Keep the feet pinned to the contact shadow. */
+.map-hero[data-idle]:not([data-moving]) .player-image {
+  animation: hero-breathe 2.4s ease-in-out infinite;
+}
+.map-hero[data-idle='mounted']:not([data-moving]) .player-image {
+  animation: hero-paw 3.6s steps(1, end) infinite;
+}
+@keyframes hero-breathe {
+  50% {
+    scale: var(--facing, 1) 1.035;
+  }
+}
+@keyframes hero-paw {
+  0%,
+  74% {
+    background-position: 0% 66.66667%;
+  }
+  61% {
+    background-position: 33.33333% 66.66667%;
+  }
 }

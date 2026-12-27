@@ -16,6 +16,7 @@ export interface AppSettings {
    * No effect by itself when doNotDisplayBattles is off. */
   onlyAiBattles: boolean;
   mapAutoZoom: boolean;
+  heroMotion: 'system' | 'on' | 'off';
   /** Fog of war: tiles start undiscovered (Tile.fog) until a player lands
    * on them. Disabling this reveals every tile from the start of a new
    * game. Unrelated to the fog screen-transition wipe (transitionStore.ts). */
@@ -32,6 +33,7 @@ export const SETTINGS_DEFAULTS: AppSettings = {
   doNotDisplayBattles: false,
   onlyAiBattles: false,
   mapAutoZoom: true,
+  heroMotion: 'system',
   disableFogOfWar: false,
   logMode: 'detailed',
 };
@@ -45,6 +47,7 @@ function sanitize(raw: Partial<AppSettings> | null | undefined): AppSettings {
     doNotDisplayBattles: !!merged.doNotDisplayBattles,
     onlyAiBattles: !!merged.onlyAiBattles,
     mapAutoZoom: !!merged.mapAutoZoom,
+    heroMotion: merged.heroMotion === 'on' || merged.heroMotion === 'off' ? merged.heroMotion : 'system',
     disableFogOfWar: !!merged.disableFogOfWar,
     logMode: merged.logMode === 'summary' ? 'summary' : 'detailed',
   };

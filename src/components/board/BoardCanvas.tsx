@@ -14,7 +14,7 @@ import { useModal } from '../../utils/diceStore';
 import { isLocalTurn } from '../../game/seats';
 import '../../styles/Board.css';
 import '../../styles/BoardUnits.css';
-import { MapHero } from './MapHero';
+import { MapHero, useHeroMotion } from './MapHero';
 import { getPlayerImageSrc, playerColorKey } from '../../game/PlayerOptions';
 import { gameEvent } from '../../utils/events';
 import { sayLocal } from '../../utils/say';
@@ -183,10 +183,13 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
   // as the previous one — there's nowhere new to pan to, so zooming out and
   // straight back in would just be a pointless flicker.
   const activePlayerId = board.activePlayer.id;
+  // A replay can arrive before or after the turn snapshot. Follow the visible step.
+  const cameraSlot = remoteMove?.position ?? board.activePlayer.position;
   const lastZoomPositionRef = React.useRef<number | null>(null);
 
   // "Use map auto-zoom" (Settings screen): off leaves the camera zoomed out.
-  const mapAutoZoom = useSettings().mapAutoZoom;
+  const { mapAutoZoom, heroMotion } = useSettings();
+  const animateHeroes = useHeroMotion(heroMotion);
   const ZOOM_MAX_LEVEL = mapAutoZoom ? maxZoom : 0;
 
   useEffect(() => {
@@ -233,7 +236,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
     const m = measure();
     if (!scale || !m) return null;
 
-    const activePos = posOf(board.activePlayer.position);
+    const activePos = posOf(cameraSlot);
     // A generated map centres on the tile itself rather than its top-left corner.
     const half = map ? cqiToPct(map, TILE_CQI / 2, TILE_CQI / 2) : { x: 0, y: 0 };
     const localX = ((activePos.x + half.x) / 100) * m.layerW;
@@ -271,7 +274,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
   const zoomTransform = React.useMemo(() => {
     const v = view();
     return v ? `translate(${v.tx}px, ${v.ty}px) scale(${v.s})` : 'none';
-  }, [zoomLevel, board.activePlayer.position, resizeTick, mapReady, panOffset, zoomScale, map]);
+  }, [zoomLevel, cameraSlot, resizeTick, mapReady, panOffset, zoomScale, map]);
   const layerScale = view()?.s ?? 1;
 
   // Steps to another fixed level, keeping the board point under (clientX, clientY) in place.
@@ -662,7 +665,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
     return (
       <div
         key={`player-${i}`}
-        className={map ? 'player-wrapper map-hero-anchor' : 'player-wrapper'}
+        className="player-wrapper map-hero-anchor"
         style={{
           top,
           left,
@@ -680,27 +683,17 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
           gameEvent('displayPlayer', player);
         }}
       >
-        {map ? (
-          <MapHero
-            map={map}
-            links={board.links}
-            slot={displayPosition(player)}
-            top={top}
-            left={left}
-            color={playerColorKey(player.image)}
-            knight={player.isKnight}
-            current={current}
-            grouped={grouped}
-          />
-        ) : (
-          <div className="player-col">
-            <img
-              className={'player-image' + (current ? ' current-player' : '')}
-              src={getPlayerImageSrc(player.image, player.isKnight)}
-              alt={player.image}
-            />
-          </div>
-        )}
+        <MapHero
+          links={board.links}
+          slot={displayPosition(player)}
+          top={top}
+          left={left}
+          color={playerColorKey(player.image)}
+          knight={player.isKnight}
+          current={current}
+          grouped={grouped}
+          animate={animateHeroes}
+        />
       </div>
     );
   };
