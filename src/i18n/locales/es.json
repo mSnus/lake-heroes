@@ -666,6 +666,7 @@
     "attacksYou": "¡El Dragón se abalanza y te ataca!",
     "attackedNothingToBurn": "¡{playerName} es atacado por el dragón, pero no tiene nada que quemar!",
     "burnsYourTile": "¡El Dragón quema tu {tileName}, torre perdida!",
+    "burnsYourTileDown": "¡El Dragón reduce a cenizas tu {tileName}!",
     "tileDestroyed": "¡El {tileName} de {playerName} fue destruido por el Dragón!",
     "tileDamaged": "¡El {tileName} de {playerName} fue dañado por el Dragón (ahora nivel {level})!",
     "narrateSoarsOverhead": "Un enorme dragón negro vuela sobre {playerName} y sigue su camino"

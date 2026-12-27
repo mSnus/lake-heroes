@@ -81,6 +81,7 @@ import StatsScreen from './components/menu/StatsScreen';
 import { tJsx } from './i18n/tJsx';
 import { totalWealth } from './game/wealth';
 import { currentYear } from './game/yearCore';
+import { escapeHtml } from './utils/html';
 
 /** Most recent game-log entries kept (and persisted). A full game produces
  * thousands of messages, which would eventually blow localStorage's quota. */
@@ -398,7 +399,7 @@ function App() {
                 );
                 break;
               case 'dragon-attack':
-                showDragonAttackScreen(savedScreen.message ?? '', () =>
+                showDragonAttackScreen(savedScreen.htmlMessage ?? escapeHtml(savedScreen.message ?? ''), () =>
                   gameEvent('showDice', null)
                 );
                 break;

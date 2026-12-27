@@ -229,11 +229,12 @@ export function showDragonSkyScreen(
   });
 }
 
+// `message` is HTML: the burned tile's name comes in its group colour.
 export function showDragonAttackScreen(message: string, onContinue: () => void): void {
   showScreenWithFog({
     screenType: 'dragon-attack',
     background: 'assets/screens/dragon-attack.jpg',
-    message,
+    htmlMessage: message,
     buttons: [
       {
         label: t('common.continue'),

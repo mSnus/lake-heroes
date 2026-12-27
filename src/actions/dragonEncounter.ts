@@ -22,7 +22,7 @@ import { isHeadlessRun } from '../utils/headlessStore';
 import { shouldChallengeDragon } from '../ai/decisions';
 import { announce } from '../utils/announce';
 import { t } from '../i18n';
-import { playerSpanHtml } from '../utils/html';
+import { escapeHtml, playerSpanHtml } from '../utils/html';
 import { noteTurnEvent } from '../game/turnSummary';
 
 const ENCOUNTER_CHANCE = 1 / 12;
@@ -174,7 +174,7 @@ function handleWeakPlayerAttack(
     });
     say(savedMessage, 'success');
     updateGameState(board);
-    showDragonAttackScreen(savedMessage, onContinue);
+    showDragonAttackScreen(escapeHtml(savedMessage), onContinue);
     return;
   }
 
@@ -197,19 +197,21 @@ function handleWeakPlayerAttack(
   // a stale/invalid ownedTiles index (a tile gone, or no longer this
   // player's).
   if (mostExpensiveIdx === null) {
-    message = t('dragonEncounter.attacksYou');
+    message = escapeHtml(t('dragonEncounter.attacksYou'));
     say(t('dragonEncounter.attackedNothingToBurn', { playerName: player.name }), 'error');
   } else {
     const tile = board.tiles[mostExpensiveIdx];
     const tileName = tile.name;
-    message = t('dragonEncounter.burnsYourTile', { tileName });
+    const tileSpan = playerSpanHtml(tileName, tile.groupColor);
 
     if (tile.level === 1) {
+      message = t('dragonEncounter.burnsYourTileDown', { tileName: tileSpan });
       // Nothing left to downgrade: the tile burns down to wilderness, same
       // as a raze -- its own garrison dies with it.
       razeTile(board, tile);
       say(t('dragonEncounter.tileDestroyed', { playerName: player.name, tileName }), 'error');
     } else {
+      message = t('dragonEncounter.burnsYourTile', { tileName: tileSpan });
       // Half the garrison burns with the level. Set while the tile is still
       // owned, so the setter splits the loss across militia and riders.
       tile.garrison = Math.floor(tile.garrison / 2);

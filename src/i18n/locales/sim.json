@@ -634,6 +634,7 @@
     "attacksYou": "The Dragon swoops down and attacks you!",
     "attackedNothingToBurn": "{playerName} is attacked by the dragon, but has nothing to burn.",
     "burnsYourTile": "Dragon burns your {tileName}!",
+    "burnsYourTileDown": "Dragon burns your {tileName} to the ground!",
     "tileDestroyed": "{playerName}'s {tileName} was destroyed by the Dragon!",
     "tileDamaged": "{playerName}'s {tileName} was damaged by the Dragon (now level {level})!",
     "narrateSoarsOverhead": "A massive black dragon soars over {playerName}, then flies on"
