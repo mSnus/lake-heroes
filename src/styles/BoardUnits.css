@@ -1,0 +1,60 @@
+/* Each row is a transparent ring. Split through the empty courtyard so the
+   near wall and side towers overlap the building, but the far wall does not. */
+.map-fort {
+  --wall-row: 0%;
+  position: absolute;
+  width: 116%;
+  height: 68%;
+  top: 31%;
+  left: -8%;
+  pointer-events: none;
+}
+.map-fort[data-level='2'] {
+  --wall-row: 50%;
+}
+.map-fort[data-level='3'] {
+  --wall-row: 100%;
+}
+.map-fort::before,
+.map-fort::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url(/assets/scenery/forts.webp) center var(--wall-row) / 100% 300% no-repeat;
+}
+.map-fort::before {
+  z-index: 100;
+  clip-path: inset(0 15% 58% 15%);
+}
+.map-fort::after {
+  z-index: 102;
+  clip-path: polygon(0 0, 15% 0, 15% 42%, 85% 42%, 85% 0, 100% 0, 100% 100%, 0 100%);
+}
+.board-generated .tile-fortified .tile-sprite {
+  --sprite-scale: 42%;
+}
+.board-generated .tile-fortified .tile-title {
+  top: 100%;
+}
+
+/* Move the hit target and contact shadow with the animated token. */
+.board-generated .layer-players .map-hero-anchor {
+  pointer-events: none;
+}
+.map-hero {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.map-hero .player-image {
+  display: block;
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0.25cqi 0.4cqi 0.22cqi #20160ecd);
+}
+.map-hero .current-player {
+  filter: drop-shadow(0 0 0.32cqi #fffbc9) drop-shadow(0 0 0.75cqi #ffc800);
+}
+.map-hero-grouped .player-image {
+  width: 13cqi;
+  min-height: 13cqi;
+}

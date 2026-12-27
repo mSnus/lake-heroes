@@ -1,3 +1,4 @@
+import { MOVE_STEP_MS } from '../game/constants';
 import { useSyncExternalStore } from 'react';
 
 /**
@@ -61,10 +62,6 @@ export function useRemoteMove(): RemoteMove | null {
   );
 }
 
-/** Matches the per-tile delay rollAndMove's own step loop uses locally, so a
- * replayed hop reads at the same pace the acting player actually saw. */
-const REPLAY_STEP_MS = 300;
-
 /** A batch of move events can arrive well after they were sent (the observer
  * poll runs every few seconds, not live) -- replay them at the same per-tile
  * pace instead of snapping straight to the last one, so the token is seen to
@@ -81,6 +78,6 @@ export async function replayRemoteMoves(steps: RemoteMove[]): Promise<void> {
   for (const step of steps) {
     if (myGeneration !== generation) return;
     setRemoteMove(step.seat, step.position, step.seq);
-    await new Promise((res) => setTimeout(res, REPLAY_STEP_MS));
+    await new Promise((res) => setTimeout(res, MOVE_STEP_MS));
   }
 }

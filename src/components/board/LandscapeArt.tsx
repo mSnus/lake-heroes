@@ -6,6 +6,67 @@ import { BORDER_ROWS, CELL_CQI, depth, project } from './mapGeometry';
 type Terrain = ReturnType<typeof landscape>;
 type Props = { terrain: Terrain; width: number; height: number; margin: number; season: string };
 
+// Blend overlapping, randomly rotated pieces of the seasonal grass tile.
+// The opaque centres cover the whole board, so there is no exposed tile edge.
+function paintGrass(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  width: number,
+  height: number,
+  salt: number
+) {
+  const size = image.naturalHeight;
+  const patch = document.createElement('canvas');
+  patch.width = patch.height = size;
+  const brush = patch.getContext('2d');
+  if (!brush) return;
+  const fade = brush.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  fade.addColorStop(0.75, '#fff');
+  fade.addColorStop(1, 'transparent');
+  brush.drawImage(image, 5, 5, size - 10, size - 10, 0, 0, size, size);
+  brush.globalCompositeOperation = 'destination-in';
+  brush.fillStyle = fade;
+  brush.fillRect(0, 0, size, size);
+
+  for (let y = 0; y <= height; y++) {
+    for (let x = 0; x <= width; x++) {
+      const i = y * (width + 1) + x;
+      const radius = 1 + cellRandom(i, salt + 17) * 0.3;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(cellRandom(i, salt + 18) * 2 * Math.PI);
+      ctx.drawImage(patch, -radius, -radius, 2 * radius, 2 * radius);
+      ctx.restore();
+    }
+  }
+
+  // Fine upright strokes break up the grass at close zoom without repeating
+  // a pattern at tile boundaries. Paint under roads and water, never on snow.
+  ctx.save();
+  ctx.lineWidth = 0.009;
+  ctx.lineCap = 'round';
+  for (let i = 0; i < width * height * 8; i++) {
+    const x = cellRandom(i, salt + 20) * width;
+    const y = cellRandom(i, salt + 21) * height;
+    const h = 0.025 + cellRandom(i, salt + 22) * 0.037;
+    ctx.beginPath();
+    for (const lean of [-0.75, 0, 0.65]) {
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + h * lean, y - h * (1 - 0.45 * Math.abs(lean)));
+    }
+
+    ctx.strokeStyle = '#303d1a70';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + 0.009, y - 0.012);
+    ctx.lineTo(x + h * 0.46, y - h * 0.94);
+    ctx.strokeStyle = '#faffab85';
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
 // Paint once per season, independently of camera transforms, dice and player animation.
 export function Ground({ terrain, width, height, margin, season }: Props) {
   const ref = React.useRef<HTMLCanvasElement>(null);
@@ -17,16 +78,21 @@ export function Ground({ terrain, width, height, margin, season }: Props) {
     image.onload = () => {
       const unit = 144;
       ctx.setTransform(unit, 0, 0, unit, 0, 0);
-      // Mirror adjacent swatches so they share the exact same edge texels.
-      const size = image.naturalHeight;
-      for (let y = 0; y < height; y++)
-        for (let x = 0; x < width; x++) {
-          ctx.save();
-          ctx.translate(x + (x % 2), y + (y % 2));
-          ctx.scale(x % 2 ? -1 : 1, y % 2 ? -1 : 1);
-          ctx.drawImage(image, 5, 5, size - 10, size - 10, 0, 0, 1, 1);
-          ctx.restore();
-        }
+      ctx.clearRect(0, 0, width, height);
+      if (season !== 'winter') {
+        paintGrass(ctx, image, width, height, terrain.salt);
+      } else {
+        // Mirror adjacent swatches so they share the exact same edge texels.
+        const size = image.naturalHeight;
+        for (let y = 0; y < height; y++)
+          for (let x = 0; x < width; x++) {
+            ctx.save();
+            ctx.translate(x + (x % 2), y + (y % 2));
+            ctx.scale(x % 2 ? -1 : 1, y % 2 ? -1 : 1);
+            ctx.drawImage(image, 5, 5, size - 10, size - 10, 0, 0, 1, 1);
+            ctx.restore();
+          }
+      }
 
       // Broad washes soften repeated grass texture across cells.
       for (let i = 0; i < width * height; i++) {
@@ -60,7 +126,7 @@ export function Ground({ terrain, width, height, margin, season }: Props) {
     <>
       <div className="map-pasture" />
       <div className="map-snowfield" />
-      <canvas ref={ref} width={144 * width} height={144 * height} />
+      <canvas key={season} ref={ref} width={144 * width} height={144 * height} />
       <svg viewBox={`0 0 ${100 * width} ${100 * height}`} fill="none" strokeLinejoin="round">
         {[
           [43, '#44301610'],
@@ -77,14 +143,6 @@ export function Ground({ terrain, width, height, margin, season }: Props) {
         ))}
         <path d={d} transform="translate(-8 0)" stroke="#123046" opacity=".27" strokeWidth="6" />
         <path d={d} transform="translate(9 0)" stroke="#e0fff3" opacity=".55" strokeWidth="1.6" />
-        <path
-          d={d}
-          className="map-current"
-          stroke="#e2ffff"
-          strokeWidth="1.25"
-          strokeDasharray="9 16 2 7 4 22"
-          opacity=".8"
-        />
         {terrain.course.map(({ x, y }, i) => {
           const r = cellRandom(i, terrain.salt + 10);
           if (r < 0.66) return null;
@@ -126,7 +184,6 @@ export function Scenery({ terrain, map }: { terrain: Terrain; map: BoardMap }) {
             <span
               className="grove-art"
               style={{
-                backgroundPosition: (kind % 2) * 100 + '% ' + (kind >> 1) * 100 + '%',
                 scale: mirror ? '-1 1' : undefined,
               }}
             />

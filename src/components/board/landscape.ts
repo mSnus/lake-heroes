@@ -56,15 +56,17 @@ export function landscape(map: BoardMap) {
       const roll = cellRandom(i, salt + 2);
       if (roll < (margin ? 0.08 : 0.16)) continue;
       const bank = river && Math.abs(x + 0.5 - river.x) < 1;
-      const ridge = cellRandom(Math.floor((x + 1) / 2) + Math.floor(y / 2) * cols, salt + 8);
-      // Keep high peaks away from the playable row immediately behind them.
-      const behind = y > 0 && y <= rows && x >= 0 && x < cols && cells[(y - 1) * cols + x];
-      const peak = !bank && !behind && (ridge < 0.23 || y < -1);
-      const kind = peak ? 0 : roll < 0.29 ? 3 : ridge < 0.62 ? 1 : 2;
-      const size = (peak ? 1.1 : kind === 3 ? 0.48 : 0.69) + cellRandom(i, salt + 3) * 0.23;
-      const shift = bank ? Math.sign(x + 0.5 - river.x) * 0.15 : (roll - 0.5) * 0.22;
+      const woodland = cellRandom(Math.floor((x + 1) / 2) + Math.floor(y / 2) * cols, salt + 8);
+      // Low shrubs and meadow tufts leave open views between stands of trees.
+      const meadow = woodland < 0.23 || y < -1;
+      const kind = roll < (meadow ? 0.46 : 0.29) ? 3 : meadow ? 0 : woodland < 0.62 ? 1 : 2;
+      const size = (kind === 0 ? 0.53 : kind === 3 ? 0.42 : 0.69) + cellRandom(i, salt + 3) * 0.23;
+      const spread = kind === 0 || kind === 3 ? 0.5 : 0.22;
+      const shift = bank
+        ? Math.sign(x + 0.5 - river.x) * 0.15
+        : (cellRandom(i, salt + 19) - 0.5) * spread;
       const cx = x + 0.5 + shift;
-      const cy = y + 0.5 + (cellRandom(i, salt + 9) - 0.5) * 0.22;
+      const cy = y + 0.5 + (cellRandom(i, salt + 9) - 0.5) * spread;
       const screen = project(map, cx, cy);
       if (screen.x < -6 || screen.x > 106) continue;
       scenery.push({ x: cx, y: cy, kind, size, mirror: roll > 0.62 });

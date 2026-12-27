@@ -1,3 +1,4 @@
+export const MOVE_STEP_MS = 300; // Shared by local moves, online replay and board animation.
 export const MONEY_START = 500;
 export const UNITS_START = 12;
 export const MONEY_PASS_START = 200;

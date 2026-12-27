@@ -654,24 +654,31 @@
   background-size: 200% 200%;
   transition: filter 1s;
 }
+.grove-1 .grove-art {
+  background-position: 100% 0;
+}
+.grove-2 .grove-art {
+  background-position: 0 100%;
+}
+.grove-0 .grove-art,
+.grove-3 .grove-art,
+.map-landscape[data-season='autumn'] .grove-2 .grove-art {
+  background-image: url(/assets/scenery/undergrowth.webp);
+}
+.grove-3 .grove-art {
+  background-position: 100% 100%;
+}
+.map-landscape[data-season='autumn'] .grove-2:nth-child(odd) .grove-art {
+  background-position: 100% 0;
+}
+.map-landscape[data-season='autumn'] :is(.grove-0, .grove-3) .grove-art {
+  filter: hue-rotate(-25deg) saturate(0.82);
+}
 .map-landscape[data-season='winter'] .grove-art {
   filter: saturate(0.46) brightness(1.25) drop-shadow(0 -2px 1px white);
 }
 .map-landscape[data-season='spring'] .grove-2 .grove-art {
   filter: brightness(1.09);
-}
-.map-landscape[data-season='autumn'] .grove-2 .grove-art {
-  filter: hue-rotate(-59deg) saturate(1.5);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .map-landscape:not([data-season='winter']) .map-current {
-    animation: map-flow 5s linear infinite;
-  }
-}
-@keyframes map-flow {
-  to {
-    stroke-dashoffset: -60;
-  }
 }
 .map-sails {
   width: 80%;
@@ -761,6 +768,9 @@
   filter: brightness(1.05) hue-rotate(10deg);
 }
 .map-squares > canvas {
+  opacity: 0.81;
+}
+.map-landscape[data-season='winter'] .map-squares > canvas {
   opacity: 0.23;
 }
 .map-road {
@@ -819,6 +829,10 @@
 }
 .map-grove::before {
   inset: 60% -12% 2% 2%;
+}
+.map-landscape :is(.grove-0, .grove-3)::before {
+  inset: 69% -3% 6%;
+  opacity: 0.72;
 }
 .board-generated .layer-players .player-col::before {
   inset: 79% -14% -13%;

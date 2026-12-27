@@ -17,9 +17,13 @@ export const playerOptions: PlayerOption[] = [
   { colorName: 'Black', color: '#5a5a5a', lightColor: '#adadad', image: 'black' },
 ];
 
-export function getPlayerImageSrc(colorKey: string, isKnight: boolean): string {
+export function playerColorKey(colorKey: string): string {
   // Normalize legacy saved values (e.g. 'rider-blue.png') down to the bare color key.
-  const color = colorKey.replace(/\.png$/, '').replace(/^(rider|footman)-/, '');
+  return colorKey.replace(/\.png$/, '').replace(/^(rider|footman)-/, '');
+}
+
+export function getPlayerImageSrc(colorKey: string, isKnight: boolean): string {
+  const color = playerColorKey(colorKey);
   const type = isKnight ? 'rider' : 'footman';
   return `assets/figures/${type}-${color}.png`;
 }

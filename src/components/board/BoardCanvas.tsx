@@ -13,7 +13,9 @@ import { routeChoice, tapRouteEnd, useRouteChoiceVersion } from '../../utils/rou
 import { useModal } from '../../utils/diceStore';
 import { isLocalTurn } from '../../game/seats';
 import '../../styles/Board.css';
-import { getPlayerImageSrc } from '../../game/PlayerOptions';
+import '../../styles/BoardUnits.css';
+import { MapHero } from './MapHero';
+import { getPlayerImageSrc, playerColorKey } from '../../game/PlayerOptions';
 import { gameEvent } from '../../utils/events';
 import { sayLocal } from '../../utils/say';
 import { useRemoteMove } from '../../online/remoteMoveStore';
@@ -60,10 +62,10 @@ function clusterOffset(index: number, count: number, stepPct: number): { dx: num
   return { dx, dy };
 }
 
-// The classic anchor (11cqi, 12.5cqi on a 14.8cqi tile) scaled with the tile; 7cqi cluster step.
+// The classic anchor (11cqi, 12.5cqi on a 14.8cqi tile) scaled with the tile; 10cqi cluster step.
 function generatedIconOffset(map: BoardMap) {
   const anchor = cqiToPct(map, TILE_CQI * (11 / 14.8), TILE_CQI * (12.5 / 14.8));
-  return { anchorXPct: anchor.x, anchorYPct: anchor.y, clusterStepPct: cqiToPct(map, 7, 0).x };
+  return { anchorXPct: anchor.x, anchorYPct: anchor.y, clusterStepPct: cqiToPct(map, 10, 0).x };
 }
 
 /** Where the dragon lies on the cliff art, as a share of its height from the middle. */
@@ -487,6 +489,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
 
     const isFogged = tile.fogged();
     if (map && isFogged) tileClass += ' tile-fogged';
+    if (map && tile.isOwned() && !isFogged) tileClass += ' tile-fortified';
     const painted = map && !isFogged ? paintedTile(tile.spriteImage, yearTurn) : undefined;
     const sails = painted && tile.spriteImage === 'assets/sprites/windmill.png' && (yearTurn - 1) % 4 !== 0;
     const isOnFire = tile.isOnFire(board.round);
@@ -580,12 +583,14 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
                           <span className="map-smoke" aria-hidden />
                         )}
                       </div>
-                      {tile.isOwned() && !isFogged && (
+                      {tile.isOwned() && !isFogged && (map ? (
+                        <span className="map-fort" data-level={tile.level} aria-hidden />
+                      ) : (
                         <div
                           className="tile-walls"
                           style={{ backgroundImage: `url(assets/sprites/walls-l${tile.level}.png)` }}
                         />
-                      )}
+                      ))}
                     </div>
                   )}
                 </>
@@ -642,18 +647,22 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
     const { dx, dy } = clusterOffset(indexInCluster, sameTilePlayers.length, offset.clusterStepPct);
     const size = map && layerSizeCqi(map);
     const rowOffset = size ? dy * size.w / size.h : dy;
-    return { pos, top: pos.y + offset.anchorYPct + rowOffset + '%', left: pos.x + offset.anchorXPct + dx + '%' };
+    return {
+      pos, grouped: sameTilePlayers.length > 1,
+      top: pos.y + offset.anchorYPct + rowOffset + '%',
+      left: pos.x + offset.anchorXPct + dx + '%',
+    };
   };
 
   const renderPlayer = (player: any, i: number) => {
-    const { top, left } = playerAnchor(player, i);
-    const src = getPlayerImageSrc(player.image, player.isKnight);
+    const { top, left, grouped } = playerAnchor(player, i);
+    const current = player.id === board.activePlayer.id;
     const isPlayerIconEditSelected = mapEdit.active && mapEdit.target?.kind === 'player-icon';
 
     return (
       <div
         key={`player-${i}`}
-        className="player-wrapper"
+        className={map ? 'player-wrapper map-hero-anchor' : 'player-wrapper'}
         style={{
           top,
           left,
@@ -671,15 +680,27 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
           gameEvent('displayPlayer', player);
         }}
       >
-        <div className="player-col">
-          <img
-            className={
-              'player-image' + (player.name == board.activePlayer.name ? ' current-player' : '')
-            }
-            src={src}
-            alt={player.image}
+        {map ? (
+          <MapHero
+            map={map}
+            links={board.links}
+            slot={displayPosition(player)}
+            top={top}
+            left={left}
+            color={playerColorKey(player.image)}
+            knight={player.isKnight}
+            current={current}
+            grouped={grouped}
           />
-        </div>
+        ) : (
+          <div className="player-col">
+            <img
+              className={'player-image' + (current ? ' current-player' : '')}
+              src={getPlayerImageSrc(player.image, player.isKnight)}
+              alt={player.image}
+            />
+          </div>
+        )}
       </div>
     );
   };

@@ -1,3 +1,4 @@
+import { MOVE_STEP_MS } from '../game/constants';
 import { GameState } from '../game/GameState';
 import { rollDice } from '../game/Dice';
 import { handleTreasureBox } from './treasureBox';
@@ -83,7 +84,7 @@ export async function rollAndMove(
     player.lastPath = [player.position, ...route.path.slice(0, -1)];
     player.lastPathEnd = route.dest;
 
-    // Step-by-step move with 0.2s delay per tile
+    // Step-by-step move with one animation interval per tile
     for (let step = 1; step <= route.path.length; step++) {
       // The game was torn down (new game) while this loop was awaiting --
       // stop rather than keep mutating a board that nothing owns any more.
@@ -109,7 +110,7 @@ export async function rollAndMove(
       if (isHeadlessRun() && step === roll) recordSimTileVisit(board.tiles[nextPos].shortName);
 
       if (!isHeadlessRun()) {
-        await new Promise((res) => setTimeout(res, 300));
+        await new Promise((res) => setTimeout(res, MOVE_STEP_MS));
       }
     }
 
