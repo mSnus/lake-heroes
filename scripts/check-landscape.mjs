@@ -28,15 +28,27 @@ try {
   assert.match(paintedTile('assets/sprites/castle.png', 1).backgroundImage, /objects/);
   assert.match(paintedTile('assets/sprites/castle.png', 2).backgroundImage, /green/);
   assert.match(paintedTile('assets/sprites/water.png', 2).backgroundImage, /village/);
-  assert.equal(paintedTile('assets/sprites/portal.png', 2), undefined);
+  assert.equal(paintedTile('assets/sprites/unknown.png', 2), undefined);
   const { default: tiles } = await server.ssrLoadModule('/src/settings/tiles.json');
-  const frames = new Set();
-  for (const tile of tiles.filter((t) => t.isOwnable)) {
-    const style = paintedTile(tile.spriteImage, 3);
-    assert.ok(style, tile.id);
-    frames.add(style.backgroundImage + style.backgroundPosition);
+  // Road cells have no sprite. Every illustrated tile needs a unique frame.
+  const illustrated = tiles.filter((t) => t.spriteImage);
+  for (const turn of [1, 2, 3, 4]) {
+    const frames = new Set();
+    for (const tile of illustrated) {
+      const style = paintedTile(tile.spriteImage, turn);
+      assert.ok(style, tile.id);
+      frames.add(style.backgroundImage + style.backgroundPosition);
+    }
+    assert.equal(frames.size, illustrated.length);
   }
-  assert.equal(frames.size, tiles.filter((t) => t.isOwnable).length);
+  for (const name of ['prison', 'sphynx', 'portal', 'joker', 'ruins', 'stables']) {
+    const sprite = `assets/sprites/${name}.png`;
+    const winter = paintedTile(sprite, 1);
+    const summer = paintedTile(sprite, 3);
+    assert.match(summer.backgroundImage, /landmarks/);
+    assert.notEqual(winter.backgroundPosition, summer.backgroundPosition);
+    assert.deepEqual(paintedTile(sprite, 5), winter);
+  }
   let total = 0,
     diagonal = 0;
   for (const cols of [TWO_PLAYER_MAP_COLS, MAP_COLS]) {
