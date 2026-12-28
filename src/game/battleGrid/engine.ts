@@ -12,7 +12,7 @@ import {
   BOSS_TARGETS,
   TOWER_HP,
   TOWER_FIRE_ATTACKERS,
-  TOWER_FIRE_DAMAGE,
+  TOWER_FIRE_HIT_MULT,
   TOWER_DMG_MIN,
   TOWER_DMG_MAX,
   ABSORB_BASE,
@@ -714,6 +714,7 @@ function resolveCombat(
     if (attackers.length === 0) continue;
     // A critical hit kills regardless of remaining HP -- bump total up to at
     // least the target's current HP so the hp-= below always zeroes it out.
+    if (u.burning) total *= TOWER_FIRE_HIT_MULT;
     applyDamage(u.id, critical ? Math.max(total, u.hp) : total);
     // Soaked the whole volley -- purely cosmetic (see TurnEventType), flashes
     // 🛡️ on it in the battle replay.
@@ -923,17 +924,11 @@ export function resolveBrawlCombat(
   return { state: { ...state, units: alive, turn: state.turn + 1, status }, events };
 }
 
-/** Towers already on fire burn; a tower whose side has no other units left
- * catches fire from TOWER_FIRE_ATTACKERS enemies standing next to it. */
+/** A tower whose side has no other units left catches fire from
+ * TOWER_FIRE_ATTACKERS enemies standing next to it. */
 function burnTowers(living: GridUnit[], reserves: GridUnit[], events: TurnEvent[]) {
   for (const u of living) {
-    if (!isTower(u.kind) || u.hp <= 0) continue;
-    if (u.burning) {
-      u.hp -= TOWER_FIRE_DAMAGE;
-      events.push({ type: 'burn', unitId: u.id, side: u.side, kind: u.kind, damage: TOWER_FIRE_DAMAGE });
-      continue;
-    }
-
+    if (!isTower(u.kind) || u.hp <= 0 || u.burning) continue;
     const guarded =
       living.some((v) => v.side === u.side && v.hp > 0 && !isTower(v.kind)) || reserves.some((v) => v.side === u.side);
     const besiegers = living.filter((v) => v.side !== u.side && v.hp > 0 && unitDistance(u, v) === 1).length;

@@ -274,9 +274,10 @@ export const BOSS_TARGETS = 3;
 export const TOWER_HP = 100;
 export const TOWER_DMG_MIN = 6;
 export const TOWER_DMG_MAX = 12;
-// A tower left without a garrison catches fire once this many enemies stand next to it, then burns every round.
+// A tower left without a garrison catches fire once this many enemies stand next to it,
+// and from then on takes TOWER_FIRE_HIT_MULT times the damage of every hit.
 export const TOWER_FIRE_ATTACKERS = 3;
-export const TOWER_FIRE_DAMAGE = 20;
+export const TOWER_FIRE_HIT_MULT = 2;
 // Garrison militia one tower is worth: simulated 8-10.3 across levels 1-3 and garrisons 4-32.
 export const TOWER_POWER = 10;
 // Per-side cap on how many real militia/riders get their own grid unit —

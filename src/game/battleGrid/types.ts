@@ -40,7 +40,7 @@ export interface GridUnit {
    * the normal kind+getOverrides() lookup exactly as before. */
   dmgMin?: number;
   dmgMax?: number;
-  /** A tower set on fire (see TOWER_FIRE_ATTACKERS): loses TOWER_FIRE_DAMAGE every round until it falls. */
+  /** A tower set on fire (see TOWER_FIRE_ATTACKERS): takes TOWER_FIRE_HIT_MULT times the damage of every hit. */
   burning?: boolean;
 }
 
@@ -72,7 +72,7 @@ export interface GridBattleState {
 /** 'block' fires alongside 'defend' when that defence roll fully absorbed
  * the incoming attack (net damage 0) -- a purely cosmetic event, used only
  * to flash 🛡️ on the units that actually stopped a hit. */
-export type TurnEventType = 'move' | 'attack' | 'defend' | 'block' | 'skip' | 'death' | 'ignite' | 'burn';
+export type TurnEventType = 'move' | 'attack' | 'defend' | 'block' | 'skip' | 'death' | 'ignite';
 
 export interface TurnEvent {
   type: TurnEventType;

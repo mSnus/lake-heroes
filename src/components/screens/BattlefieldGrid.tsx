@@ -464,7 +464,7 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
 
     for (const e of lastEvents) if (e.type === 'block') outcomes.set(e.unitId, 'block');
     for (const e of lastEvents) {
-      if (e.type === 'ignite' || e.type === 'burn') outcomes.set(e.unitId, 'fire');
+      if (e.type === 'ignite') outcomes.set(e.unitId, 'fire');
     }
 
     for (const e of lastEvents) if (e.type === 'death') outcomes.set(e.unitId, 'death');
