@@ -5,6 +5,7 @@ import groupsData from '../../settings/groups.json';
 import type { BoardMap } from '../../game/mapgen/generateMap';
 import { cqiToPct, cliffGeometry, depth, layerSizeCqi, slotPosition, TILE_CQI } from './mapGeometry';
 import { paintedTile } from './paintedTiles';
+import { useLeaving } from './seasonFade';
 import { RoadMap } from './RoadMap';
 import { currentYearTurn } from '../../game/year';
 import { getTilePosition, isMobileLayout, parseTileName } from './common';
@@ -96,6 +97,8 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
   // Generated road map, or undefined for a save from the classic painted board.
   const map = board.map;
   const yearTurn = map ? currentYearTurn(board) : 1;
+  const [artTurn, setArtTurn] = React.useState(yearTurn);
+  const leavingTurn = useLeaving(artTurn);
   const posOf = (slot: number) => (map ? slotPosition(map, slot) : getTilePosition(slot));
 
   const [imageReady, setImageReady] = React.useState(false);
@@ -493,8 +496,11 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
     const isFogged = tile.fogged();
     if (map && isFogged) tileClass += ' tile-fogged';
     if (map && tile.isOwned() && !isFogged) tileClass += ' tile-fortified';
-    const painted = map && !isFogged ? paintedTile(tile.spriteImage, yearTurn) : undefined;
-    const sails = painted && tile.spriteImage === 'assets/sprites/windmill.png' && (yearTurn - 1) % 4 !== 0;
+    const painted = map && !isFogged ? paintedTile(tile.spriteImage, artTurn) : undefined;
+    const sailsIn = (turn: number) => tile.spriteImage === 'assets/sprites/windmill.png' && (turn - 1) % 4 !== 0;
+    const sails = painted && sailsIn(artTurn);
+    const leavingArt = painted && leavingTurn !== undefined ? paintedTile(tile.spriteImage, leavingTurn) : undefined;
+    const ghost = leavingArt && JSON.stringify(leavingArt) !== JSON.stringify(painted) ? leavingArt : undefined;
     const isOnFire = tile.isOnFire(board.round);
     const ownedClass = tile.isOwned() ? 'tile-sprite-owned' : 'tile-sprite-unowned';
 
@@ -586,6 +592,15 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
                           <span className="map-smoke" aria-hidden />
                         )}
                       </div>
+                      {ghost && (
+                        <div className={`tile-sprite ${ownedClass} tile-sprite-leaving`} style={ghost} aria-hidden>
+                          {sailsIn(leavingTurn!) && (
+                            <span className="map-sails">
+                              <b /><b /><b /><b />
+                            </span>
+                          )}
+                        </div>
+                      )}
                       {tile.isOwned() && !isFogged && (map ? (
                         <span className="map-fort" data-level={tile.level} aria-hidden />
                       ) : (
@@ -797,7 +812,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
         <div className="layer-players">{board.players.map((p, i) => renderPlayer(p, i))}</div>
 
         <div className="layer-tiles" aria-hidden>
-          {map && <RoadMap map={map} yearTurn={yearTurn} dragonAwake={canFightDragon(board.activePlayer)} />}
+          {map && <RoadMap map={map} yearTurn={yearTurn} dragonAwake={canFightDragon(board.activePlayer)} onArtTurn={setArtTurn} />}
           {board.tiles.map((tile, i) => renderTile(tile, i))}
         </div>
 

@@ -21,12 +21,22 @@ const ROAD_SCALE = 380 / 270;
 
 /** A generated board: painted terrain with a river, the dragon's cliff (the dragon on it once the player on turn
  * can fight it), road images and bridges over them. */
-const RoadMapView: React.FC<{ map: BoardMap; yearTurn: number; dragonAwake: boolean }> = ({
-  map,
-  yearTurn,
-  dragonAwake,
-}) => {
-  const season = SEASONS[(yearTurn - 1) % SEASONS.length];
+const seasonOf = (yearTurn: number) => SEASONS[(yearTurn - 1) % SEASONS.length];
+
+/** onArtTurn reports the year turn whose art is shown: it trails yearTurn until the new ground is painted. */
+const RoadMapView: React.FC<{
+  map: BoardMap;
+  yearTurn: number;
+  dragonAwake: boolean;
+  onArtTurn?: (yearTurn: number) => void;
+}> = ({ map, yearTurn, dragonAwake, onArtTurn }) => {
+  const [artTurn, setArtTurn] = React.useState(yearTurn);
+  const season = seasonOf(artTurn);
+  const next = artTurn !== yearTurn && seasonOf(yearTurn) !== season ? seasonOf(yearTurn) : undefined;
+  React.useEffect(() => {
+    if (!next) setArtTurn(yearTurn);
+  }, [next, yearTurn]);
+  React.useEffect(() => onArtTurn?.(artTurn), [artTurn, onArtTurn]);
   const cliff = cliffGeometry(map);
   const terrain = React.useMemo(() => landscape(map), [map]);
   const { salt } = terrain;
@@ -47,7 +57,7 @@ const RoadMapView: React.FC<{ map: BoardMap; yearTurn: number; dragonAwake: bool
           transform: `translate(-50%, -50%) matrix(1,0,${SHEAR},${PITCH},0,0)`,
         }}
       >
-        <Ground {...props} />
+        <Ground {...props} next={next} onNextReady={() => setArtTurn(yearTurn)} />
         {map.cells.map((mask, i) => {
           const pieces = mask ? piecesFor(mask) : [];
           if (!pieces.length) return null;

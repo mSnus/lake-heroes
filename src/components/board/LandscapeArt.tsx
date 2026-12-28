@@ -2,9 +2,11 @@ import React from 'react';
 import { cellRandom, landscape } from './landscape';
 import type { BoardMap } from '../../game/mapgen/generateMap';
 import { BORDER_ROWS, CELL_CQI, depth, project } from './mapGeometry';
+import { useLeaving } from './seasonFade';
 
 type Terrain = ReturnType<typeof landscape>;
 type Props = { terrain: Terrain; width: number; height: number; margin: number; season: string };
+type LayerProps = Omit<Props, 'margin'> & { visible: boolean; onReady?: () => void };
 
 // Blend overlapping, randomly rotated pieces of the seasonal grass tile.
 // The opaque centres cover the whole board, so there is no exposed tile edge.
@@ -68,8 +70,11 @@ function paintGrass(
 }
 
 // Paint once per season, independently of camera transforms, dice and player animation.
-export function Ground({ terrain, width, height, margin, season }: Props) {
+function GroundLayer({ terrain, width, height, season, visible, onReady }: LayerProps) {
+  const readyRef = React.useRef(onReady);
+  readyRef.current = onReady;
   const ref = React.useRef<HTMLCanvasElement>(null);
+  const [ready, setReady] = React.useState(false);
   React.useEffect(() => {
     const canvas = ref.current!;
     const ctx = canvas.getContext('2d');
@@ -104,13 +109,38 @@ export function Ground({ terrain, width, height, margin, season }: Props) {
         ctx.fillStyle = wash;
         ctx.fillRect(x - 1.35, y - 1.35, 2.7, 2.7);
       }
+
+      setReady(true);
+      readyRef.current?.();
     };
 
     image.src = 'assets/scenery/' + season + '.png';
     return () => {
       image.onload = null;
     };
-  }, [terrain, width, height, margin, season]);
+  }, [terrain, width, height, season]);
+  return (
+    <canvas
+      ref={ref}
+      width={144 * width}
+      height={144 * height}
+      data-season={season}
+      data-ready={(ready && visible) || undefined}
+    />
+  );
+}
+
+/** `next` is painted out of sight; the switch to it waits for onNextReady, so every layer fades together. */
+export function Ground({
+  terrain,
+  width,
+  height,
+  margin,
+  season,
+  next,
+  onNextReady,
+}: Props & { next?: string; onNextReady?: () => void }) {
+  const leaving = useLeaving(season);
   const winter = season === 'winter';
   const d = React.useMemo(
     () =>
@@ -126,8 +156,21 @@ export function Ground({ terrain, width, height, margin, season }: Props) {
     <>
       <div className="map-pasture" />
       <div className="map-snowfield" />
-      <canvas key={season} ref={ref} width={144 * width} height={144 * height} />
-      <svg viewBox={`0 0 ${100 * width} ${100 * height}`} fill="none" strokeLinejoin="round">
+      {Array.from(new Set([leaving, season, next])).map(
+        (layer) =>
+          layer && (
+            <GroundLayer
+              key={layer}
+              terrain={terrain}
+              width={width}
+              height={height}
+              season={layer}
+              visible={layer === season}
+              onReady={layer === next ? onNextReady : undefined}
+            />
+          )
+      )}
+      <svg className="map-river" viewBox={`0 0 ${100 * width} ${100 * height}`} fill="none" strokeLinejoin="round">
         {[
           [43, '#44301610'],
           [36, '#44301626'],
@@ -139,7 +182,7 @@ export function Ground({ terrain, width, height, margin, season }: Props) {
           [15, winter ? '#90bdcf' : '#2f99a4'],
           [9, winter ? '#80afc6' : '#227a91'],
         ].map(([w, c]) => (
-          <path key={w} d={d} stroke={String(c)} strokeWidth={w} />
+          <path key={w} d={d} style={{ stroke: String(c) }} strokeWidth={w} />
         ))}
         <path d={d} transform="translate(-8 0)" stroke="#123046" opacity=".27" strokeWidth="6" />
         <path d={d} transform="translate(9 0)" stroke="#e0fff3" opacity=".55" strokeWidth="1.6" />
@@ -153,7 +196,7 @@ export function Ground({ terrain, width, height, margin, season }: Props) {
               cy={(y + BORDER_ROWS) * 100}
               rx={2.2 * r}
               ry={3.3 * r}
-              fill={winter ? '#eeeaf4' : r > 0.83 ? '#9b966b' : '#676952'}
+              style={{ fill: winter ? '#eeeaf4' : r > 0.83 ? '#9b966b' : '#676952' }}
               stroke="#392c2444"
               strokeWidth=".7"
             />
