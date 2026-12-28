@@ -44,9 +44,15 @@
   align-items: center;
 }
 
+/* Plank centred in the box, so the label needs no nudge to sit on it at any width. */
 .pay-or-fight-grid button.decorated {
   width: 100%;
   max-width: 240px;
+  background-position-y: center;
+}
+
+.pay-or-fight-grid button.decorated .decorated-button-content {
+  margin-top: 0;
 }
 
 .game-menu-button {
