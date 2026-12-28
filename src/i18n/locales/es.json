@@ -1181,6 +1181,8 @@
     "fogOfWar": "Niebla de guerra",
     "fogOfWarHint": "Las casillas empiezan ocultas y solo se revelan cuando un jugador cae en ellas. Desactívalo para revelar todo el mapa desde el inicio.",
     "saveAndClose": "Guardar y cerrar",
+    "musicVolume": "Música",
+    "effectsVolume": "Efectos de sonido",
     "gameLog": "Registro del juego",
     "logSummary": "Resumen",
     "logDetailed": "Detallado"

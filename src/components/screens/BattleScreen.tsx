@@ -4,6 +4,7 @@ import { Tile } from '../../game/Tile';
 import { GameState } from '../../game/GameState';
 import { currentYearTurn } from '../../game/yearCore';
 import { clearScreen, markScreenResolved } from '../../utils/screenStore';
+import { playCue } from '../../utils/gameAudio';
 import { getOverrides } from '../../utils/overridesStore';
 import { narrate, say, sayLocal } from '../../utils/say';
 import { getPlayerImageSrc } from '../../game/PlayerOptions';
@@ -453,6 +454,11 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
     setResolvedHp(new Map(finalState.units.map((unit) => [unit.id, unit.hp])));
     setLastEvents(events);
     setAnimPhase('attack-defend');
+    // Mix a single pair of effects per volley, even when many units strike.
+    if (events.some((event) => event.type === 'attack')) {
+      playCue('rumble');
+      playCue('clash', COMBAT_ANIM_BEAT_MS / 1000, battleRef.current.turn % 2 ? 0.94 : 1.06);
+    }
     setTimeout(() => {
       setAnimPhase('impact');
       setTimeout(() => {

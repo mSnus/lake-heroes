@@ -82,6 +82,7 @@ import { tJsx } from './i18n/tJsx';
 import { totalWealth } from './game/wealth';
 import { currentYear } from './game/yearCore';
 import { escapeHtml } from './utils/html';
+import { GameAudio } from './components/GameAudio';
 
 /** Most recent game-log entries kept (and persisted). A full game produces
  * thousands of messages, which would eventually blow localStorage's quota. */
@@ -719,6 +720,7 @@ function App() {
 
   return (
     <div className="App">
+      <GameAudio board={gameState} screen={screen} />
       <VersionMismatchBanner />
       <FogTransition />
 

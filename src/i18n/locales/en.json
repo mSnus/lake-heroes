@@ -1185,6 +1185,8 @@
     "fogOfWar": "Fog of war",
     "fogOfWarHint": "Tiles start hidden and are only revealed once a player lands on them. Turn off to reveal the whole map from the start.",
     "saveAndClose": "Save settings",
+    "musicVolume": "Music",
+    "effectsVolume": "Sound effects",
     "gameLog": "Game log",
     "logSummary": "Summary",
     "logDetailed": "Detailed"

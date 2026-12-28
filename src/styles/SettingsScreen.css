@@ -48,3 +48,29 @@
 .modal-content select.settings-language-select {
   width: 200px;
 }
+
+.settings-screen .settings-volume {
+  max-width: 22rem;
+  gap: 0;
+  margin-bottom: 8px;
+}
+
+.settings-volume label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  width: 100%;
+}
+
+.settings-volume output {
+  color: wheat;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-volume input[type='range'] {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  accent-color: #e2b45c;
+  cursor: pointer;
+}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { playCue } from '../../utils/gameAudio';
 import { clearScreen } from '../../utils/screenStore';
 import { DecoratedButton } from '../ui/DecoratedButton';
 import { setSettings, useSettings } from '../../utils/settingsStore';
@@ -32,6 +33,25 @@ const SettingsScreen: React.FC = () => {
             ))}
           </select>
         </div>
+
+        {(['musicVolume', 'effectsVolume'] as const).map((key) => (
+          <div className="settings-field settings-volume" key={key}>
+            <label htmlFor={key}>
+              {t(`settingsScreen.${key}`)}
+              <output htmlFor={key}>{settings[key]}%</output>
+            </label>
+            <input
+              id={key}
+              type="range"
+              min={0}
+              max={100}
+              value={settings[key]}
+              aria-valuetext={`${settings[key]}%`}
+              onChange={(e) => setSettings({ [key]: e.currentTarget.valueAsNumber })}
+              onPointerUp={() => { if (key === 'effectsVolume') playCue('ding'); }}
+            />
+          </div>
+        ))}
 
         <div className="settings-field">
           <label>{t('settingsScreen.gameLog')}</label>

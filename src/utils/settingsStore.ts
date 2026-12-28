@@ -9,6 +9,8 @@ import { useSyncExternalStore } from 'react';
  * purpose -- nothing should ever wipe this.
  */
 export interface AppSettings {
+  musicVolume: number;
+  effectsVolume: number;
   autoEndTurn: boolean;
   doNotDisplayBattles: boolean;
   /** Narrows doNotDisplayBattles to only battles with no human on either
@@ -29,6 +31,8 @@ export interface AppSettings {
 // behavior); the rest default false (preserve today's behavior) unless
 // explicitly opted in.
 export const SETTINGS_DEFAULTS: AppSettings = {
+  musicVolume: 35,
+  effectsVolume: 65,
   autoEndTurn: true,
   doNotDisplayBattles: false,
   onlyAiBattles: false,
@@ -40,9 +44,15 @@ export const SETTINGS_DEFAULTS: AppSettings = {
 
 const STORAGE_KEY = 'app-settings';
 
+function volume(value: number, fallback: number) {
+  return Number.isFinite(value) ? Math.min(100, Math.max(0, Math.round(value))) : fallback;
+}
+
 function sanitize(raw: Partial<AppSettings> | null | undefined): AppSettings {
   const merged = { ...SETTINGS_DEFAULTS, ...(raw ?? {}) };
   return {
+    musicVolume: volume(merged.musicVolume, SETTINGS_DEFAULTS.musicVolume),
+    effectsVolume: volume(merged.effectsVolume, SETTINGS_DEFAULTS.effectsVolume),
     autoEndTurn: !!merged.autoEndTurn,
     doNotDisplayBattles: !!merged.doNotDisplayBattles,
     onlyAiBattles: !!merged.onlyAiBattles,
@@ -77,9 +87,7 @@ export function getSettings(): AppSettings {
   return current;
 }
 
-/** Merge a partial update into live settings, persist, and notify --
- * callers (the Settings screen's checkboxes) commit on every toggle, no
- * separate Apply button, since these are simple independent booleans. */
+/** Volume sliders and toggles take effect immediately and persist across games. */
 export function setSettings(patch: Partial<AppSettings>): void {
   current = sanitize({ ...current, ...patch });
   persist();

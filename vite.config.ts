@@ -19,15 +19,15 @@ export default defineConfig({
       // Keep the existing public/manifest.json instead of generating one.
       manifest: false,
       workbox: {
-        // Precache the app shell plus every image and font so the game is fully
+        // Precache the app shell plus images, audio and fonts so the game is fully
         // playable offline. Assets live in public/assets and are copied verbatim
         // into the build output, where these globs pick them up.
-        globPatterns: ['**/*.{js,css,html,webp,png,jpg,jpeg,svg,ttf,ico,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,webp,png,jpg,jpeg,svg,ttf,ico,webmanifest,mp3,wav}'],
         // Eruda (godmode devtools, utils/eruda.ts) is dynamically imported
         // on click so most players never fetch its ~500KB chunk -- don't
         // undo that by precaching it for everyone anyway.
         globIgnores: ['**/eruda-*.js'],
-        // Largest asset is ~560KB; keep a comfortable cap.
+        // Allow room for the music loops and seasonal artwork.
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // SPA fallback so deep navigations work offline. Excludes plain files
         // like version.txt, which should be served as-is, not the app shell.

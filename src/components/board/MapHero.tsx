@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { useMediaQuery } from 'react-responsive';
+import { playCue } from '../../utils/gameAudio';
 import { MOVE_STEP_MS } from '../../game/constants';
 import type { AppSettings } from '../../utils/settingsStore';
 
@@ -72,6 +73,7 @@ export function MapHero({
 }: Props) {
   const body = useRef<HTMLDivElement>(null);
   const sprite = useRef<HTMLSpanElement>(null);
+  const alternate = useRef(false);
   const previous = useRef({ slot, top, left });
   const stop = useRef<() => void>(undefined);
 
@@ -81,9 +83,12 @@ export function MapHero({
   useLayoutEffect(() => {
     const from = previous.current;
     previous.current = { slot, top, left };
-    if (!animate || slot === from.slot) return;
+    if (slot === from.slot) return;
     // Allow reverse travel. Non-road transfers (portals, prison) stay instant.
     if (!links[from.slot]?.includes(slot) && !links[slot]?.includes(from.slot)) return;
+    alternate.current = !alternate.current;
+    playCue(knight ? (alternate.current ? 'hoovesA' : 'hoovesB') : alternate.current ? 'stepA' : 'stepB');
+    if (!animate) return;
     // The anchors are percentages of the unzoomed player layer on either board.
     const layer = body.current!.closest<HTMLElement>('.layer-players')!;
     const dx = ((parseFloat(from.left) - parseFloat(left)) * layer.clientWidth) / 100;
