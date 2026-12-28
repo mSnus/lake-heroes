@@ -54,7 +54,7 @@ export function checkZombieAmbushEncounter(
     background: 'assets/screens/zombies.jpeg',
     title: t('zombieAmbush.title'),
     fade: true,
-    spriteImage: 'assets/figures/npc-skeleton.png',
+    spriteImage: 'assets/figures/npc-zombie.webp',
     spriteNoRing: true,
     htmlMessage: t('zombieAmbush.message', {
       playerSpan: playerSpanHtml(player.name, player.color),

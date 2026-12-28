@@ -318,7 +318,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
   const defenderImg = isDragon
     ? 'assets/figures/npc-drac.png'
     : isZombieFlavored
-      ? 'assets/figures/npc-skeleton.png'
+      ? 'assets/figures/npc-zombie.webp'
       : isCaravan || isAmbush
         ? 'assets/figures/npc-saracen.png'
         : defender
@@ -922,6 +922,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
               <PlayerCard player={attacker} showArtifacts={false} onIconClick={handleCopyBattleDebugState} />
             ) : (
               <PlayerCard
+                className={isZombieFlavored ? 'battle-zombie-defender' : undefined}
                 imageSrc={defenderImg}
                 name={defenderLabel}
                 color={defenderColor}

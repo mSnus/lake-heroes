@@ -82,7 +82,6 @@ function fighterSheet(color?: string) {
 
 const UNIT_EMOJI: Record<string, string> = {
   'defender-dragon': '🐉',
-  'defender-zombie': '🧟‍♀️',
   'defender-dragonBoss': '🐉',
 };
 
@@ -488,9 +487,11 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
     const icon = u.side === 'attacker' ? attackerIcon : defenderIcon;
     const override = typeof icon === 'string' ? (isTower(u.kind) ? undefined : icon) : icon?.[u.kind];
     const symbol = override ?? UNIT_EMOJI[`${u.side}-${u.kind}`];
-    if (symbol === '🐉' || symbol === '🧟‍♀️') {
-      const file = symbol === '🐉' ? 'drac' : 'skeleton';
-      return <img className="bfg-creature" src={`assets/figures/npc-${file}.png`} alt={symbol} />;
+    if (symbol === '🧟‍♀️' || (!override && u.kind === 'zombie')) {
+      return <span className="bfg-fighter bfg-zombie" role="img" aria-label="zombie" />;
+    }
+    if (symbol === '🐉') {
+      return <img className="bfg-creature" src="assets/figures/npc-drac.png" alt={symbol} />;
     }
 
     if (override) return override;

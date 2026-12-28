@@ -495,6 +495,13 @@
   background-repeat: no-repeat;
   scale: var(--facing, 1) 1;
 }
+/* One troop on this sheet, with the same four poses per row as the players. */
+.bfg-zombie {
+  --ready: 50%;
+  --fall: 100%;
+  background-image: url(/assets/sprites/battle-zombie.webp);
+  background-size: 400% 300%;
+}
 .bfg-footman {
   --gait: 37.5%;
   --ready: 50%;

@@ -40,6 +40,10 @@
   filter: drop-shadow(0px 2px 12px #333333) drop-shadow(0px 2px 12px #333333);
 }
 
+.battle-zombie-defender .battle-player-icon {
+  scale: -1 1;
+}
+
 .battle-artifacts-row {
   display: flex;
   justify-content: center;
