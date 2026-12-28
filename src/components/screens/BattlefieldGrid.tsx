@@ -1,10 +1,12 @@
-import React, { useRef, useState, useEffect, useId, useMemo } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { GridBattleState, TurnEvent, BattleSide, GridUnit, UnitKind } from '../../game/battleGrid/types';
 import { BrawlPlan, adjacentCells, energyFor } from '../../game/battleGrid/engine';
 import { cellKey, cellsAt, isBoss, isLarge, isTower, unitCells } from '../../game/battleGrid/footprint';
 import { useT } from '../../i18n';
+import { useSettings } from '../../utils/settingsStore';
+import { useHeroMotion } from '../board/MapHero';
 import Militia from '../snippets/Militia';
-import Rider from '../snippets/Rider';
+import { playerColorKey, playerOptions } from '../../game/PlayerOptions';
 import '../../styles/BattlefieldGrid.css';
 
 type AnimPhase = 'idle' | 'attack-defend' | 'impact' | 'outcome';
@@ -15,10 +17,11 @@ export type SideIcon = string | Partial<Record<UnitKind, string>>;
 interface BattlefieldGridProps {
   battle: GridBattleState;
   lastEvents: TurnEvent[];
-  /** Which stage of this turn's 3-beat micro-animation is showing: 🗡️ who's
-   * attacking -> 💥 who's under attack -> each unit's own result (☠️ died,
-   * 🩸 wounded, 🛡️ blocked). Drives a temporary emoji override per unit —
-   * see the per-unit lookup below. */
+  season?: string;
+  /** Only supplied during an animated move, never for a manual placement snap. */
+  movingFrom?: readonly GridUnit[];
+  resolvedHp?: ReadonlyMap<string, number>;
+  /** Playback uses the engine's existing attack, impact and outcome timings. */
   animPhase?: AnimPhase;
   /** Mode-specific icon override for a whole side (🐉 dragon, 🧟‍♀️ zombies,
    * etc) in place of the normal rider/militia emoji — mirrors the old duel
@@ -31,12 +34,11 @@ interface BattlefieldGridProps {
   attackerIcon?: SideIcon;
   defenderIcon?: SideIcon;
   /** Player color key (e.g. 'red', matching Player.image/getPlayerImageSrc)
-   * for that side's militia/rider sprite (see the Militia/Rider snippets) --
-   * only used where emojiFor falls through to a plain militia/rider unit,
+   * for that side's battle sprite --
+   * only used where artFor falls through to a plain militia/rider unit,
    * i.e. wherever attackerIcon/defenderIcon didn't already override that
    * side's icon entirely (dragon/caravan/ambush/rogue modes). Omit for an
-   * NPC/wild garrison with no real owner; the snippets fall back to their
-   * own default. */
+   * NPC/wild garrison with no real owner to use neutral grey. */
   attackerColor?: string;
   defenderColor?: string;
   /** That side's militia show as footmen if its player is a Knight. */
@@ -72,8 +74,12 @@ interface BattlefieldGridProps {
   extraControls?: React.ReactNode;
 }
 
-// Militia/rider aren't here -- emojiFor renders the Militia/Rider snippets
-// (colored per side's actual player) for those kinds instead, see below.
+const fighterColors = new Set(playerOptions.map((option) => option.image));
+function fighterSheet(color?: string) {
+  const key = playerColorKey(color ?? 'grey');
+  return `url(assets/sprites/battle-${fighterColors.has(key) ? key : 'grey'}.webp)`;
+}
+
 const UNIT_EMOJI: Record<string, string> = {
   'defender-dragon': '🐉',
   'defender-zombie': '🧟‍♀️',
@@ -88,27 +94,28 @@ interface Placement {
   attackTargetId: string | null;
 }
 
-const colShiftFor = (row: number) => (row % 2 === 0 ? 0.7 : 0.2);
+const colShiftFor = (row: number) => (row % 2 === 0 ? 0.5 : 0);
 
-// The corridor's rocky walls above and below the field -- cosmetic only.
-const ROCK_EMOJIS = ['🪨', '🪨', '⛰️', '⛰️', '🗿'];
+const xOf = (unit: GridUnit) => unit.col + colShiftFor(unit.row);
 
-/** Random scale for a border/obstacle emoji, 100-150% -- cosmetic size
- * variety so a wall or a cluster of obstacles doesn't read as a uniform
- * grid of identical glyphs. */
-const randomDecorScale = () => 1 + Math.random() * 0.5;
+// Use the board's painted atlases. Persisted obstacle symbols still identify
+// the terrain, and never enter the movement or damage calculations here.
+const scenery: Record<string, string> = {
+  '⛰️': 'stone', '🌲': 'pine', '🌳': 'oak', '🌵': 'brush', '🕳️': 'pool',
+};
 
-/** Deterministic pseudo-random in [0,1) from an integer seed -- used for an
- * obstacle's scale instead of Math.random() so it doesn't reshuffle every
- * re-render as the battle state updates turn to turn (battle.obstacles
- * itself is stable in content but not necessarily in object identity, so a
- * useMemo keyed on it would be fragile). */
-function seededRandom(seed: number): number {
-  const x = Math.sin(seed) * 10000;
-  return x - Math.floor(x);
+function treeline(edge: 'near' | 'far', cols: number) {
+  const pattern = edge === 'far'
+    ? ['pine', 'oak', 'brush', 'stone', 'tuft', 'brush', 'oak', 'pine']
+    : ['brush', 'stone', 'tuft', 'brush', 'tuft', 'stone', 'brush', 'oak'];
+  return (
+    <div className={`bfg-edge bfg-edge-${edge}`} aria-hidden>
+      {Array.from({ length: cols + 3 }, (_, i) => (
+        <span key={i} className={`bfg-art bfg-${pattern[i % pattern.length]}`} />
+      ))}
+    </div>
+  );
 }
-
-const obstacleScale = (col: number, row: number) => 1 + seededRandom(col * 31 + row * 17 + 1) * 0.5;
 
 // Pointy-top hex geometry, kept in sync with BattlefieldGrid.css's
 // --bfg-cell-h / --bfg-row: the hex box is taller than the horizontal pitch,
@@ -123,21 +130,12 @@ const GRID_GAP_PX = 2;
 // swap) rather than a drag (resolve as a drop) -- see the twin's onPointerUp.
 const CLICK_MOVE_THRESHOLD_PX = 8;
 
-/** The HP and energy pair under a unit's emoji (thin horizontal bars, see
- * .bfg-unit-bars). Shared by the real units and by their drag twins: a twin
- * stands in for a unit that has been moved out of its own cell, so without
- * these it would show no bars at all -- and with only some of them it
- * would sit at a different height than the units around it.
- * `hidden` keeps the box's size (so the emoji above still lands at the same
- * height) but hides its content -- for a twin whose real unit is still
- * fully visible at the same spot (not yet moved), which already shows its
- * own bars a pixel or two away from the twin's identical copy, reading as
- * a doubled bar rather than one. */
-const UnitBars: React.FC<{ unit: GridUnit; hidden?: boolean }> = ({ unit, hidden }) => {
+/** Real units and drag previews use the same anchored HP and energy bars. */
+const UnitBars: React.FC<{ unit: GridUnit }> = ({ unit }) => {
   const hpPct = Math.max(0, Math.round((unit.hp / unit.maxHp) * 100));
   const energyPct = Math.max(0, Math.round((unit.energy / energyFor(unit.kind)) * 100));
   return (
-    <span className="bfg-unit-bars" style={hidden ? { visibility: 'hidden' } : undefined}>
+    <span className="bfg-unit-bars">
       <span className="bfg-unit-hp">
         <span className="bfg-unit-hp-fill" style={{ width: `${hpPct}%` }} />
       </span>
@@ -154,6 +152,9 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
   battle,
   lastEvents,
   animPhase = 'idle',
+  season = 'summer',
+  resolvedHp,
+  movingFrom,
   attackerIcon,
   defenderIcon,
   attackerColor,
@@ -169,30 +170,9 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
   extraControls,
 }) => {
   const t = useT();
+  const animate = useHeroMotion(useSettings().heroMotion);
   const { cols, rows, units } = battle;
   const arenaRef = useRef<HTMLDivElement>(null);
-  // Unique per mount so multiple battlefields on screen at once (unlikely
-  // today, but cheap to guard) don't collide on the SVG filter's id.
-  const hexFilterId = 'bfg-hex-border-' + useId().replace(/[^a-zA-Z0-9]/g, '');
-  // Picked once per battle, so the walls don't reshuffle every render.
-  const rockRows = useMemo(() => {
-    const row = () =>
-      Array.from({ length: cols + 1 }, () => ({
-        emoji: ROCK_EMOJIS[Math.floor(Math.random() * ROCK_EMOJIS.length)],
-        scale: randomDecorScale(),
-      }));
-    return { top: row(), bottom: row() };
-  }, [cols]);
-  const rocks = (items: { emoji: string; scale: number }[], side: 'top' | 'bottom') => (
-    <div className={`bfg-rocks bfg-rocks-${side}`} aria-hidden>
-      {items.map((r, i) => (
-        <span key={i} style={{ display: 'inline-block', transform: `scale(${r.scale})` }}>
-          {r.emoji}
-        </span>
-      ))}
-    </div>
-  );
-
   // ── Manual (drag) state ──
   const [placements, setPlacements] = useState<Record<string, Placement>>({});
   // Synchronously-updated mirror of `placements` — occupancy checks read this
@@ -337,7 +317,7 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
     let target = origin;
     let bestD = Infinity;
     for (const c of cells) {
-      const cx = (c.col + colShiftFor(c.row) + 0.5) * colStep;
+      const cx = (c.col + colShiftFor(c.row)) * colStep + cell / 2;
       const cy = c.row * rowStep + cellH / 2;
       const d = (cx - px) ** 2 + (cy - py) ** 2;
       if (d < bestD) {
@@ -461,77 +441,93 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
     onManualComplete?.(plan, attacks);
   };
 
-  // ── Combat playback overrides (unchanged) ──
-  const actedIds = new Set(
-    lastEvents.filter((e) => e.type === 'attack' || e.type === 'defend').map((e) => e.unitId)
-  );
-  const overrideEmoji = new Map<string, string>();
-  if (animPhase === 'attack-defend') {
-    // Every engaged unit attacks if it has a target -- 'defend'-only never
-    // actually happens, so no separate icon for it here (🛡️ means "blocked,
-    // no damage" in the outcome phase instead).
+  // The target position determines the lunge, including attacks from behind.
+  // Never move the interactive hex or its health bars.
+  const attacks = new Map<string, GridUnit>();
+  const impacts = new Map<string, 'impact' | 'critical'>();
+  const outcomes = new Map<string, 'wound' | 'block' | 'fire' | 'death'>();
+  const origins = new Map(movingFrom?.map((u) => [u.id, u]));
+  const incoming = new Map<string, GridUnit>();
+  if (animPhase !== 'idle') {
+    const byId = new Map(units.map((u) => [u.id, u]));
     for (const e of lastEvents) {
-      if (e.type === 'attack') overrideEmoji.set(e.unitId, '🗡️');
-    }
-  } else if (animPhase === 'impact') {
-    // Who's under attack this round, regardless of outcome yet. A critical
-    // hit flashes ❣️ instead of the normal 💥 -- it'll still end up showing
-    // ☠️ in the outcome phase below since a crit always kills.
-    for (const e of lastEvents) {
-      if (e.type === 'attack' && e.targetId) {
-        overrideEmoji.set(e.targetId, e.critical ? '❣️' : '💥');
+      if (e.type !== 'attack' || !e.targetId) continue;
+      const target = byId.get(e.targetId);
+      if (target) attacks.set(e.unitId, target);
+      const source = byId.get(e.unitId);
+      if (source && !incoming.has(e.targetId)) incoming.set(e.targetId, source);
+      if (e.critical || !impacts.has(e.targetId)) {
+        impacts.set(e.targetId, e.critical ? 'critical' : 'impact');
       }
-    }
-  } else if (animPhase === 'outcome') {
-    // Every unit's own result flashes together: wounded (🩸), blocked (🛡️),
-    // or died (☠️) -- in that order so a wounded+blocked unit shows the
-    // block, and a dead one shows that above either, regardless of event order.
-    for (const e of lastEvents) {
-      if (e.type === 'attack' && e.targetId) overrideEmoji.set(e.targetId, '🩸');
+
+      outcomes.set(e.targetId, 'wound');
     }
 
+    for (const e of lastEvents) if (e.type === 'block') outcomes.set(e.unitId, 'block');
     for (const e of lastEvents) {
-      if (e.type === 'block') overrideEmoji.set(e.unitId, '🛡️');
+      if (e.type === 'ignite' || e.type === 'burn') outcomes.set(e.unitId, 'fire');
     }
 
-    for (const e of lastEvents) {
-      if (e.type === 'ignite' || e.type === 'burn') overrideEmoji.set(e.unitId, '🔥');
-    }
-
-    for (const e of lastEvents) {
-      if (e.type === 'death') overrideEmoji.set(e.unitId, '☠️');
-    }
+    for (const e of lastEvents) if (e.type === 'death') outcomes.set(e.unitId, 'death');
   }
 
-  const emojiFor = (u: GridUnit): React.ReactNode => {
+  // Show reachable empty hexes when selecting or dragging, using the same
+  // occupancy check as the drop handler.
+  const selected = sideUnits.find((u) => u.id === (drag?.unitId ?? selectedForSwap));
+  const reachable = new Set(
+    selected
+      ? adjacentCells(selected.col, selected.row, cols, rows)
+          .filter((c) => !cellTaken(c.col, c.row, selected.id))
+          .map(cellKey)
+      : []
+  );
+  const blocked = new Set(battle.obstacles.map(cellKey));
+
+  const sheets = { attacker: fighterSheet(attackerColor), defender: fighterSheet(defenderColor) };
+  const artFor = (u: GridUnit): React.ReactNode => {
     const icon = u.side === 'attacker' ? attackerIcon : defenderIcon;
     const override = typeof icon === 'string' ? (isTower(u.kind) ? undefined : icon) : icon?.[u.kind];
+    const symbol = override ?? UNIT_EMOJI[`${u.side}-${u.kind}`];
+    if (symbol === '🐉' || symbol === '🧟‍♀️') {
+      const file = symbol === '🐉' ? 'drac' : 'skeleton';
+      return <img className="bfg-creature" src={`assets/figures/npc-${file}.png`} alt={symbol} />;
+    }
+
     if (override) return override;
     const sideColor = u.side === 'attacker' ? attackerColor : defenderColor;
     const sideKnight = u.side === 'attacker' ? attackerKnight : defenderKnight;
     if (u.kind === 'tower') {
       return (
         <span className="bfg-tower-art">
-          <Militia amount="" color={sideColor} />
+          <Militia amount="" color={sideColor && playerColorKey(sideColor)} />
           <img src="assets/sprites/tower.svg" alt="🏰" className="bfg-tower-img" />
           {u.burning && <span className="bfg-tower-fire">🔥</span>}
         </span>
       );
     }
 
-    if (u.kind === 'militia') return <Militia amount="" color={sideColor} knight={sideKnight} />;
-    if (u.kind === 'rider') return <Rider amount="" color={sideColor} />;
+    if (u.kind === 'militia' || u.kind === 'rider') {
+      const kind = u.kind === 'rider' ? 'rider' : sideKnight ? 'footman' : 'militia';
+      return (
+        <span
+          className={`bfg-fighter bfg-${kind}`}
+          style={{ backgroundImage: sheets[u.side] }}
+          role="img"
+          aria-label={kind}
+        />
+      );
+    }
 
     return UNIT_EMOJI[`${u.side}-${u.kind}`];
   };
 
   // Original-unit opacity while its own side is being manually controlled: a
   // unit that's moved is gone from its old cell (0); one that's staying to
-  // attack lingers dimmed (0.7); an un-placed one shows normally under its twin.
+  // attack lingers dimmed. While dragging, keep a ghost at the starting cell.
   const originalOpacity = (u: GridUnit): number | undefined => {
-    if (!manualSide || u.side !== manualSide) return undefined;
+    if (!manualSide || u.side !== manualSide || isTower(u.kind)) return undefined;
     const pl = placements[u.id];
-    if (!pl) return 1;
+    if (!pl) return drag?.unitId === u.id ? 0.45 : 0;
     return pl.attackTargetId ? 0.7 : 0;
   };
 
@@ -567,30 +563,9 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
 
   return (
     <>
-    {/* Shared hex-border filter (see BattlefieldGrid.css's .bfg-cell comment):
-        dilates the polygon's own silhouette, flood-fills the dilated copy,
-        then subtracts the original silhouette back out, leaving a uniform-
-        width ring that follows the hex's edges/vertices exactly -- unlike a
-        plain CSS `border` on a `clip-path`ed box, which is a rectangular
-        stroke that only lines up with a polygon's flat edges and gets
-        clipped unevenly (missing/pinched) at the diagonal edges and points. */}
-    <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden focusable="false">
-      <defs>
-        <filter id={hexFilterId} x="-30%" y="-30%" width="160%" height="160%">
-          <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="dilated" />
-          <feFlood floodColor="#ffffff" floodOpacity="0.35" result="borderColor" />
-          <feComposite in="borderColor" in2="dilated" operator="in" result="borderFilled" />
-          <feComposite in="borderFilled" in2="SourceAlpha" operator="out" result="borderRing" />
-          <feMerge>
-            <feMergeNode in="SourceGraphic" />
-            <feMergeNode in="borderRing" />
-          </feMerge>
-        </filter>
-      </defs>
-    </svg>
-    <div className={'bfg-battlefield' + (instant ? ' bfg-instant' : '') + (manualControl ? ' bfg-manual-mode' : '')}>
+    <div data-season={season} data-animate={animate || undefined} className={'bfg-battlefield' + (instant ? ' bfg-instant' : '') + (manualControl ? ' bfg-manual-mode' : '')}>
       <div className="bfg-corridor">
-      {rocks(rockRows.top, 'top')}
+      {treeline('far', cols)}
       <div className="bfg-arena" ref={arenaRef} onClick={handleArenaClick}>
         <div
           className="bfg-grid"
@@ -598,13 +573,16 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
         >
           {Array.from({ length: cols * rows }, (_, i) => {
             const row = Math.floor(i / cols);
+            const key = `${i % cols},${row}`;
             return (
               <svg
                 key={i}
                 className={
                   'bfg-cell' +
                   (row % 2 === 0 ? ' bfg-cell-shifted' : '') +
-                  (bossCells.has(`${i % cols},${row}`) ? ' bfg-cell-boss' : '')
+                  (blocked.has(key) ? ' bfg-cell-blocked' : '') +
+                  (reachable.has(key) ? ' bfg-cell-open' : '') +
+                  (bossCells.has(key) ? ' bfg-cell-boss' : '')
                 }
                 viewBox="0 0 100 115.47"
                 preserveAspectRatio="none"
@@ -612,7 +590,6 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
                 <polygon
                   className="bfg-cell-hex"
                   points="50,0 100,28.87 100,86.6 50,115.47 0,86.6 0,28.87"
-                  filter={`url(#${hexFilterId})`}
                 />
               </svg>
             );
@@ -623,9 +600,9 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
             <div
               key={`obs-${o.col}-${o.row}`}
               className="bfg-obstacle"
-              style={{ ...cellStyle(o.col, o.row), transform: `scale(${obstacleScale(o.col, o.row)})` }}
+              style={cellStyle(o.col, o.row)}
             >
-              {o.emoji}
+              <span className={`bfg-art bfg-${scenery[o.emoji] ?? 'stone'}`} />
             </div>
           ))}
         </div>
@@ -633,14 +610,27 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
           {drawnUnits.map((u) => {
             const op = originalOpacity(u);
             const boss = isBoss(u.kind);
-            // A boss or a tower stays visible through its hits: the icon shows on top of it.
-            const sturdy = boss || isTower(u.kind);
-            const effect = overrideEmoji.get(u.id);
+            const target = attacks.get(u.id);
+            const from = origins.get(u.id);
+            const walking = !instant && from && (from.col !== u.col || from.row !== u.row);
+            const opponent = target ?? incoming.get(u.id);
+            const facing = opponent ? xOf(opponent) - xOf(u) : walking ? xOf(u) - xOf(from) : 0;
+            const effect = animPhase === 'attack-defend' && target ? 'strike'
+              : animPhase === 'impact' ? impacts.get(u.id)
+              : animPhase === 'outcome' ? outcomes.get(u.id) : undefined;
+            const dx = target ? xOf(target) - xOf(u) : 0;
+            const dy = target ? (target.row - u.row) * HEX_ROW_FACTOR : 0;
+            const distance = Math.hypot(dx, dy) || 1;
+            const lunge = effect === 'strike' && !isTower(u.kind) ? {
+              '--strike-x': `${(dx / distance) * 0.28}`,
+              '--strike-y': `${(dy / distance) * 0.28}`,
+            } as React.CSSProperties : undefined;
+            const loss = u.hp - (resolvedHp?.get(u.id) ?? u.hp);
             return (
               <div
                 key={u.id}
                 className={
-                  'bfg-unit bfg-unit-' + u.side + (actedIds.has(u.id) ? ' bfg-unit-acted' : '') +
+                  'bfg-unit bfg-unit-' + u.side +
                   (isLarge(u.kind) ? ' bfg-unit-large' : '') + (isTower(u.kind) ? ' bfg-unit-tower' : '')
                 }
                 style={{
@@ -656,8 +646,19 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
                 title={`${u.kind} ${u.hp}/${u.maxHp} hp, ${u.energy}/${energyFor(u.kind)} energy`}
                 onClick={() => revealHp(u.id)}
               >
-                <span className="bfg-unit-emoji">{sturdy && effect !== '☠️' ? emojiFor(u) : (effect ?? emojiFor(u))}</span>
-                {sturdy && effect && effect !== '☠️' && <span className="bfg-boss-effect">{effect}</span>}
+                <span
+                  className="bfg-unit-emoji"
+                  data-effect={effect}
+                  data-walking={walking || undefined}
+                  data-facing={facing ? (facing < 0 ? 'left' : 'right') : undefined}
+                  style={lunge}
+                >
+                  {artFor(u)}
+                </span>
+                {effect === 'wound' && loss > 0 && <span className="bfg-loss">−{loss}</span>}
+                {effect === 'block' && <span className="bfg-result">🛡️</span>}
+                {effect === 'fire' && <span className="bfg-result">🔥</span>}
+                {effect === 'death' && <span className="bfg-result">☠️</span>}
                 <UnitBars unit={u} />
                 {(boss || hpRevealId === u.id) && (
                   <span className="bfg-unit-hp-label">{Math.max(0, u.hp)}/{u.maxHp}</span>
@@ -725,6 +726,10 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
                     dragStartRef.current = { x: e.clientX, y: e.clientY };
                     setDrag({ unitId: u.id, x: e.clientX, y: e.clientY });
                   }}
+                  onPointerCancel={() => {
+                    dragStartRef.current = null;
+                    setDrag(null);
+                  }}
                   onPointerMove={(e) => {
                     if (drag?.unitId === u.id) setDrag({ unitId: u.id, x: e.clientX, y: e.clientY });
                   }}
@@ -785,23 +790,15 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
                     }
                   }}
                 >
-                  <span className="bfg-unit-emoji">{emojiFor(u)}</span>
-                  {/* Real bars, not a blank spacer: a twin standing at a
-                      destination cell IS the only thing drawn for that unit
-                      (its real self stays faded on the cell it left), so a
-                      hidden bar left moved units looking bar-less. Hidden
-                      (not omitted, to keep the emoji's height consistent)
-                      while still unplaced, though -- the real unit is fully
-                      visible at the same spot then and already shows its
-                      own, see UnitBars' own doc comment. */}
-                  <UnitBars unit={u} hidden={originalOpacity(u) === 1} />
+                  <span className="bfg-unit-emoji">{artFor(u)}</span>
+                  <UnitBars unit={u} />
                 </div>
               );
             })}
           </div>
         )}
       </div>
-      {rocks(rockRows.bottom, 'bottom')}
+      {treeline('near', cols)}
       </div>
     </div>
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Player } from '../../game/Player';
 import { Tile } from '../../game/Tile';
 import { GameState } from '../../game/GameState';
+import { currentYearTurn } from '../../game/yearCore';
 import { clearScreen, markScreenResolved } from '../../utils/screenStore';
 import { getOverrides } from '../../utils/overridesStore';
 import { narrate, say, sayLocal } from '../../utils/say';
@@ -49,14 +50,12 @@ const AUTO_TURN_DELAY_MS = 250;
 // How long the first 🏃 tap stays armed, waiting for the confirming second tap.
 const ESCAPE_ARM_MS = 3000;
 
-// Duration of the per-turn combat animation (see handleNextTurn): weapons/
-// shields (🗡️/🛡️) -> who's under attack (💥) -> each unit's own result
-// (🩸 wounded, 🛡️ blocked, ☠️ died).
-const COMBAT_ANIM_BEAT_MS = 125;
+// Keep lunge, impact and result durations aligned with BattlefieldGrid.css.
+const COMBAT_ANIM_BEAT_MS = 190;
 const IMPACT_FLASH_MS = 150;
 // The result beat gets a slightly longer flash than the others to give more
 // per-unit detail time to actually read.
-const OUTCOME_FLASH_MS = 250;
+const OUTCOME_FLASH_MS = 340;
 // How long the brawl move phase animates (units slide to their new cells,
 // CSS transition ~0.25s) before the combat resolution plays out.
 const BRAWL_MOVE_ANIM_MS = 320;
@@ -281,6 +280,9 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
   const [battle, setBattle] = useState<GridBattleState>(() => buildInitialBattleState(setupRef.current));
   // Riders each side started with, so losses can be reported by tier.
   const startRiders = useRef({ attacker: sideRiders(battle, 'attacker'), defender: sideRiders(battle, 'defender') }).current;
+  // Only the resolved HP includes absorption, critical hits and simultaneous blows.
+  const [resolvedHp, setResolvedHp] = useState<ReadonlyMap<string, number>>();
+  const [movingFrom, setMovingFrom] = useState<readonly GridUnit[]>();
   const [lastEvents, setLastEvents] = useState<TurnEvent[]>([]);
   const [phase, setPhase] = useState<BattlePhase>('ongoing');
   const [outcome, setOutcome] = useState<BattleOutcome | null>(null);
@@ -421,7 +423,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
   );
 
   // The combat beats play out against the post-move positions before the
-  // computed result is committed to `battle` state: attack icons, then a hit
+  // computed result is committed to `battle` state: lunges, then a hit
   // flash on whoever's being attacked, then each unit's own outcome.
   const animatingRef = useRef(false);
   const [animPhase, setAnimPhase] = useState<'idle' | 'attack-defend' | 'impact' | 'outcome'>('idle');
@@ -444,10 +446,11 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
   const battleRef = useRef(battle);
   battleRef.current = battle;
 
-  // The 3-beat combat playback (attack/defend icons -> who's under attack ->
+  // The 3-beat combat playback (lunges -> who's under attack ->
   // everyone's own result at once), then commit the resolved state.
   const animateCombat = useCallback((finalState: GridBattleState, events: TurnEvent[]) => {
     animatingRef.current = true;
+    setResolvedHp(new Map(finalState.units.map((unit) => [unit.id, unit.hp])));
     setLastEvents(events);
     setAnimPhase('attack-defend');
     setTimeout(() => {
@@ -475,8 +478,10 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
   const animateBrawlMove = (to: GridBattleState, next: () => void) => {
     animatingRef.current = true;
     setLastEvents([]);
+    setMovingFrom(battleRef.current.units);
     setBattle(to);
     setTimeout(() => {
+      setMovingFrom(undefined);
       animatingRef.current = false;
       if (!escapedRef.current) next();
     }, BRAWL_MOVE_ANIM_MS);
@@ -713,6 +718,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
     roundActiveRef.current = false;
     setBrawlManualSide(null);
     setAnimPhase('idle');
+    setMovingFrom(undefined);
     setLastEvents([]);
     const cur = battleRef.current;
     const lost = escapeLossOf(cur.units);
@@ -756,6 +762,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
     animatingRef.current = false;
     setBrawlManualSide(null);
     setAnimPhase('idle');
+    setMovingFrom(undefined);
     setLastEvents([]);
     const final = runGridBattleToCompletion(battleRef.current, brawlOpts());
     setBattle(final);
@@ -935,6 +942,9 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
         {showBattlefield && (
           <BattlefieldGrid
             battle={battle}
+            season={['winter', 'spring', 'summer', 'autumn'][currentYearTurn(gameState) - 1]}
+            resolvedHp={resolvedHp}
+            movingFrom={movingFrom}
             lastEvents={lastEvents}
             animPhase={animPhase}
             attackerIcon={attackerFieldIcon}
