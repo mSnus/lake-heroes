@@ -16,7 +16,6 @@ import {
 } from '../utils/screenStore';
 import { fightDragon, DRAGON_UNITS_THRESHOLD } from './fightDragon';
 import { say, narrate } from '../utils/say';
-import { razeTile } from '../game/tileOwnership';
 import { checkArtifactProtection } from '../game/artifacts';
 import { isHeadlessRun } from '../utils/headlessStore';
 import { shouldChallengeDragon } from '../ai/decisions';
@@ -205,11 +204,10 @@ function handleWeakPlayerAttack(
     const tileSpan = playerSpanHtml(tileName, tile.groupColor);
 
     if (tile.level === 1) {
-      message = t('dragonEncounter.burnsYourTileDown', { tileName: tileSpan });
-      // Nothing left to downgrade: the tile burns down to wilderness, same
-      // as a raze -- its own garrison dies with it.
-      razeTile(board, tile);
-      say(t('dragonEncounter.tileDestroyed', { playerName: player.name, tileName }), 'error');
+      // Nothing left to downgrade: the tile stays, its whole garrison burns.
+      message = t('dragonEncounter.burnsYourGarrison', { tileName: tileSpan });
+      tile.garrison = 0;
+      say(t('dragonEncounter.garrisonKilled', { playerName: player.name, tileName }), 'error');
     } else {
       message = t('dragonEncounter.burnsYourTile', { tileName: tileSpan });
       // Half the garrison burns with the level. Set while the tile is still

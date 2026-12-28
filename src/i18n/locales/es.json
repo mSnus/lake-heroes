@@ -617,7 +617,7 @@
     "dragon": {
       "title": "Dragón 🐉",
       "item1": "Con un ejército de aproximadamente 60 Jinetes 🐎 (120 de poder de ejército) al <em>inicio</em> de tu turno, puedes desafiar al Dragón o tirar el dado en su lugar.",
-      "item2": "A veces, mientras viajas, puedes ver al dragón en el cielo. Y si eres rico y famoso, ten cuidado: ¡podría atacarte y quemar tus casillas hasta los cimientos!"
+      "item2": "A veces, mientras viajas, puedes ver al dragón en el cielo. Y si eres rico y famoso, ten cuidado: ¡podría atacarte y quemar tus casillas: cae una torre, o una casilla de primer nivel pierde toda su guarnición!"
     },
     "copyrights": {
       "title": "Derechos de autor",
@@ -666,8 +666,8 @@
     "attacksYou": "¡El Dragón se abalanza y te ataca!",
     "attackedNothingToBurn": "¡{playerName} es atacado por el dragón, pero no tiene nada que quemar!",
     "burnsYourTile": "¡El Dragón quema tu {tileName}, torre perdida!",
-    "burnsYourTileDown": "¡El Dragón reduce a cenizas tu {tileName}!",
-    "tileDestroyed": "¡El {tileName} de {playerName} fue destruido por el Dragón!",
+    "burnsYourGarrison": "¡El Dragón quema tu {tileName}, su guarnición se pierde!",
+    "garrisonKilled": "¡El Dragón acabó con la guarnición de {tileName} de {playerName}!",
     "tileDamaged": "¡El {tileName} de {playerName} fue dañado por el Dragón (ahora nivel {level})!",
     "narrateSoarsOverhead": "Un enorme dragón negro vuela sobre {playerName} y sigue su camino"
   },

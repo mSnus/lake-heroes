@@ -572,7 +572,7 @@
     "dragon": {
       "title": "Dragon 🐉",
       "item1": "If you have more than 50 warriors at the <em>start</em> of your turn — choose to challenge the Dragon or roll dice instead.",
-      "item2": "Sometimes while travelling you may see the dragon in the sky. And if you're rich and famous, beware: he could attack you and burn your tiles to the ground!"
+      "item2": "Sometimes while travelling you may see the dragon in the sky. And if you're rich and famous, beware: he could attack you and burn your tiles: a tower falls, or a first-level tile loses its whole garrison!"
     },
     "copyrights": {
       "title": "Copyrights",
@@ -634,8 +634,8 @@
     "attacksYou": "The Dragon swoops down and attacks you!",
     "attackedNothingToBurn": "{playerName} is attacked by the dragon, but has nothing to burn.",
     "burnsYourTile": "Dragon burns your {tileName}!",
-    "burnsYourTileDown": "Dragon burns your {tileName} to the ground!",
-    "tileDestroyed": "{playerName}'s {tileName} was destroyed by the Dragon!",
+    "burnsYourGarrison": "Dragon burns your {tileName}, its garrison is lost!",
+    "garrisonKilled": "The Dragon killed the garrison of {playerName}'s {tileName}!",
     "tileDamaged": "{playerName}'s {tileName} was damaged by the Dragon (now level {level})!",
     "narrateSoarsOverhead": "A massive black dragon soars over {playerName}, then flies on"
   },
