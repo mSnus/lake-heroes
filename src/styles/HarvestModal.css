@@ -1,3 +1,12 @@
+/* Keep the painting bright at the edges and shade the trading controls. */
+.game-modal:has(> .harvest-modal) {
+  background-color: rgb(18 11 5 / 32%);
+}
+
+.game-modal.harvest-modal {
+  background: radial-gradient(ellipse 300px 380px, #150c05d6, #150c0599 61%, transparent);
+}
+
 .harvest-subtitle {
   font-family: 'HeroesTextured', serif;
   color: #c9a35a;

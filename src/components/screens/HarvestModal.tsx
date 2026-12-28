@@ -48,10 +48,9 @@ const HarvestModal: React.FC<HarvestModalProps> = ({ gameState, updateGameState,
 
   return (
     <GameModal
-      className="game-modal"
-      backgroundImage="assets/screens/caravan.jpg"
+      className="game-modal harvest-modal"
+      backgroundImage="assets/screens/harvest.webp"
       noBorder={true}
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.3)' }}
     >
       <div
         className="modal-content tavern-screen harvest-screen"
