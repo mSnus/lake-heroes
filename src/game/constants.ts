@@ -271,7 +271,7 @@ export const DRAGON_BOSS_DMG_MIN = 12;
 export const DRAGON_BOSS_DMG_MAX = 30;
 export const BOSS_TARGETS = 3;
 // An owned tile's towers: one per tile level, fixed in place on the defender's side.
-export const TOWER_HP = 100;
+export const TOWER_HP = 120;
 export const TOWER_DMG_MIN = 6;
 export const TOWER_DMG_MAX = 12;
 // A tower left without a garrison catches fire once this many enemies stand next to it,
