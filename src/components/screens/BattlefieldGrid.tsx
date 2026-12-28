@@ -495,6 +495,10 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
     }
 
     for (const e of lastEvents) {
+      if (e.type === 'ignite' || e.type === 'burn') overrideEmoji.set(e.unitId, '🔥');
+    }
+
+    for (const e of lastEvents) {
       if (e.type === 'death') overrideEmoji.set(e.unitId, '☠️');
     }
   }
@@ -510,6 +514,7 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
         <span className="bfg-tower-art">
           <Militia amount="" color={sideColor} />
           <img src="assets/sprites/tower.svg" alt="🏰" className="bfg-tower-img" />
+          {u.burning && <span className="bfg-tower-fire">🔥</span>}
         </span>
       );
     }

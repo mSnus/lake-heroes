@@ -11,6 +11,8 @@ import {
   DRAGON_BOSS_DMG_MAX,
   BOSS_TARGETS,
   TOWER_HP,
+  TOWER_FIRE_ATTACKERS,
+  TOWER_FIRE_DAMAGE,
   TOWER_DMG_MIN,
   TOWER_DMG_MAX,
   ABSORB_BASE,
@@ -899,6 +901,7 @@ export function resolveBrawlCombat(
 
   const living = state.units.map((u) => ({ ...u }));
   resolveCombat(living, living, opts, rng, events, movedIds, attackIntent);
+  burnTowers(living, state.reserves, events);
 
   const dead = living.filter((u) => u.hp <= 0);
   for (const u of dead) events.push({ type: 'death', unitId: u.id, side: u.side, kind: u.kind });
@@ -918,6 +921,26 @@ export function resolveBrawlCombat(
   if (status === 'tie') status = rng() < 0.5 ? 'attacker-win' : 'defender-win';
 
   return { state: { ...state, units: alive, turn: state.turn + 1, status }, events };
+}
+
+/** Towers already on fire burn; a tower whose side has no other units left
+ * catches fire from TOWER_FIRE_ATTACKERS enemies standing next to it. */
+function burnTowers(living: GridUnit[], reserves: GridUnit[], events: TurnEvent[]) {
+  for (const u of living) {
+    if (!isTower(u.kind) || u.hp <= 0) continue;
+    if (u.burning) {
+      u.hp -= TOWER_FIRE_DAMAGE;
+      events.push({ type: 'burn', unitId: u.id, side: u.side, kind: u.kind, damage: TOWER_FIRE_DAMAGE });
+      continue;
+    }
+
+    const guarded =
+      living.some((v) => v.side === u.side && v.hp > 0 && !isTower(v.kind)) || reserves.some((v) => v.side === u.side);
+    const besiegers = living.filter((v) => v.side !== u.side && v.hp > 0 && unitDistance(u, v) === 1).length;
+    if (guarded || besiegers < TOWER_FIRE_ATTACKERS) continue;
+    u.burning = true;
+    events.push({ type: 'ignite', unitId: u.id, side: u.side, kind: u.kind });
+  }
 }
 
 // A real battle always ends well before this, on either path -- just a

@@ -227,6 +227,16 @@
   width: auto;
 }
 
+.bfg-tower-fire {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: calc(var(--bfg-cell) * 0.6);
+  line-height: 1;
+  pointer-events: none;
+}
+
 .bfg-unit-tower .bfg-boss-effect {
   font-size: calc(var(--bfg-cell) * 0.55);
 }
