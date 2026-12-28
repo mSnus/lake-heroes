@@ -8,7 +8,6 @@ import { shouldChallengeDragon, planGarrisonWithdrawal } from '../ai/decisions';
 import { setEndTurn } from '../utils/endTurnStore';
 import { releasePrisonerOfWar } from './releasePrisonerOfWar';
 import { getPrisonProtectionArtifact } from '../game/artifacts';
-import { changeFame, KNIGHT_FAME } from '../utils/fame';
 import { endYear, startNewYear, yearForRound } from '../game/year';
 import { beginHarvestTurn } from './harvest';
 import { buyUnits } from './buyUnits';
@@ -97,6 +96,8 @@ export function beginTurn(board: GameState, updateGameState: (board: GameState) 
     // after this block.
     if (player.turnsToSkip === 0 && !player.isPrisonerOfWar) {
       const prisonArtifact = getPrisonProtectionArtifact(player);
+      const keptBefore = player.prisonExtraTurn;
+      player.prisonExtraTurn = false;
       if (prisonArtifact) {
         setGameMessage(
           board,
@@ -107,10 +108,15 @@ export function beginTurn(board: GameState, updateGameState: (board: GameState) 
           })
         );
         say(t('endTurn.prisonFineWaivedToast', { playerName: player.name, artifactName: prisonArtifact.name }), 'info');
+      } else if (player.gold < 10 && !keptBefore) {
+        // No gold for a bribe: one more turn in prison, then the guards let them go.
+        player.prisonExtraTurn = true;
+        player.turnsToSkip = 1;
+        setGameMessage(board, t('endTurn.dwellsInPrison', { playerName: player.name }));
+        say(t('endTurn.dwellsInPrison', { playerName: player.name }), 'info');
       } else if (player.gold < 10) {
-        changeFame(player, -1, player.isKnight ? KNIGHT_FAME : 1);
-        setGameMessage(board, t('endTurn.prisonFameFine', { playerName: player.name }));
-        say(t('endTurn.prisonFameFineToast', { playerName: player.name }), 'info');
+        setGameMessage(board, t('endTurn.prisonConvinces', { playerName: player.name }));
+        say(t('endTurn.prisonConvincesToast', { playerName: player.name }), 'info');
       } else {
         const fine = Math.round(player.gold / 4 / 10) * 10;
         if (fine === 0) {

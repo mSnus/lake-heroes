@@ -48,6 +48,8 @@ export class Player {
   position: number;
   image: string;
   turnsToSkip: number;
+  /** Already kept one extra turn in prison for having no gold to bribe the guards. */
+  prisonExtraTurn?: boolean;
   fame: number;
   /** Moral-standing counter -- see utils/karma.ts. Signed, 0 at start;
    * shown in the Kingdom Overview (see karmaEmoji). */
