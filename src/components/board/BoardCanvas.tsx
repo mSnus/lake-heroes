@@ -571,7 +571,11 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
                     </div>
                   )}
                   {(tile.spriteImage || isFogged) && (
-                    <div className="tile-sprite-container" style={ownerGlow ? { filter: ownerGlow } : undefined}>
+                    <div
+                      className="tile-sprite-container"
+                      data-landmark={painted && !tile.isOwnable ? tile.id : undefined}
+                      style={ownerGlow ? { filter: ownerGlow } : undefined}
+                    >
                       <div
                         className={`tile-sprite ${ownedClass}`}
                         style={

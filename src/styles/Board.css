@@ -894,6 +894,18 @@
 .board-generated .tile-sprite-container {
   pointer-events: none;
 }
+/* Apply to both layers of the season fade, keeping the castle on its shadow. */
+.board-generated [data-landmark='king-castle'] {
+  scale: 1.25;
+  transform-origin: 50% 84%;
+  filter: saturate(1.65) contrast(1.08);
+}
+.board-generated [data-landmark='joker'] {
+  filter: saturate(1.95) contrast(1.1);
+}
+.board-generated [data-landmark='sphynx'] {
+  filter: saturate(1.7) contrast(1.08);
+}
 .board-generated .tile-title {
   position: absolute;
   top: 86%;
