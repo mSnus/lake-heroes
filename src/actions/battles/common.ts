@@ -104,7 +104,8 @@ export function logBattleSummary(
   capturedTileName: string | null,
   armyBefore: ArmyTally,
   goldBefore: number,
-  claimed: boolean = false
+  claimed: boolean = false,
+  razed: boolean = false
 ): void {
   const unitsBefore = armyBefore.militia + armyBefore.riders;
   const unitsAfter = attacker.units;
@@ -141,7 +142,9 @@ export function logBattleSummary(
         : 'battleCommon.tiesVerb'
   );
   const capturePart =
-    outcome === 'attacker' && capturedTileName ? t('battleCommon.capturedPart', { tileName: capturedTileName }) : '';
+    outcome === 'attacker' && capturedTileName
+      ? t(razed ? 'battleCommon.razedPart' : 'battleCommon.capturedPart', { tileName: capturedTileName })
+      : '';
   const unitsPart =
     unitDiff > 0
       ? t('battleCommon.lostUnitsPart', { army: lostArmy, before: unitsBefore, after: unitsAfter })

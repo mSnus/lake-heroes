@@ -416,7 +416,8 @@
     "hireWorkers": "hire the free folk",
     "sellResourcesToPayFee": "sell food and arms to pay the fee",
     "takeFromGarrisons": "take {amount}🧍 back from garrisons",
-    "discardTile": "give up {saleName} to make room for {tileName}"
+    "discardTile": "give up {saleName} to make room for {tileName}",
+    "razeTile": "raze {tile}"
   },
   "boardCanvas": {
     "challengeDragon": "Challenge the Dragon"
@@ -462,7 +463,7 @@
       "discoverTitle": "Discover",
       "discoverBody": "new tiles and get rewarded for that",
       "own": "<strong> Own tiles</strong> by defeating their guards — claiming costs no gold; a tile's price still sets its toll, upgrades and sale value. Visiting own tiles brings you {visitGoldMult}x its own income, or {visitUnitsShare}x🧍🏻 from a Tower. A won claim also brings the spoils of a successful loot (unless you looted that tile this turn).",
-      "tileLimit": "<strong>At most {maxTiles} tiles</strong> — you can own up to {maxTiles} tiles, yielded ones included. At the limit you can still loot, but to claim a new tile you first have to sell one.",
+      "tileLimit": "<strong>At most {maxTiles} tiles</strong> — you can own up to {maxTiles} tiles, yielded ones included. At the limit you can still loot, but to claim a new tile you first have to sell one. Attacking another player's tile at the limit razes 🔥 it on a win: it loses its upgrades, burns until the next round, and then zombies guard it.",
       "landingOnOpponent": "<strong>Landing on an opponent's tile</strong> — its toll 💰 (half the tile's base price, more if upgraded) is collected automatically. Once it is paid, you may leave peacefully or attack ⚔️ its garrison and towers; a win takes the tile with its upgrades. A captured tile smoulders 🔥 until its new owner's next turn: no toll, no income, and it can't be attacked. If you cannot cover a toll, sell or yield tiles; if that is still not enough, you become a prisoner of war, skip a turn in prison, then receive the King's ransom to continue. If the owner is in prison, there's no toll, and you may attack the tile from its card.",
       "syndicates": "<strong>Syndicates</strong> — own every tile of some group and you form a syndicate: its income is <strong>doubled</strong>",
       "groupEffects": "<strong>Group effects</strong> — owning any Mill makes your food tiles of other groups pay ×1.5, any Crafts tile does the same for other groups' arms tiles, and any Camp for unit tiles (Towers)",
@@ -766,7 +767,10 @@
     "yieldFor": "Yield for {gold}",
     "sellFor": "Sell for {gold}",
     "payGold": "Pay {gold}",
-    "tileLimitNoAttack": "You already own {max} tiles, so you can’t take another one"
+    "raze": "🔥 Raze",
+    "tileLimitRaze": "You already own {max} tiles: a win razes this one 🔥. Sell one of yours to attack and take it instead.",
+    "foundDefenceless": "found {tile}{towers}{br}belonging to{br}{owner}{br}defenceless",
+    "takeIt": "Take it"
   },
   "fightDragon": {
     "willDareChallenge": "A terrifying dragon guards a pile of gold and jewels. Will {playerSpan} dare to challenge it?",
@@ -862,7 +866,8 @@
     "gainedGoldPart": ", gained {gold}🟡",
     "lostGoldPart": ", lost {gold}🟡 ({before}→{after})",
     "logLine": "⚔️ {attackerName} {outcomeVerb} with {defenderLabel}{capturePart}{unitsPart}{goldPart}",
-    "capturedPart": ", captured {tileName}"
+    "capturedPart": ", captured {tileName}",
+    "razedPart": ", razed {tileName}"
   },
   "resolveTileBattle": {
     "losingSuffix": "\nlosing {army}",
@@ -877,7 +882,10 @@
     "armyRetreats": "{attackerName}'s army retreats{lossStr}",
     "theGuards": "the guards",
     "captures": "{attackerName} captures {tileName}{lossStr}!",
-    "capturedGameMessage": "{attackerName} captured {tileName}{lossStr}!"
+    "capturedGameMessage": "{attackerName} captured {tileName}{lossStr}!",
+    "razedGameMessage": "{attackerName} razed {tileName}{lossStr}{plunderStr}!",
+    "razes": "{attackerName} razes {tileName}{lossStr}{plunderStr}!",
+    "plunderSuffix": ", plundering {gold}🟡"
   },
   "resolveCaravanBattle": {
     "whileUnitsLostGame": " while {army} were lost",
@@ -1401,7 +1409,8 @@
     "found": "found the {items}",
     "joker": "The {event} happened.",
     "dragonAttack": "The Dragon attacked.",
-    "dragonFight": "Fought the Dragon."
+    "dragonFight": "Fought the Dragon.",
+    "razed": "Razed {tileName} ({ownerName})."
   },
   "victory": {
     "heading": "Glorious victory!",

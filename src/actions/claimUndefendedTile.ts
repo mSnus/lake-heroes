@@ -7,6 +7,8 @@ import { setEndTurn } from '../utils/endTurnStore';
 import { showTileClaimScreen } from './showTileClaimScreen';
 import { setGameMessage } from '../utils/gameMessage';
 import { t } from '../i18n';
+import { razeRivalTile } from './battles/resolveTileBattle';
+import { clearScreen } from '../utils/screenStore';
 
 /**
  * A rival's tile with an empty garrison (defence 0) needs no fight — the
@@ -45,4 +47,21 @@ export function claimUndefendedTile(
   updateGameState(board);
 
   showTileClaimScreen({ tile, player: attacker, gameState: board, updateGameState });
+}
+
+/** A human at the tile limit burns a defenceless rival tile down instead of taking it. */
+export function razeUndefendedTile(board: GameState | null, updateGameState: (board: GameState) => void) {
+  if (!board) return;
+
+  const attacker = board.activePlayer;
+  const tile = board.activeTile;
+  if (!tile.isOwned() || tile.garrison > 0) return;
+
+  const defender = board.players.find((p) => p.id === tile.owner);
+  const message = razeRivalTile(board, attacker, defender, tile);
+  attacker.hasResolvedTileEncounterThisTurn = true;
+  say(message, 'success');
+  clearScreen();
+  setEndTurn();
+  updateGameState(board);
 }

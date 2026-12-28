@@ -13,13 +13,13 @@ import { changeKarma } from '../utils/karma';
 import { changeStars } from '../utils/stars';
 import { fightTile } from './fightTile';
 import { sellTile } from './sellTile';
-import { claimUndefendedTile } from './claimUndefendedTile';
+import { claimUndefendedTile, razeUndefendedTile } from './claimUndefendedTile';
 import { HeroHourScreen } from '../components/screens/HeroHourScreen';
 import { TollScreen } from '../components/screens/TollScreen';
 import { computeFeeOptions, FeeOptions } from './feeOptions';
 import { checkZombieAmbushEncounter } from './zombieAmbushEncounter';
 import { setGameMessage } from '../utils/gameMessage';
-import { getCharacterConfig, shouldSeekRevenge, sortTilesBySacrifice, pickHeroHourTarget, pickTilesToYield, sellResourcesForToll, tileAttackDefence } from '../ai/decisions';
+import { getCharacterConfig, shouldSeekRevenge, sortTilesBySacrifice, pickHeroHourTarget, pickTilesToYield, sellResourcesForToll, razesInstead, razeWillingness } from '../ai/decisions';
 import { yieldTile } from './yieldTile';
 import { showBattleScreen } from '../game/battleGrid/battleResolution';
 import { announce } from '../utils/announce';
@@ -225,7 +225,7 @@ export function showTileEncounterScreen(
 
   // A jailed owner collects no fee; the tile can still be attacked from its Tile Card.
   if (owner && isJailed(board, owner)) {
-    if (player.isComputer && canRazeJailedTile(board) && shouldSeekRevenge(player, tileAttackDefence(tile))) {
+    if (player.isComputer && canRazeJailedTile(board) && shouldSeekRevenge(board, player, tile)) {
       announce(player, tile.garrison > 0 ? 'botController.fight' : 'botController.takeUndefendedTile', {
         tile: tile.shortName,
       });
@@ -246,36 +246,20 @@ export function showTileEncounterScreen(
     return;
   }
 
-  // An empty garrison means nothing to fight and no one to collect a toll —
-  // skip straight to a free, no-battle takeover.
+  // An empty garrison means nothing to fight and no one to collect a toll:
+  // the same screen offers a free takeover instead.
   if (defence === 0) {
-    const encounter = {
-      playerName: player.name,
-      playerColor: player.color,
-      tile,
-      ownerName: owner?.name ?? undefined,
-      ownerColor: owner?.color,
-      canFight: false,
-      outcomeText: undefined,
-      gold: player.gold,
-      militia: player.militia,
-      riders: player.riders,
-      fame: player.fame,
-      playerImage: player.image,
-    };
-
     showScreen({
-      background: 'assets/screens/guards.jpg',
-      fade: true,
-      spriteImage: tile.spriteImage,
-      encounter,
-      buttons: [
-        {
-          label: t('afterMoveLogic.defencelessItsMine'),
-          action: 'claim-undefended',
-          onClick: () => claimUndefendedTile(board, updateGameState),
-        },
-      ],
+      content: React.createElement(TollScreen, {
+        gameState: board,
+        player,
+        tile,
+        owner,
+        fee: 0,
+        canFight: false,
+        defenceless: true,
+        updateGameState,
+      }),
     });
     return;
   }
@@ -323,8 +307,19 @@ function resolveGuardsHeadless(
   // An empty garrison is a free takeover, not a fight -- same shortcut the
   // real guards screen takes above (see the defence === 0 branch).
   if (opts.defence === 0) {
-    announce(player, 'botController.takeUndefendedTile');
-    claimUndefendedTile(board, updateGameState);
+    if (!razesInstead(board, player, tile)) {
+      announce(player, 'botController.takeUndefendedTile');
+      claimUndefendedTile(board, updateGameState);
+    } else if (Math.random() < razeWillingness(board, player, tile)) {
+      announce(player, 'botController.razeTile', { tile: tile.shortName });
+      razeUndefendedTile(board, updateGameState);
+    } else {
+      announce(player, 'botController.noRevenge');
+      player.hasResolvedTileEncounterThisTurn = true;
+      closeTopic();
+      setEndTurn();
+    }
+
     return;
   }
 
@@ -369,8 +364,8 @@ function resolveGuardsHeadless(
   }
 
   player.hasSettledTollThisTurn = true;
-  if (shouldSeekRevenge(player, tileAttackDefence(tile))) {
-    announce(player, 'botController.fight', { tile: tile.shortName });
+  if (shouldSeekRevenge(board, player, tile)) {
+    announce(player, razesInstead(board, player, tile) ? 'botController.razeTile' : 'botController.fight', { tile: tile.shortName });
     fightTile(board, updateGameState);
   } else {
     announce(player, 'botController.noRevenge');

@@ -18,7 +18,7 @@ import {
 } from '../game/constants';
 import { karmaWillingness } from '../utils/karma';
 import { Resource, harvestSellPrice, resourcesGoldValue, tradeResource, unitGoldValue } from '../game/resources';
-import { FOOD_SELL_PRICE, ARMS_SELL_PRICE, TOWER_POWER } from '../game/constants';
+import { FOOD_SELL_PRICE, ARMS_SELL_PRICE, TOWER_POWER, KARMA_CURSED } from '../game/constants';
 import { tileTowers } from '../game/battleGrid/battleSetup';
 import { yieldRefund } from '../actions/yieldTile';
 
@@ -315,17 +315,33 @@ export function pickTilesToYield(board: GameState, player: Player, owed: number)
  * over the garrison, and a minimum absolute army size so a tiny force never
  * throws itself at a tiny garrison just because the ratio happens to work.
  */
-export function shouldSeekRevenge(player: Player, defence: number): boolean {
+export function shouldSeekRevenge(board: GameState, player: Player, tile: Tile): boolean {
   const cfg = getCharacterConfig(player);
   if (!cfg) return false;
 
   const { powerRatio, minPower } = cfg.revenge;
   if (player.armyPower <= minPower) return false;
 
-  if (player.armyPower < powerRatio * defence) return false;
+  if (player.armyPower < powerRatio * tileAttackDefence(tile)) return false;
 
-  // A won attack takes the tile, which costs karma.
-  return Math.random() < karmaWillingness(player);
+  // A won attack takes (or razes) the tile, which costs karma.
+  return Math.random() < (razesInstead(board, player, tile) ? razeWillingness(board, player, tile) : karmaWillingness(player));
+}
+
+/**
+ * A won attack on a rival's tile razes it instead of taking it: a human at the tile limit,
+ * or a bot at the limit whose every tile is worth more than this one.
+ */
+export function razesInstead(board: GameState, player: Player, tile: Tile): boolean {
+  if (!tile.isOwned() || tile.owner === player.id || !atTileLimit(board, player)) return false;
+  return !player.isComputer || !pickTileToDiscard(board, player, tile);
+}
+
+/** How likely a bot is to raze: its character's razeChance, or always when the owner's karma is cursed. */
+export function razeWillingness(board: GameState, player: Player, tile: Tile): number {
+  const owner = board.players.find((p) => p.id === tile.owner);
+  if (owner && owner.karma <= KARMA_CURSED) return 1;
+  return getCharacterConfig(player)?.razeChance ?? 0;
 }
 
 /** A tile's garrison plus its towers, as a bot weighs an attack on it; an empty garrison is taken without a fight. */

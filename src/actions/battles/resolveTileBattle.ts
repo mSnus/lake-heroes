@@ -1,7 +1,9 @@
 import { GameState } from '../../game/GameState';
 import { Player } from '../../game/Player';
 import { Tile } from '../../game/Tile';
-import { captureTile, grantTile } from '../../game/tileOwnership';
+import { captureTile, grantTile, razeTile } from '../../game/tileOwnership';
+import { razesInstead } from '../../ai/decisions';
+import { noteTurnEvent } from '../../game/turnSummary';
 import { changeFame } from '../../utils/fame';
 import { changeKarma } from '../../utils/karma';
 import {
@@ -22,6 +24,24 @@ import { recordStatEvent } from '../../game/statistics';
 import { setGameMessage } from '../../utils/gameMessage';
 import { t } from '../../i18n';
 
+/** Burn a rival's tile down, plundering half of what was sunk into it; returns the result message. */
+export function razeRivalTile(board: GameState, attacker: Player, defender: Player | undefined, tile: Tile, lossStr = ''): string {
+  // Read before the raze resets the level.
+  const plunder = Math.floor(tile.currentPrice.gold / 2 / 5) * 5;
+  razeTile(board, tile);
+  attacker.gold += plunder;
+
+  changeKarma(attacker, -1);
+  if (defender) {
+    changeFame(defender, -1);
+    noteTurnEvent(t('summaryLog.razed', { tileName: tile.name, ownerName: defender.name }));
+  }
+
+  const plunderStr = plunder > 0 ? t('resolveTileBattle.plunderSuffix', { gold: plunder }) : '';
+  setGameMessage(board, t('resolveTileBattle.razedGameMessage', { attackerName: attacker.name, tileName: tile.name, lossStr, plunderStr }));
+  return t('resolveTileBattle.razes', { attackerName: attacker.name, tileName: tile.name, lossStr, plunderStr });
+}
+
 /**
  * Resolve a battle for a tile.
  * - Win on an unowned tile = CLAIM: attacker loses killed units, pays the
@@ -29,6 +49,7 @@ import { t } from '../../i18n';
  *   ownership. New owner's garrison starts empty — they must station troops.
  * - Win on an owned tile = CAPTURE: attacker loses killed units and takes
  *   the tile with its upgrades; it smoulders until the new owner's next turn.
+ *   At the tile limit it is RAZED instead (see razesInstead).
  * - Defeat: attacker loses killed units. On an owned tile, the owner's real
  *   garrison takes real losses too (defenderUnitsKilled); on an unowned
  *   (wild-guarded) tile, the guard count is untouched -- they aren't a real
@@ -54,6 +75,7 @@ export function resolveTileBattle(
   const armyBefore = tallyArmy(attacker);
   const goldBefore = attacker.gold;
   const claiming = !tile.isOwned();
+  const razing = razesInstead(board, attacker, tile);
 
   // A tie leaves the tile owned by the same opponent, same as before the
   // fight -- without this, a reload right after a tied battle would
@@ -90,6 +112,9 @@ export function resolveTileBattle(
         message += ' ' + t('resolveTileBattle.contractFulfilled', { award: contractResult.award });
       }
 
+      victoryBg = true;
+    } else if (razing) {
+      message = razeRivalTile(board, attacker, defender, tile, lossStr);
       victoryBg = true;
     } else {
       makeRoomForClaim(board, attacker, tile);
@@ -152,7 +177,7 @@ export function resolveTileBattle(
     recordStatEvent(board, attacker, outcome === 'attacker' ? 'battle-won' : 'battle-lost', opponentName);
   }
 
-  logBattleSummary(attacker, opponentName, outcome, outcome === 'attacker' ? tile.name : null, armyBefore, goldBefore, claiming);
+  logBattleSummary(attacker, opponentName, outcome, outcome === 'attacker' ? tile.name : null, armyBefore, goldBefore, claiming, razing);
 
   return { outcome, message, victoryBg, lostBg };
 }

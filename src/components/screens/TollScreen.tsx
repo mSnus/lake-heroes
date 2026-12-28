@@ -17,14 +17,21 @@ import { clearScreen } from '../../utils/screenStore';
 import { setEndTurn } from '../../utils/endTurnStore';
 import { chargeToll, triggerPrisonerOfWar } from '../../actions/afterMoveLogic';
 import { fightTile } from '../../actions/fightTile';
+import { claimUndefendedTile, razeUndefendedTile } from '../../actions/claimUndefendedTile';
 import { sellTile, sellRefund } from '../../actions/sellTile';
 import { yieldTile, yieldRefund } from '../../actions/yieldTile';
-import { shouldSeekRevenge, sortTilesBySacrifice, pickTilesToYield, sellResourcesForToll, tileAttackDefence } from '../../ai/decisions';
+import {
+  shouldSeekRevenge,
+  sortTilesBySacrifice,
+  pickTilesToYield,
+  sellResourcesForToll,
+  razesInstead,
+  razeWillingness,
+} from '../../ai/decisions';
 import { fmtPrice } from '../board/TileCard';
 import { announce } from '../../utils/announce';
 import { closeTopic } from '../../utils/say';
 import { changeKarma } from '../../utils/karma';
-import { atTileLimit } from '../../game/tileLimit';
 import { MAX_OWNED_TILES } from '../../game/constants';
 import { useT } from '../../i18n';
 import { tJsx } from '../../i18n/tJsx';
@@ -43,6 +50,8 @@ interface TollScreenProps {
    * settled the toll (e.g. after a reload), which charges
    * nothing fresh and has no "before" to show. */
   goldBefore?: number;
+  /** The owner left no garrison: no toll, and the tile can simply be taken. */
+  defenceless?: boolean;
   updateGameState: (board: GameState) => void;
 }
 
@@ -66,6 +75,7 @@ export const TollScreen: React.FC<TollScreenProps> = ({
   fee,
   canFight,
   goldBefore,
+  defenceless = false,
   updateGameState,
 }) => {
   const t = useT();
@@ -75,7 +85,7 @@ export const TollScreen: React.FC<TollScreenProps> = ({
     forceRerender((v) => v + 1);
   };
 
-  const settled = player.hasSettledTollThisTurn;
+  const settled = defenceless || player.hasSettledTollThisTurn;
   const remaining = player.owedToll;
 
   // Food and arms sold at the Harvest's rates go straight to the toll.
@@ -96,6 +106,7 @@ export const TollScreen: React.FC<TollScreenProps> = ({
     refresh();
   };
 
+  // After the toll is settled a sale only makes room: charging again would take the full toll twice.
   const handleSell = (target: Tile) => {
     const refund = sellRefund(target);
     if (
@@ -105,8 +116,12 @@ export const TollScreen: React.FC<TollScreenProps> = ({
     )
       return;
     sellTile(gameState, player, target);
-    settleAfterSale();
+    if (settled) refresh();
+    else settleAfterSale();
   };
+
+  // At the tile limit a win razes instead; selling a tile makes room to take it.
+  const razing = razesInstead(gameState, player, tile);
 
   const handleYield = (target: Tile) => {
     const refund = yieldRefund(target);
@@ -123,7 +138,11 @@ export const TollScreen: React.FC<TollScreenProps> = ({
     setEndTurn();
   };
 
-  const handleRevenge = () => fightTile(gameState, updateGameState);
+  const handleRevenge = () => {
+    if (!defenceless) fightTile(gameState, updateGameState);
+    else if (razing) razeUndefendedTile(gameState, updateGameState);
+    else claimUndefendedTile(gameState, updateGameState);
+  };
 
   const handlePrison = () => triggerPrisonerOfWar(gameState, updateGameState, owner);
 
@@ -140,6 +159,16 @@ export const TollScreen: React.FC<TollScreenProps> = ({
     const wait = () => new Promise<void>((resolve) => setTimeout(resolve, BOT_STEP_DELAY_MS));
 
     (async () => {
+      if (defenceless) {
+        const take = !razing || Math.random() < razeWillingness(gameState, player, tile);
+        announce(player, !take ? 'botController.noRevenge' : razing ? 'botController.razeTile' : 'botController.takeUndefendedTile', { tile: tile.shortName });
+        await wait();
+        if (cancelled) return;
+        if (take) handleRevenge();
+        else handleGoWithPeace();
+        return;
+      }
+
       if (player.owedToll > 0 && (player.food > 0 || player.arms > 0)) {
         announce(player, 'botController.sellResourcesToPayFee');
         await wait();
@@ -177,8 +206,8 @@ export const TollScreen: React.FC<TollScreenProps> = ({
         return;
       }
 
-      const revenge = canFight && shouldSeekRevenge(player, tileAttackDefence(tile));
-      announce(player, revenge ? 'botController.fight' : 'botController.noRevenge', { tile: tile.shortName });
+      const revenge = canFight && shouldSeekRevenge(gameState, player, tile);
+      announce(player, !revenge ? 'botController.noRevenge' : razing ? 'botController.razeTile' : 'botController.fight', { tile: tile.shortName });
       await wait();
       if (cancelled) return;
       if (revenge) handleRevenge();
@@ -189,6 +218,25 @@ export const TollScreen: React.FC<TollScreenProps> = ({
       cancelled = true;
     };
   }, []);
+
+  const tileRow = (withYield: boolean) => (
+    <div className="toll-tile-row">
+      {ownedTiles.map(({ idx, tile: t2 }) => (
+        <div className="toll-tile-block" key={idx}>
+          {t2.spriteImage && <SpriteCircleIcon src={t2.spriteImage} size="3rem" style={{ marginBottom: 0 }} />}
+          <div className="toll-tile-name">{t2.shortName}</div>
+          {withYield && !t2.isYielded && (
+            <button className="toll-tile-button" onClick={() => handleYield(t2)}>
+              {tJsx('tollScreen.yieldFor', { gold: <Gold amount={yieldRefund(t2)} /> })}
+            </button>
+          )}
+          <button className="toll-tile-button" onClick={() => handleSell(t2)}>
+            {tJsx('tollScreen.sellFor', { gold: <Gold amount={sellRefund(t2).gold} /> })}
+          </button>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <ScreenBackground image="assets/screens/guards.jpg" style={{ paddingTop: '1rem' }}>
@@ -205,33 +253,44 @@ export const TollScreen: React.FC<TollScreenProps> = ({
           <Militia amount={player.militia} color={player.image} knight={player.isKnight} />
           {player.riders > 0 && <Rider amount={player.riders} color={player.image} />}
           <br />
-          {tJsx('screenRenderer.wasForcedToPay', {
-            amount: (
-              <>
-                <br />
-                <Gold amount={fee} />
-                {goldBefore !== undefined && (
-                  <>
-                    {' '}(
-                    <span className="gold-struck">
-                      <Gold amount={goldBefore} />
-                    </span>{' '}
-                    → <Gold amount={player.gold} />)
-                  </>
-                )}
-              </>
-            ),
-          })}
-          <br />
-          {owner &&
-            tJsx('screenRenderer.toOwner', {
+          {defenceless && owner ? (
+            tJsx('tollScreen.foundDefenceless', {
+              tile: <strong style={{ color: tile.groupTextColor }}>{tile.name}</strong>,
+              towers: Array.from({ length: tile.level }, (_, i) => <Tower key={i} />),
               owner: <PlayerLabel name={owner.name} color={owner.color} bold />,
-            })}
-          <br />
-          {tJsx('screenRenderer.forTheTile', {
-            tile: <strong style={{ color: tile.groupTextColor }}>{tile.name}</strong>,
-            towers: Array.from({ length: tile.level }, (_, i) => <Tower key={i} />),
-          })}
+              br: <br />,
+            })
+          ) : (
+            <>
+              {tJsx('screenRenderer.wasForcedToPay', {
+                amount: (
+                  <>
+                    <br />
+                    <Gold amount={fee} />
+                    {goldBefore !== undefined && (
+                      <>
+                        {' '}(
+                        <span className="gold-struck">
+                          <Gold amount={goldBefore} />
+                        </span>{' '}
+                        → <Gold amount={player.gold} />)
+                      </>
+                    )}
+                  </>
+                ),
+              })}
+              <br />
+              {owner &&
+                tJsx('screenRenderer.toOwner', {
+                  owner: <PlayerLabel name={owner.name} color={owner.color} bold />,
+                })}
+              <br />
+              {tJsx('screenRenderer.forTheTile', {
+                tile: <strong style={{ color: tile.groupTextColor }}>{tile.name}</strong>,
+                towers: Array.from({ length: tile.level }, (_, i) => <Tower key={i} />),
+              })}
+            </>
+          )}
         </div>
 
         {!settled ? (
@@ -253,24 +312,7 @@ export const TollScreen: React.FC<TollScreenProps> = ({
               </div>
             )}
 
-            <div className="toll-tile-row">
-              {ownedTiles.map(({ idx, tile: t2 }) => (
-                <div className="toll-tile-block" key={idx}>
-                  {t2.spriteImage && (
-                    <SpriteCircleIcon src={t2.spriteImage} size="3rem" style={{ marginBottom: 0 }} />
-                  )}
-                  <div className="toll-tile-name">{t2.shortName}</div>
-                  {!t2.isYielded && (
-                    <button className="toll-tile-button" onClick={() => handleYield(t2)}>
-                      {tJsx('tollScreen.yieldFor', { gold: <Gold amount={yieldRefund(t2)} /> })}
-                    </button>
-                  )}
-                  <button className="toll-tile-button" onClick={() => handleSell(t2)}>
-                    {tJsx('tollScreen.sellFor', { gold: <Gold amount={sellRefund(t2).gold} /> })}
-                  </button>
-                </div>
-              ))}
-            </div>
+            {tileRow(true)}
 
             {ownedTiles.length === 0 && resourceValue < remaining && (
               <div className="game-menu">
@@ -280,12 +322,15 @@ export const TollScreen: React.FC<TollScreenProps> = ({
           </div>
         ) : (
           <div className="game-menu pay-or-fight-grid" style={{ '--pay-or-fight-cols': 2 } as React.CSSProperties}>
-            <DecoratedButton disabled={!canFight} onClick={handleRevenge}>
-              {t('afterMoveLogic.revenge')}
+            <DecoratedButton disabled={!canFight && !defenceless} onClick={handleRevenge}>
+              {t(razing ? 'tollScreen.raze' : defenceless ? 'tollScreen.takeIt' : 'afterMoveLogic.revenge')}
             </DecoratedButton>
             <DecoratedButton onClick={handleGoWithPeace}>{t('afterMoveLogic.goWithPeace')}</DecoratedButton>
-            {!player.isComputer && atTileLimit(gameState, player) && (
-              <div className="toll-limit-note">{t('tollScreen.tileLimitNoAttack', { max: MAX_OWNED_TILES })}</div>
+            {razing && (
+              <>
+                <div className="toll-limit-note">{t('tollScreen.tileLimitRaze', { max: MAX_OWNED_TILES })}</div>
+                <div className="toll-limit-sell">{tileRow(false)}</div>
+              </>
             )}
           </div>
         )}
