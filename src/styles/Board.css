@@ -719,10 +719,10 @@
   filter: brightness(1.09);
 }
 .map-sails {
-  width: 80%;
-  height: 80%;
-  left: 52.4%;
-  top: 36.4%;
+  width: 73%;
+  height: 73%;
+  left: 53.8%;
+  top: 35.2%;
   position: absolute;
   translate: -50% -50%;
   animation: map-turn 8s linear infinite;
@@ -735,9 +735,9 @@
   bottom: 50%;
   left: 42.5%;
   background:
-    repeating-linear-gradient(0deg, #8b4c23 0 5%, transparent 5% 16%),
-    linear-gradient(90deg, #ebc486 44%, #985222 45% 55%, #ffe8ae 56%);
-  border: 1.5px solid #5b2b13;
+    repeating-linear-gradient(0deg, #735237 0 4%, transparent 5% 16%),
+    linear-gradient(90deg, #d9bc96 44%, #745538 45% 55%, #e6d4ad 56%);
+  border: 1.5px solid #553a27;
   clip-path: polygon(
     0 0,
     100% 0,
@@ -764,8 +764,15 @@
   position: absolute;
   inset: 44%;
   border-radius: 50%;
-  background: radial-gradient(#945432 12%, #ffd268 20% 39%, #ac5b18 45%);
-  border: 1px solid #612709;
+  background: radial-gradient(#49372a 15%, #ecce9e 18% 29%, #a27a55 34% 50%, #533d2a 53%);
+  border: 1px solid #392e22;
+}
+/* The snow-covered mill has a slightly different axle position. */
+.map-sails[data-winter] {
+  left: 52.3%;
+  top: 36.3%;
+  transform: rotate(45deg);
+  animation: none;
 }
 @keyframes map-turn {
   to {
@@ -825,7 +832,7 @@
     content: '';
     position: absolute;
     left: 64%;
-    top: 9%;
+    top: 1%;
     width: 13%;
     height: 13%;
     background: radial-gradient(#fff9ee, transparent 70%);

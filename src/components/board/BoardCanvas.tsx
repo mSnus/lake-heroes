@@ -497,8 +497,9 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
     if (map && isFogged) tileClass += ' tile-fogged';
     if (map && tile.isOwned() && !isFogged) tileClass += ' tile-fortified';
     const painted = map && !isFogged ? paintedTile(tile.spriteImage, artTurn) : undefined;
-    const sailsIn = (turn: number) => tile.spriteImage === 'assets/sprites/windmill.png' && (turn - 1) % 4 !== 0;
-    const sails = painted && sailsIn(artTurn);
+    const windmill = tile.spriteImage === 'assets/sprites/windmill.png';
+    const sails = painted && windmill;
+    const wintry = (turn: number) => (turn - 1) % 4 === 0 || undefined;
     const leavingArt = painted && leavingTurn !== undefined ? paintedTile(tile.spriteImage, leavingTurn) : undefined;
     const ghost = leavingArt && JSON.stringify(leavingArt) !== JSON.stringify(painted) ? leavingArt : undefined;
     const isOnFire = tile.isOnFire(board.round);
@@ -584,7 +585,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
                         }
                       >
                         {sails && (
-                          <span className="map-sails" aria-hidden>
+                          <span className="map-sails" data-winter={wintry(artTurn)} aria-hidden>
                             <b /><b /><b /><b />
                           </span>
                         )}
@@ -594,8 +595,8 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
                       </div>
                       {ghost && (
                         <div className={`tile-sprite ${ownedClass} tile-sprite-leaving`} style={ghost} aria-hidden>
-                          {sailsIn(leavingTurn!) && (
-                            <span className="map-sails">
+                          {windmill && (
+                            <span className="map-sails" data-winter={wintry(leavingTurn!)}>
                               <b /><b /><b /><b />
                             </span>
                           )}
