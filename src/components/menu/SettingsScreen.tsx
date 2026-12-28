@@ -3,6 +3,7 @@ import { playCue } from '../../utils/gameAudio';
 import { clearScreen } from '../../utils/screenStore';
 import { DecoratedButton } from '../ui/DecoratedButton';
 import { setSettings, useSettings } from '../../utils/settingsStore';
+import { fullscreenSupported, setFullscreen } from '../../utils/fullscreen';
 import { LANGUAGES, setLanguage, useLanguage, Language, useT } from '../../i18n';
 import GameModal from '../screens/GameModal';
 import '../../styles/modal.css';
@@ -33,6 +34,20 @@ const SettingsScreen: React.FC = () => {
             ))}
           </select>
         </div>
+
+        {fullscreenSupported() && (
+          <div className="settings-field">
+            <label className="settings-toggle-label">
+              <input
+                type="checkbox"
+                checked={settings.fullscreen}
+                onChange={(e) => setFullscreen(e.target.checked)}
+              />
+              {t('settingsScreen.fullscreen')}
+            </label>
+            <span className="settings-hint">{t('settingsScreen.fullscreenHint')}</span>
+          </div>
+        )}
 
         {(['musicVolume', 'effectsVolume'] as const).map((key) => (
           <div className="settings-field settings-volume" key={key}>

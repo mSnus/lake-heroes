@@ -1195,7 +1195,9 @@
     "effectsVolume": "Sound effects",
     "gameLog": "Game log",
     "logSummary": "Summary",
-    "logDetailed": "Detailed"
+    "logDetailed": "Detailed",
+    "fullscreen": "Full screen",
+    "fullscreenHint": "Hides the browser bars. Esc or the back gesture leaves full screen and turns this off."
   },
   "versionMismatch": {
     "message": "🔄 New version available (you have {running}, server has {latest}) — tap to update",

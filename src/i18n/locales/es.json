@@ -1191,7 +1191,9 @@
     "effectsVolume": "Efectos de sonido",
     "gameLog": "Registro del juego",
     "logSummary": "Resumen",
-    "logDetailed": "Detallado"
+    "logDetailed": "Detallado",
+    "fullscreen": "Pantalla completa",
+    "fullscreenHint": "Oculta las barras del navegador. Esc o el gesto de volver salen de la pantalla completa y la desactivan."
   },
   "battleSimScreen": {
     "attacker": "Atacante",

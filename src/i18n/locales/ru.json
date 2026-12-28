@@ -1188,7 +1188,9 @@
     "effectsVolume": "Звуковые эффекты",
     "gameLog": "Журнал игры",
     "logSummary": "Кратко",
-    "logDetailed": "Подробно"
+    "logDetailed": "Подробно",
+    "fullscreen": "Полноэкранный режим",
+    "fullscreenHint": "Скрывает панели браузера. Esc или жест «назад» выходят из полноэкранного режима и отключают его."
   },
   "battleSimScreen": {
     "attacker": "Атакующий",

@@ -25,6 +25,8 @@ export interface AppSettings {
   disableFogOfWar: boolean;
   /** Which log the drawer shows: one line per turn (plus every message of your own turns), or every message. Both are always collected. */
   logMode: 'summary' | 'detailed';
+  /** Browser fullscreen (see utils/fullscreen.ts); entering needs a tap, so a reload re-enters on the first one. */
+  fullscreen: boolean;
 }
 
 // autoEndTurn/mapAutoZoom default true (preserve today's always-on
@@ -40,6 +42,7 @@ export const SETTINGS_DEFAULTS: AppSettings = {
   heroMotion: 'system',
   disableFogOfWar: false,
   logMode: 'detailed',
+  fullscreen: false,
 };
 
 const STORAGE_KEY = 'app-settings';
@@ -60,6 +63,7 @@ function sanitize(raw: Partial<AppSettings> | null | undefined): AppSettings {
     heroMotion: merged.heroMotion === 'on' || merged.heroMotion === 'off' ? merged.heroMotion : 'system',
     disableFogOfWar: !!merged.disableFogOfWar,
     logMode: merged.logMode === 'summary' ? 'summary' : 'detailed',
+    fullscreen: !!merged.fullscreen,
   };
 }
 
