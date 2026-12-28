@@ -78,6 +78,20 @@ function lairStyle(map: BoardMap): React.CSSProperties {
   return { left: cliff.x + '%', top: cliff.y - rise + '%' };
 }
 
+function OwnershipFlag({ color }: { color: string }) {
+  return (
+    <svg className="tile-owner-flag" viewBox="0 0 36 52" color={color} aria-hidden="true">
+      <path d="M31 5V50" stroke="#38200e" strokeWidth="4" strokeLinecap="round" />
+      <path d="M30.5 5V50" stroke="#d39347" strokeWidth="1.6" />
+      <path d="M31 7Q18 6 1 16Q17 17 31 27Z" fill="currentColor" stroke="#412513" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M30 17L30 26Q19 18 5 16Q20 21 30 17" fill="#260f0b" opacity=".25" />
+      <path d="M5 15Q19 7 30 8V26" fill="none" stroke="#fff1b2" strokeWidth="1.4" />
+      <circle cx="31" cy="4" r="3.3" fill="#ffcc5e" stroke="#492508" strokeWidth="1.5" />
+      <circle cx="30" cy="3" r="1.2" fill="#fff7c5" />
+    </svg>
+  );
+}
+
 export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState }) => {
   const t = useT();
   const isMobile = isMobileLayout();
@@ -495,7 +509,8 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
 
     const isFogged = tile.fogged();
     if (map && isFogged) tileClass += ' tile-fogged';
-    if (map && tile.isOwned() && !isFogged) tileClass += ' tile-fortified';
+    const showOwner = tile.isOwned() && !isFogged;
+    if (map && showOwner) tileClass += ' tile-fortified';
     const painted = map && !isFogged ? paintedTile(tile.spriteImage, artTurn) : undefined;
     const windmill = tile.spriteImage === 'assets/sprites/windmill.png';
     const sails = painted && windmill;
@@ -505,12 +520,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
     const isOnFire = tile.isOnFire(board.round);
     const ownedClass = tile.isOwned() ? 'tile-sprite-owned' : 'tile-sprite-unowned';
 
-    const owner = tile.owner ? board.players.find((p) => p.id === tile.owner) : null;
-    const ownerColor = owner?.color || '#444';
-    // Ownership: a dense glow in the owner's colour around the sprite and its walls.
-    const ownerGlow = tile.isOwned()
-      ? `drop-shadow(0 0 0.3cqi ${ownerColor}) drop-shadow(0 0 0.3cqi ${ownerColor}) drop-shadow(0 0 1cqi ${ownerColor})`
-      : undefined;
+    const owner = showOwner ? board.players.find((p) => p.id === tile.owner) : undefined;
 
     return (
       <div
@@ -574,7 +584,6 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
                     <div
                       className="tile-sprite-container"
                       data-landmark={painted && !tile.isOwnable ? tile.id : undefined}
-                      style={ownerGlow ? { filter: ownerGlow } : undefined}
                     >
                       <div
                         className={`tile-sprite ${ownedClass}`}
@@ -606,14 +615,19 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
                           )}
                         </div>
                       )}
-                      {tile.isOwned() && !isFogged && (map ? (
-                        <span className="map-fort" data-level={tile.level} aria-hidden />
-                      ) : (
-                        <div
-                          className="tile-walls"
-                          style={{ backgroundImage: `url(assets/sprites/walls-l${tile.level}.png)` }}
-                        />
-                      ))}
+                      {showOwner && (
+                        <>
+                          {map ? (
+                            <span className="map-fort" data-level={tile.level} aria-hidden />
+                          ) : (
+                            <div
+                              className="tile-walls"
+                              style={{ backgroundImage: `url(assets/sprites/walls-l${tile.level}.png)` }}
+                            />
+                          )}
+                          <OwnershipFlag color={owner?.color || '#444'} />
+                        </>
+                      )}
                     </div>
                   )}
                 </>

@@ -392,8 +392,7 @@
   box-shadow: none;
 }
 
-/* 125% of the sprite's own box, so the walls fit and nothing (sprite, shadow,
-   owner glow) gets cut; the negative margin keeps its place in the layout. */
+/* Leave room for the walls, shadow and flag without shifting the tile. */
 .tile-sprite-container {
   position: relative;
   height: calc(var(--sprite-size) * 0.625);
@@ -404,6 +403,19 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
+}
+
+/* The cloth spans 20 of the 52 SVG units, about 1/6 of the tile height.
+   Plant the pole on the left wall, opposite the player token. */
+.tile-owner-flag {
+  position: absolute;
+  left: -19%;
+  bottom: 32%;
+  height: 58%;
+  width: auto;
+  z-index: 103;
+  pointer-events: none;
+  filter: drop-shadow(0.18cqi 0.25cqi 0.16cqi #21130788);
 }
 
 .tile-walls {
