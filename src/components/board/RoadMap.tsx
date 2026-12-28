@@ -36,7 +36,8 @@ const RoadMapView: React.FC<{
   React.useEffect(() => {
     if (!next) setArtTurn(yearTurn);
   }, [next, yearTurn]);
-  React.useEffect(() => onArtTurn?.(artTurn), [artTurn, onArtTurn]);
+  // Before paint, so the tiles switch in the same frame as the ground.
+  React.useLayoutEffect(() => onArtTurn?.(artTurn), [artTurn, onArtTurn]);
   const cliff = cliffGeometry(map);
   const terrain = React.useMemo(() => landscape(map), [map]);
   const { salt } = terrain;

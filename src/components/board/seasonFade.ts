@@ -10,7 +10,8 @@ export function useLeaving<T>(value: T): T | undefined {
   if (state.value !== value) setState({ value, leaving: state.value });
   useEffect(() => {
     if (state.leaving === undefined) return;
-    const id = setTimeout(() => setState((s) => ({ value: s.value })), SEASON_FADE_MS);
+    // Twice the fade, so a busy main thread that delays its start never cuts it short.
+    const id = setTimeout(() => setState((s) => ({ value: s.value })), 2 * SEASON_FADE_MS);
     return () => clearTimeout(id);
   }, [state]);
   return state.value !== value ? state.value : state.leaving;
