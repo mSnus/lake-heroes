@@ -70,6 +70,20 @@
   min-height: 13cqi;
 }
 
+/* Footmen stand at 75% of a rider's size. */
+.map-hero .player-image:not([data-mounted]) {
+  width: 8.25cqi;
+  min-height: 8.25cqi;
+}
+.board-generated .map-hero .player-image:not([data-mounted]) {
+  width: 12.375cqi;
+  min-height: 12.375cqi;
+}
+.board-generated .map-hero-grouped .player-image:not([data-mounted]) {
+  width: 9.75cqi;
+  min-height: 9.75cqi;
+}
+
 /* Only the active player idles. Keep the feet pinned to the contact shadow. */
 .map-hero[data-idle]:not([data-moving]) .player-image {
   animation: hero-breathe 2.4s ease-in-out infinite;
