@@ -490,6 +490,7 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
     if (symbol === '🧟‍♀️' || (!override && u.kind === 'zombie')) {
       return <span className="bfg-fighter bfg-zombie" role="img" aria-label="zombie" />;
     }
+
     if (symbol === '🐉') {
       return <img className="bfg-creature" src="assets/figures/npc-drac.png" alt={symbol} />;
     }

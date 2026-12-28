@@ -459,6 +459,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
       playCue('rumble');
       playCue('clash', COMBAT_ANIM_BEAT_MS / 1000, battleRef.current.turn % 2 ? 0.94 : 1.06);
     }
+
     setTimeout(() => {
       setAnimPhase('impact');
       setTimeout(() => {
