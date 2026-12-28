@@ -26,6 +26,7 @@ import {
   ZOMBIE_DMG_MAX,
   BOSS_TARGETS,
   TOWER_HP,
+  TOWER_RANGE,
   TOWER_DMG_MIN,
   TOWER_DMG_MAX,
   DRAGON_BOSS_DMG_MAX,
@@ -383,7 +384,7 @@ const HelpScreen: React.FC = () => {
             <HtmlLi html={t('helpScreen.battle.controls')} />
             <HtmlLi html={t('helpScreen.battle.fromBehind')} />
             <HtmlLi html={t('helpScreen.battle.boss', { targets: BOSS_TARGETS, minions: DRAGON_MINIONS })} />
-            <HtmlLi html={t('helpScreen.battle.towers')} />
+            <HtmlLi html={t('helpScreen.battle.towers', { towerRange: TOWER_RANGE })} />
             <HtmlLi html={t('helpScreen.battle.escape')} />
             <HtmlLi html={t('helpScreen.battle.heroHour')} />
           </ul>

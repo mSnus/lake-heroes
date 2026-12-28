@@ -15,6 +15,7 @@ import {
   TOWER_FIRE_HIT_MULT,
   TOWER_DMG_MIN,
   TOWER_DMG_MAX,
+  TOWER_RANGE,
   ABSORB_BASE,
   ABSORB_PER_ROLL_POINT,
   MILITIA_ENERGY,
@@ -296,6 +297,14 @@ function livingAdjacentEnemies(u: GridUnit, living: GridUnit[]): GridUnit[] {
   return living.filter((v) => v.side !== u.side && unitDistance(u, v) === 1);
 }
 
+const reachOf = (kind: UnitKind): number => (isTower(kind) ? TOWER_RANGE : 1);
+
+/** Whether `a` can strike `b` from where it stands. */
+function inReach(a: Placed, b: Placed): boolean {
+  const d = unitDistance(a, b);
+  return d >= 1 && d <= reachOf(a.kind);
+}
+
 function nearestEnemyDistance(u: GridUnit, living: GridUnit[]): number {
   let best = Infinity;
   for (const v of living) {
@@ -506,7 +515,7 @@ function isLastAlive(u: GridUnit, living: GridUnit[]): boolean {
 }
 
 // An adjacent, in-bounds, unoccupied/unblocked cell that is "not under attack"
-// — no living enemy of `u` sits next to it — preferring the safe cell farthest
+// — no living enemy of `u` can strike it — preferring the safe cell farthest
 // from the nearest enemy. Used by the wounded-pullback rule: a hurt unit with
 // a friend beside it steps back here to let its friends screen for it.
 function safeAdjacentCell(
@@ -524,8 +533,8 @@ function safeAdjacentCell(
     if (!fits(u.kind, c, cols, rows, blocked)) continue;
     const there = { kind: u.kind, ...c };
     if (living.some((v) => v.hp > 0 && v.id !== u.id && unitDistance(there, v) === 0)) continue;
-    // "not under attack": no living enemy adjacent to c
-    const underAttack = living.some((v) => v.hp > 0 && v.side !== u.side && unitDistance(there, v) === 1);
+    // "not under attack": no living enemy can strike c
+    const underAttack = living.some((v) => v.hp > 0 && v.side !== u.side && inReach(v, there));
     if (underAttack) continue;
     const score = enemy ? hexDistance(c, enemy) : 0;
     if (score > bestScore) {
@@ -564,7 +573,7 @@ function nearestLivingEnemy(u: GridUnit, living: GridUnit[]): GridUnit | undefin
  * One all-at-once combat batch over `combatPool` (a subset of `living`).
  * Rolls attack/defend, applies summed damage to the matching units in
  * `living` in place, and pushes attack/defend events. Returns the set of
- * engaged unit ids (adjacent to ≥1 enemy).
+ * engaged unit ids (able to strike an enemy, or struck by one).
  */
 function resolveCombat(
   living: GridUnit[],
@@ -585,11 +594,11 @@ function resolveCombat(
   const defenderFlatBonus = opts.defenderFlatBonus ?? 0;
   const defenderAbsorbBonus = opts.defenderAbsorbBonus ?? 0;
 
-  const adjacency = new Map<string, GridUnit[]>();
-  for (const u of combatPool) adjacency.set(u.id, livingAdjacentEnemies(u, combatPool));
+  const reachable = new Map<string, GridUnit[]>();
+  for (const u of combatPool) reachable.set(u.id, combatPool.filter((v) => v.side !== u.side && inReach(u, v)));
 
-  const attackerCount = (u: GridUnit) => adjacency.get(u.id)?.length ?? 0;
-  const engaged = combatPool.filter((u) => attackerCount(u) >= 1);
+  const attackerCount = (u: GridUnit) => reachable.get(u.id)?.length ?? 0;
+  const strikers = combatPool.filter((u) => attackerCount(u) >= 1);
 
   // Per-unit random key for the final target tiebreak, stable within this batch.
   const rand = new Map<string, number>();
@@ -597,13 +606,13 @@ function resolveCombat(
 
   const intentOf = (u: GridUnit): string => attackIntent?.get(u.id) ?? 'auto';
 
-  // Each engaged unit's chosen target (a boss picks several). 'auto' picks the best adjacent enemy —
+  // Each striker's chosen target (a boss picks several). 'auto' picks the best enemy in reach —
   //   1) the weakest (least HP), 2) the one the most friendly units are
   //   adjacent to (converging fire), 3) a random one. An explicit id attacks
-  //   exactly that enemy if it's still adjacent; 'none' (or a stale id) means
+  //   exactly that enemy if it's still in reach; 'none' (or a stale id) means
   //   the unit doesn't attack and will defend if it's under fire.
-  const bestAdjacent = (u: GridUnit): GridUnit[] =>
-    [...adjacency.get(u.id)!].sort(
+  const bestInReach = (u: GridUnit): GridUnit[] =>
+    [...reachable.get(u.id)!].sort(
       (a, b) =>
         a.hp - b.hp ||
         attackerCount(b) - attackerCount(a) ||
@@ -611,11 +620,11 @@ function resolveCombat(
     ).slice(0, isBoss(u.kind) ? BOSS_TARGETS : 1);
 
   const chosenTargets = new Map<string, GridUnit[]>();
-  for (const u of engaged) {
+  for (const u of strikers) {
     const it = intentOf(u);
     if (it === 'none') chosenTargets.set(u.id, []);
-    else if (it === 'auto') chosenTargets.set(u.id, bestAdjacent(u));
-    else chosenTargets.set(u.id, adjacency.get(u.id)!.filter((e) => e.id === it));
+    else if (it === 'auto') chosenTargets.set(u.id, bestInReach(u));
+    else chosenTargets.set(u.id, reachable.get(u.id)!.filter((e) => e.id === it));
   }
 
   // Only whoever is swinging rolls damage now -- a defender's own stats no
@@ -646,13 +655,16 @@ function resolveCombat(
   // every attacker after the first meets a progressively weaker guard
   // rather than a free pass through one already-spent roll.
   const incomingBy = new Map<string, GridUnit[]>();
-  for (const u of engaged) {
+  for (const u of strikers) {
     for (const target of chosenTargets.get(u.id)!) {
       const list = incomingBy.get(target.id);
       if (list) list.push(u);
       else incomingBy.set(target.id, [u]);
     }
   }
+
+  // A tower's shot also draws in a target that has nobody in its own reach.
+  const engaged = combatPool.filter((u) => attackerCount(u) >= 1 || incomingBy.has(u.id));
 
   // How much of the share it rolled a target actually brings to bear
   // against its i-th attacker this turn (1-based): all of it against the

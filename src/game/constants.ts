@@ -274,6 +274,8 @@ export const BOSS_TARGETS = 3;
 export const TOWER_HP = 120;
 export const TOWER_DMG_MIN = 6;
 export const TOWER_DMG_MAX = 12;
+// The archer on top shoots this many cells away; every other unit strikes only in contact.
+export const TOWER_RANGE = 2;
 // A tower left without a garrison catches fire once this many enemies stand next to it,
 // and from then on takes TOWER_FIRE_HIT_MULT times the damage of every hit.
 export const TOWER_FIRE_ATTACKERS = 3;
