@@ -326,12 +326,13 @@ export const TollScreen: React.FC<TollScreenProps> = ({
               {t(razing ? 'tollScreen.raze' : defenceless ? 'tollScreen.takeIt' : 'afterMoveLogic.revenge')}
             </DecoratedButton>
             <DecoratedButton onClick={handleGoWithPeace}>{t('afterMoveLogic.goWithPeace')}</DecoratedButton>
-            {razing && (
-              <>
-                <div className="toll-limit-note">{t('tollScreen.tileLimitRaze', { max: MAX_OWNED_TILES })}</div>
-                <div className="toll-limit-sell">{tileRow(false)}</div>
-              </>
-            )}
+          </div>
+        )}
+
+        {settled && razing && (
+          <div className="toll-sell-dialogue">
+            <div className="toll-limit-note">{t('tollScreen.tileLimitRaze', { max: MAX_OWNED_TILES })}</div>
+            {tileRow(false)}
           </div>
         )}
       </div>

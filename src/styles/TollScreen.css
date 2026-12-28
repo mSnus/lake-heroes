@@ -78,13 +78,8 @@
 }
 
 .toll-limit-note {
-  grid-column: 1 / -1;
+  margin: 0.5rem 1rem 0;
   color: #ff8a8a;
   text-align: center;
   font-size: 0.95rem;
-}
-
-.toll-limit-sell {
-  grid-column: 1 / -1;
-  min-width: 0;
 }
