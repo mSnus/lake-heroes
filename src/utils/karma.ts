@@ -15,8 +15,9 @@ export const isBlessed = (player: Player): boolean => (player.karma ?? 0) >= KAR
  * bias odds elsewhere (see game/constants.ts's KARMA_* knobs).
  */
 export function changeKarma(player: Player, delta: number, cap?: number): void {
-  const next = Math.max(KARMA_MIN, Math.min(KARMA_MAX, (player.karma ?? 0) + delta));
-  player.karma = cap !== undefined ? Math.min(next, cap) : next;
+  const current = player.karma ?? 0;
+  const next = Math.max(KARMA_MIN, Math.min(KARMA_MAX, current + delta));
+  player.karma = cap !== undefined ? Math.min(next, Math.max(current, cap)) : next;
   if (player.karma <= KARMA_MIN) player.lootBanned = true;
   else if (player.karma >= 0) player.lootBanned = false;
 }

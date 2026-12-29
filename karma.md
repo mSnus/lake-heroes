@@ -22,7 +22,7 @@ The thresholds are `KARMA_CURSED` (−3) and `KARMA_BLESSED` (3), checked by `is
 - Attacking another player at Hero Hour, whether or not the attack succeeds (`HeroHourScreen.tsx`, `afterMoveLogic.ts`)
 
 **Gains 1 karma**
-- Going in peace after paying a toll, up to a maximum of 3 karma (`TollScreen.tsx`)
+- Going in peace after paying a toll, up to a maximum of 1 karma; higher karma stays as it is (`TollScreen.tsx`)
 - Beating the zombies that guard an abandoned tile (`battleGrid/battleResolution.ts`)
 - Freeing a caravan that carries only slaves (`actions/battles/resolveCaravanBattle.ts`)
 

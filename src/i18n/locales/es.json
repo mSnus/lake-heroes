@@ -453,7 +453,7 @@
     },
     "karma": {
       "title": "Karma 🕊️",
-      "item1": "Saquear, capturar en batalla la casilla de otro jugador, arrasarla e iniciar duelos de la Hora del Héroe bajan tu karma; marcharte en paz tras pagar un peaje (solo hasta 3), repeler una emboscada de zombis y vencer a una caravana que solo lleva esclavos lo suben. Se mantiene entre −5 y +5, se acerca 1 paso a 0 cada año y la prisión lo reinicia.",
+      "item1": "Saquear, capturar en batalla la casilla de otro jugador, arrasarla e iniciar duelos de la Hora del Héroe bajan tu karma; marcharte en paz tras pagar un peaje (solo hasta 1), repeler una emboscada de zombis y vencer a una caravana que solo lleva esclavos lo suben. Se mantiene entre −5 y +5, se acerca 1 paso a 0 cada año y la prisión lo reinicia.",
       "item2": "Con −3 o menos 🕷️ los peligros te encuentran más a menudo y el Comodín es casi siempre malo. Con 3 o más 🌈 te encuentran menos, las caravanas más, el Comodín es casi siempre amable y tienes un 50% de librarte de la Peste, el Terremoto, el Meteorito y el Huracán."
     },
     "tiles": {

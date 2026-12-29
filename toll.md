@@ -49,7 +49,7 @@ The toll is charged automatically on landing (`chargeToll` in `src/actions/after
 3. If it still can't be covered, they become the owner's **prisoner of war**. The owner earns a ⭐ star, the only way to earn one; 3 stars win the game.
 
 Once the toll is settled the player chooses:
-- **Go in peace:** +1 karma, up to a maximum of 3.
+- **Go in peace:** +1 karma, up to a maximum of 1; higher karma stays as it is.
 - **Attack:** fight the tile's garrison. A win takes the tile with its upgrades; it costs the attacker 1 karma and the owner 1 fame, and gives the attacker no fame. A human at the tile limit can't attack; a bot sells a tile first.
 - **Smouldering:** a captured tile (by attack, or an empty garrison taken for free) smoulders 🔥 until its new owner's next turn: visitors pay no toll and can't attack it, and it earns no income at a Harvest in between.
 

@@ -133,7 +133,7 @@ export const TollScreen: React.FC<TollScreenProps> = ({
   const handleGoWithPeace = () => {
     player.hasResolvedTileEncounterThisTurn = true;
     closeTopic();
-    changeKarma(player, 1, 3);
+    changeKarma(player, 1, 1);
     clearScreen();
     setEndTurn();
   };

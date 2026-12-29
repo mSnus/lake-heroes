@@ -455,7 +455,7 @@
     },
     "karma": {
       "title": "Karma 🕊️",
-      "item1": "Looting, capturing another player's tile in battle, razing one and starting Hero's Hour duels lower your karma; going in peace after paying a toll (only up to 3), repelling a zombie ambush and robbing a caravan that carries nothing but slaves raise it. It stays between −5 and +5, moves 1 step back toward 0 every year, and Prison resets it.",
+      "item1": "Looting, capturing another player's tile in battle, razing one and starting Hero's Hour duels lower your karma; going in peace after paying a toll (only up to 1), repelling a zombie ambush and robbing a caravan that carries nothing but slaves raise it. It stays between −5 and +5, moves 1 step back toward 0 every year, and Prison resets it.",
       "item2": "At −3 or below 🕷️ dangers find you more often and the Joker turns mostly bad. At 3 or above 🌈 they find you less often, caravans more often, the Joker is mostly kind, and you have a 50% chance to escape Plague, Earthquake, Meteor and Hurricane."
     },
     "tiles": {
