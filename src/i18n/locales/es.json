@@ -1,4 +1,33 @@
 {
+  "tutorial": {
+    "title": "Tutorial",
+    "you": "Tú",
+    "exit": "Salir del tutorial",
+    "victory": "¡Has ganado!",
+    "part1": "Tira y avanza",
+    "part2": "Conquista el campo",
+    "part3": "¡A cosechar!",
+    "part4": "Hazte caballero",
+    "part5": "Dos formas de ganar",
+    "start": "Vas de azul. Tira el dado para llegar al trigo.",
+    "roll": "Tirar el dado",
+    "travel": "Ha salido un {dice}. Avanza una casilla por cada punto.",
+    "guards": "Dos guardias protegen el trigo. ¡Véncelos y el campo será tuyo!",
+    "fight": "Luchar",
+    "claimed": "¡Tu bandera! Ganas 1 punto de fama 🏆. Deja un guardia para cobrar peaje.",
+    "guard": "Dejar un guardia",
+    "guarded": "Tu campo está protegido.",
+    "farmer": "Al Granjero le ha salido un {dice}. Sigue al héroe rojo.",
+    "harvest": "Tus tierras te dan recursos en cada cosecha. Este campo te da {crop} de comida 🌾.",
+    "collect": "Recoger comida",
+    "castle": "Tienes {fame} puntos de fama 🏆. ¡Ve al castillo del rey para hacerte caballero!",
+    "knight": "¡Ya eres caballero! Recluta un jinete por {gold} de oro, {food} de comida y {arms} armas.",
+    "recruit": "Reclutar jinete",
+    "challenge": "Vence al Dragón o consigue 3 estrellas. Ya tienes 2. ¡Vigila tu campo!",
+    "end": "Pasar turno",
+    "won": "El Granjero no puede pagar el peaje. Lo capturas y ganas tu tercera estrella.",
+    "finish": "Volver al inicio"
+  },
   "turnAnnouncement": {
     "text": "Turno de {playerName}",
     "harvestText": "Cosecha de {playerName}"

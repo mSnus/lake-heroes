@@ -1,4 +1,33 @@
 {
+  "tutorial": {
+    "title": "Tutorial",
+    "you": "You",
+    "exit": "Exit tutorial",
+    "victory": "You win!",
+    "part1": "Roll and travel",
+    "part2": "Claim the field",
+    "part3": "Harvest time",
+    "part4": "Become a knight",
+    "part5": "Two ways to win",
+    "start": "You’re blue. Roll to reach the wheat field.",
+    "roll": "Roll the dice",
+    "travel": "You rolled {dice}. Move one space for each dot.",
+    "guards": "Beat both guards to win the field!",
+    "fight": "Fight the guards",
+    "claimed": "Your flag! +1 Fame 🏆. Leave a guard to collect tolls.",
+    "guard": "Leave one guard",
+    "guarded": "Your field is safe.",
+    "farmer": "The Farmer rolled {dice}. Watch the red hero.",
+    "harvest": "Every Harvest, your land gives you supplies. This field gives {crop} food 🌾.",
+    "collect": "Collect food",
+    "castle": "With {fame} Fame 🏆, the King will knight you at his castle!",
+    "knight": "You’re a knight! Hire a rider for {gold} gold, {food} food and {arms} arms.",
+    "recruit": "Recruit a rider",
+    "challenge": "Defeat the Dragon or earn 3 stars. You already have 2!",
+    "end": "End turn",
+    "won": "The Farmer can’t pay your toll. You capture him and earn your third star!",
+    "finish": "Back to New Game"
+  },
   "turnAnnouncement": {
     "text": "{playerName}'s turn",
     "harvestText": "{playerName}'s harvest"

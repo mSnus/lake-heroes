@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { playerOptions, generatePlayerName } from '../../game/PlayerOptions';
 import { MAX_PLAYERS, MONEY_START, UNITS_START } from '../board/common';
+import Tutorial from './Tutorial';
 import GameModal from './GameModal';
 import '../../styles/modal.css';
 import { PlayerSetup } from '../../utils/playerSetup';
@@ -44,6 +45,7 @@ function lastSetup(): PlayerSetup[] | undefined {
 }
 
 const NewGameModal: React.FC<NewGameModalProps> = ({ onStart, initialPlayers }) => {
+  const [tutorial, setTutorial] = useState(false);
   const [previousPlayers] = useState(() => initialPlayers ?? lastSetup());
   const t = useT();
   const language = useLanguage();
@@ -163,6 +165,8 @@ const NewGameModal: React.FC<NewGameModalProps> = ({ onStart, initialPlayers }) 
     setPlayers(newPlayers);
   };
 
+  if (tutorial) return <Tutorial onClose={() => setTutorial(false)} />;
+
   return (
     <GameModal className="modal-new-game" backgroundImage="assets/screens/dragon.jpg" noBorder>
       <>
@@ -270,6 +274,7 @@ const NewGameModal: React.FC<NewGameModalProps> = ({ onStart, initialPlayers }) 
         <div className="button-group">
           <DecoratedButton onClick={() => onStart(players)}>👑 {t('newGameModal.startGame')}</DecoratedButton>
           <DecoratedButton onClick={() => onStart(players, true)}>{t('online.hostGame')}</DecoratedButton>
+          <DecoratedButton onClick={() => setTutorial(true)}>{t('tutorial.title')}</DecoratedButton>
         </div>
       </>
     </GameModal>
