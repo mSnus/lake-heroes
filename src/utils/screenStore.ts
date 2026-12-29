@@ -46,6 +46,8 @@ export interface ScreenConfig {
   spriteImage?: string;
   /** See SpriteCircleIcon's own prop -- skips its gilded ring overlay. */
   spriteNoRing?: boolean;
+  /** Fits the whole figure in, with no circular crop. */
+  spriteWhole?: boolean;
   screenType?: string;
   encounter?: {
     playerName: string;

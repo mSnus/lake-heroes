@@ -76,8 +76,9 @@ export function startAmbushEncounter(
     background: 'assets/screens/ambush.jpg',
     title: t('ambushEncounter.title'),
     fade: true,
-    spriteImage: 'assets/figures/npc-saracen.png',
+    spriteImage: 'assets/figures/npc-brigand.webp',
     spriteNoRing: true,
+    spriteWhole: true,
     htmlMessage: t('ambushEncounter.message', {
       playerSpan: playerSpanHtml(player.name, player.color),
       squad: formatArmy(attackerMilitia, attackerRiders, HORDE_EMOJI),
