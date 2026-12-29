@@ -268,7 +268,7 @@ const NewGameModal: React.FC<NewGameModalProps> = ({ onStart, initialPlayers }) 
           </div>
         ))}
         <div className="button-group">
-          <DecoratedButton onClick={() => onStart(players)}>{t('newGameModal.startGame')}</DecoratedButton>
+          <DecoratedButton onClick={() => onStart(players)}>👑 {t('newGameModal.startGame')}</DecoratedButton>
           <DecoratedButton onClick={() => onStart(players, true)}>{t('online.hostGame')}</DecoratedButton>
         </div>
       </>
