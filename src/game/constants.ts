@@ -155,6 +155,10 @@ export const EXCHANGE_ARMS = 2;
 // hiring and squad upgrades -- a night of drinking recruits costs more than
 // the crown's standing offer.
 export const TAVERN_PRICE_MULT = 2;
+// Army power (see Player.armyPower) at which a player is even OFFERED the Dragon challenge.
+export const DRAGON_UNITS_THRESHOLD = 110;
+/** An army that just reaches the threshold, as told to the player -- keep the two in step. */
+export const DRAGON_EXAMPLE_ARMY = { riders: 32, militia: 40 };
 export const DRAGON_TIE_LOSS = 12; // units lost when the Dragon fight ends undecided
 export const DRAGON_GOLD = 10000; // dragon's hoard, awarded on victory
 // The dragon spares the weakest player's holdings once the strongest is

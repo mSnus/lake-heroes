@@ -161,15 +161,15 @@
   "artifacts": {
     "broken-blade": {
       "name": "Espada Rota",
-      "description": "+2 a las tiradas contra el Dragón, +1 a las tiradas en cada batalla."
+      "description": "+3 a las tiradas contra el Dragón, +1 a las tiradas en las demás batallas."
     },
     "dwemer-axe": {
       "name": "Hacha Dwemer",
-      "description": "+2 a las tiradas contra el Dragón, +1 a las tiradas en cada batalla."
+      "description": "+3 a las tiradas contra el Dragón, +1 a las tiradas en las demás batallas."
     },
     "pristine-diamond": {
       "name": "Diamante Puro",
-      "description": "+100🟡 cada año."
+      "description": "+100🟡 con cada Gracia del Rey."
     },
     "indestructible-umbrella": {
       "name": "Paraguas Indestructible",
@@ -177,11 +177,11 @@
     },
     "divine-beads": {
       "name": "Cuentas Divinas",
-      "description": "50% de probabilidad de salvar al jugador del Terremoto, el Meteorito, el Huracán y el ataque del Dragón."
+      "description": "50% de probabilidad de salvar al jugador del Terremoto, el Meteorito, el Huracán, la Peste y el ataque del Dragón."
     },
     "pipe-of-hamelin": {
       "name": "Flauta de Hamelín",
-      "description": "Reduce a la mitad las tarifas debidas a las casillas de otros jugadores. Protege de la Peste."
+      "description": "Reduce a la mitad las tarifas debidas a las casillas de otros jugadores. Protege de la Peste y de la Esfinge."
     },
     "medal-of-honor": {
       "name": "Medalla al Honor",
@@ -423,7 +423,7 @@
   "helpScreen": {
     "objective": {
       "title": "Objetivo",
-      "body": "Reúne un ejército de aproximadamente <strong>60 Jinetes 🐎</strong> y derrota al Dragón 🐉 para una victoria instantánea — o toma <strong>3 prisioneros de guerra 🌟</strong> (captura a jugadores que no puedan pagar tu peaje) para reclamar el trono."
+      "body": "Reúne un ejército de aproximadamente <strong>{riders} Jinetes 🐎 y {militia} Milicianos 🧍</strong> y derrota al Dragón 🐉 para una victoria instantánea — o toma <strong>3 prisioneros de guerra 🌟</strong> (captura a jugadores que no puedan pagar tu peaje) para reclamar el trono."
     },
     "turnOrder": {
       "title": "Orden del turno",
@@ -436,7 +436,7 @@
     },
     "goldUnits": {
       "title": "Recursos 🟡🥙⚔️ y unidades 🧍",
-      "item1": "El oro 🟡 compra casillas y mejoras. La comida 🥙 y las armas ⚔️ son la materia de un ejército: en el Castillo del Rey un 🧍 cuesta <strong>{militiaCost}</strong>, un 🐎 <strong>{riderCost}</strong>.",
+      "item1": "El oro 🟡 paga mejoras, unidades y peajes (conquistar una casilla es gratis). La comida 🥙 y las armas ⚔️ son la materia de un ejército: en el Castillo del Rey un 🧍 cuesta <strong>{militiaCost}</strong>, un 🐎 <strong>{riderCost}</strong>.",
       "itemHarvest": "Cada año termina con una <strong>🌾 Cosecha</strong>, un turno en el que todos cobran los ingresos de sus casillas. Algunos grupos (Molinos, Granjas, Campos, Minas u Oficios) pueden tener suerte y pagar el doble ese año. La comida y las armas se pueden comprar, vender o intercambiar.",
       "itemLoot": "🦇 Las casillas sin dueño se pueden <strong>saquear</strong>: tira un dado por una parte de su ingreso anual más una cuarta parte de su precio en oro — con 4-5 te lo llevas todo, con 3 la mitad, con 6 el doble. Con 1-2 tu escuadrón es descubierto: pierdes unidades (otra tirada oculta), o Fama si ya no te quedan, o ambas cosas si la pérdida supera lo que tenías. Saquear cuesta 1 de karma; con −5 de karma no puedes saquear hasta que vuelva a 0. Las unidades que superen el límite de tu ejército llegan en oro.",
       "item3": "Toca tu ejército para abrir la pantalla de <strong>Ejército</strong>: contrata unidades en cualquier momento al precio de la Taberna, vende unidades por su precio completo, monta 🧍 como 🐎 (solo Caballeros) o desmóntalos.",
@@ -445,7 +445,7 @@
     },
     "fame": {
       "title": "Fama 🏆",
-      "item1": "Es tu reputación: crece con las batallas ganadas y las casillas conquistadas, y baja con las derrotas y las casillas perdidas. La riqueza también cuenta: +1🏆 la primera vez que tu oro llega a 1000🟡, y de nuevo cada 500🟡 más.",
+      "item1": "Es tu reputación. Crece cuando conquistas una casilla sin dueño, ganas un duelo de la Hora del Héroe o visitas la Esfinge, y baja cuando pierdes o vendes una casilla, pierdes un duelo o caes prisionero de guerra. La riqueza también cuenta: +1🏆 la primera vez que tu oro llega a 1000🟡, y de nuevo cada 500🟡 más.",
       "item2": "Una fama de {knightFame} o más te hace apto para el ascenso — el Rey te nombra caballero (desbloqueando el reclutamiento de Jinetes) la próxima vez que cruces su Castillo. También te hace más visible para un dragón - ¡cuidado, podría atacar!",
       "item3": "Los caballeros pueden contratar jinetes 🐎, más poderosos y mejor preparados para luchar contra dragones o zombis",
       "item4": "Una fama más alta permite un ejército mayor y poseer mejores casillas",
@@ -453,7 +453,7 @@
     },
     "karma": {
       "title": "Karma 🕊️",
-      "item1": "Saquear, quitarle una casilla a otro jugador e iniciar duelos de la Hora del Héroe bajan tu karma; marcharte en paz tras pagar un peaje, vencer a zombis y liberar esclavos lo suben. Se mantiene entre −5 y +5, se acerca 1 paso a 0 cada año y la prisión lo reinicia.",
+      "item1": "Saquear, capturar en batalla la casilla de otro jugador, arrasarla e iniciar duelos de la Hora del Héroe bajan tu karma; marcharte en paz tras pagar un peaje (solo hasta 3), repeler una emboscada de zombis y vencer a una caravana que solo lleva esclavos lo suben. Se mantiene entre −5 y +5, se acerca 1 paso a 0 cada año y la prisión lo reinicia.",
       "item2": "Con −3 o menos 🕷️ los peligros te encuentran más a menudo y el Comodín es casi siempre malo. Con 3 o más 🌈 te encuentran menos, las caravanas más, el Comodín es casi siempre amable y tienes un 50% de librarte de la Peste, el Terremoto, el Meteorito y el Huracán."
     },
     "tiles": {
@@ -462,11 +462,11 @@
       "discoverBody": "nuevas casillas y ser recompensado por ello",
       "own": "<strong> Posee casillas</strong> derrotando a sus guardias — reclamar no cuesta oro; el precio de una casilla sigue marcando su peaje, sus mejoras y su valor de venta. Visitar tus propias casillas te aporta {visitGoldMult}x su ingreso, o {visitUnitsShare}x🧍🏻 de una Torre. Reclamar con éxito también trae el botín de un saqueo exitoso (salvo que hayas saqueado esa casilla este turno).",
       "tileLimit": "<strong>Como máximo {maxTiles} casillas</strong> — puedes poseer hasta {maxTiles} casillas, contando las cedidas. En el límite aún puedes saquear, pero para reclamar una casilla nueva primero tienes que vender una. Si atacas la casilla de otro jugador estando en el límite, una victoria la arrasa 🔥: pierde sus mejoras, arde hasta la siguiente ronda y luego la custodian zombis.",
-      "landingOnOpponent": "<strong>Caer en la casilla de un oponente</strong> — su peaje 💰 (la mitad del precio base de la casilla, más si está mejorada) se cobra automáticamente. Tras pagarlo, puedes marcharte en paz o atacar ⚔️ su guarnición y sus torres; una victoria te da la casilla con sus mejoras. Una casilla capturada humea 🔥 hasta el siguiente turno de su nuevo dueño: sin peaje, sin ingresos y no se puede atacar. Si no puedes cubrir un peaje, vende o cede casillas; si aún no basta, te conviertes en prisionero de guerra, pierdes un turno en prisión y después recibes el rescate del Rey para continuar. Si el dueño está en prisión, no hay peaje y puedes atacar la casilla desde su tarjeta.",
+      "landingOnOpponent": "<strong>Caer en la casilla de un oponente</strong> — su peaje 💰 (la mitad del precio base de la casilla, más si está mejorada) se cobra automáticamente. Tras pagarlo, puedes marcharte en paz o atacar ⚔️ su guarnición y sus torres; una victoria te da la casilla con sus mejoras. Una casilla capturada humea 🔥 hasta el siguiente turno de su nuevo dueño: sin peaje, sin ingresos y no se puede atacar. Si no puedes cubrir un peaje, vende o cede casillas; si aún no basta, te conviertes en prisionero de guerra: pierdes todas tus casillas y tu oro y un turno en prisión, y después recibes el rescate del Rey para continuar. Una casilla sin guarnición no cobra peaje y se puede tomar sin luchar. Si el dueño está en prisión, no hay peaje y puedes atacar la casilla desde su tarjeta.",
       "syndicates": "<strong>Sindicatos</strong> — posee todas las casillas de un grupo y formarás un sindicato: su ingreso se <strong>duplica</strong>",
       "groupEffects": "<strong>Efectos de grupo</strong> — tener cualquier Molino hace que tus casillas de comida de otros grupos rindan ×1,5; cualquier casilla de Oficios hace lo mismo con las de armas de otros grupos, y cualquier Campamento con las de unidades (Torres)",
       "sellAnytime": "<strong>Vender</strong> — las casillas pueden venderse en cualquier momento por el precio total de la casilla y sus mejoras. Haz clic en el encabezado de la casilla para ver los botones de Vender/Ceder.",
-      "yieldToKing": "<strong>Ceder al Rey</strong> — cede una casilla ('media venta'): recibes la mitad de su precio de inmediato, pero no produce ingresos y no se puede luchar por ella. Recupérala por el 60% del precio de la casilla. Vender una casilla cedida reembolsa un 10% menos de su valor restante.",
+      "yieldToKing": "<strong>Ceder al Rey</strong> — cede una casilla ('media venta'): recibes la mitad de su precio de inmediato, pero no produce ingresos, no cobra peaje y no se puede luchar por ella. Recupérala por el 60% del precio de la casilla. Vender una casilla cedida da otro 40% de su precio, es decir, un 90% en total.",
       "clickToView": "<strong>Haz clic en el título o los datos de la casilla</strong> para ver sus bonos y defensas en cada nivel"
     },
     "tileUpgrades": {
@@ -479,11 +479,11 @@
     },
     "specialTiles": {
       "title": "Casillas especiales 🃏",
-      "kingsCastle": "🏰 <strong>Castillo del Rey</strong> — visítalo para reclutar 🧍 unidades por oro; la cantidad depende de tu fama. Pasar o caer aquí otorga la Gracia del Rey: oro y unidades, más para los más débiles. Cuando todos los jugadores tienen 15🏆 o más, la Gracia del Rey se acaba.",
-      "treasureChest": "🪎 <strong>Cofre del Tesoro</strong> — recompensa en oro, de tamaño pequeño/mediano/grande.",
+      "kingsCastle": "🏰 <strong>Castillo del Rey</strong> — visítalo para reclutar 🧍 (y 🐎 si eres Caballero) por oro, comida y armas; tu fama limita el tamaño del ejército. Pasar o caer aquí otorga la Gracia del Rey: oro y unidades, más para los más débiles. Cuando todos los jugadores tienen 15🏆 o más, la Gracia del Rey se acaba.",
+      "treasureChest": "🪎 <strong>Cofre del Tesoro</strong> — recompensa en oro, de tamaño pequeño/mediano/grande, o a veces un artefacto.",
       "tavern": "🍺 <strong>Taberna</strong> — recluta unidades",
-      "sphynx": "🦁 <strong>Esfinge</strong>: <br/>Tira el dado 🎲:<br/> <b>1,2</b> - pierdes la mitad de tu 🟡<br/><b>3,4</b> - pierdes 1/3 de tus 🧍<br/> <b>5</b> - nada, exhala 🌬️<br/> <b>6</b> - ganas la mitad de tu 🟡",
-      "prison": "⛓️ <strong>Prisión</strong> — pierdes un turno y tu karma vuelve a 0. Mientras estás en prisión, nadie paga por visitar tus casillas y los demás pueden atacarlas. El perdedor de un duelo de la Hora del Héroe también acaba aquí.",
+      "sphynx": "🦁 <strong>Esfinge</strong>: <br/>Tira el dado 🎲:<br/> <b>1,2</b> - pierdes la mitad de tu 🟡<br/><b>3,4</b> - pierdes 1/3 de tus 🧍<br/> <b>5</b> - nada, exhala 🌬️<br/> <b>6</b> - ganas el 20% de tu 🟡, al menos 80🟡<br/>Cualquier visita da además +1🏆.",
+      "prison": "⛓️ <strong>Prisión</strong> — pierdes un turno y tu karma vuelve a 0. Salir cuesta una cuarta parte de tu oro; con menos de 10🟡, en su lugar te quedas un turno más. Mientras estás en prisión, nadie paga por visitar tus casillas y los demás pueden atacarlas. El perdedor de un duelo de la Hora del Héroe también acaba aquí.",
       "joker": "🃏 <strong>Comodín</strong> — desencadena un evento global aleatorio, ver la lista completa abajo.",
       "ruins": "🏚️ <strong>Ruinas</strong> — caer aquí siempre desencadena una lucha contra sus ocupantes monstruosos, ver los detalles abajo.",
       "portal": "🌀 <strong>Portal</strong> — te teletransporta a otra casilla aleatoria, cuyo efecto se resuelve entonces.",
@@ -494,11 +494,11 @@
       "intro": "El Comodín actúa cuando caes en su casilla, o al azar (5% antes de moverte) cuando todos los jugadores tienen 5🏆. Desencadena un evento aleatorio que afecta a todos (o, en algunos casos, a un solo jugador). Los eventos malos y buenos son igual de probables, pero el karma cambia las probabilidades para quien lo activó, y los jugadores con karma 3 o más tienen un 50% de librarse de la Peste, el Terremoto, el Meteorito y el Huracán:",
       "taxes": "🧾 <strong>Impuestos Injustos</strong> — bloquea todo tipo de ingreso de casillas (oro, comida, armas, unidades) durante el resto del año, en todo el tablero, incluido el pago de la Cosecha de ese año. La Gracia del Rey se sigue pagando.",
       "plague": "🦠 <strong>Peste</strong> — las guarniciones de todos los jugadores pierden inmediatamente la mitad de sus defensores (nunca menos de 1), en todo el tablero. Los ejércitos de campo no se ven afectados.",
-      "hurricane": "🌪️ <strong>Huracán</strong> — golpea la casilla más cara del jugador más rico, arrasándola, pero solo si es al menos 1.5 veces más rico que el segundo.",
+      "hurricane": "🌪️ <strong>Huracán</strong> — golpea la casilla más cara del jugador más fuerte, arrasándola, pero solo si su rango de poder ⭐ es al menos 1.5 veces el del segundo.",
       "blessing": "✨ <strong>Bendición</strong> — todas las casillas en propiedad suben un nivel.",
-      "queensGift": "💍 <strong>Regalo de la Reina</strong> — el jugador que lo obtuvo recibe una casilla de Campamento/Torre gratis, o 300🟡 y 5🧍 si no hay ninguna libre.",
-      "earthquake": "🪨 <strong>Terremoto</strong> — las casillas mejoradas pierden un nivel; los jugadores sin casillas mejoradas pierden su casilla más barata en su lugar.",
-      "meteor": "☄️ <strong>Meteorito</strong> — golpea una casilla aleatoria propiedad del jugador más rico, arrasándola.",
+      "queensGift": "💍 <strong>Regalo de la Reina</strong> — el jugador que lo obtuvo recibe una casilla de Campamento/Torre gratis, o 300🟡 y 5🧍 si no hay ninguna libre, estás en el límite de casillas o aún son los tres primeros años.",
+      "earthquake": "🪨 <strong>Terremoto</strong> — las casillas mejoradas pierden un nivel; los jugadores sin casillas mejoradas pierden su casilla más barata en su lugar. El jugador más débil ⭐ se libra.",
+      "meteor": "☄️ <strong>Meteorito</strong> — golpea una casilla aleatoria propiedad del jugador más fuerte ⭐, arrasándola.",
       "kingsGift": "👑 <strong>Regalo del Rey</strong> — quien lo saca recibe un artefacto al azar que nadie tenga aún, o 200🟡 si no queda ninguno.",
       "rust": "🟫 <strong>Óxido</strong> — las armas ⚔️ de todos los jugadores se oxidan: todos se quedan con 0 armas.",
       "locust": "🦗 <strong>Langostas</strong> — las plagas devoran la comida 🥙 de todos los jugadores: todos se quedan con 0 comida."
@@ -512,7 +512,7 @@
     },
     "overviewControls": {
       "title": "Controles de vista general 🔍",
-      "kingdom": "🏰 <strong>Vista del Reino</strong> — toca tu Fama u Oro en el panel de estadísticas para ver a todos los jugadores con su rango de poder ⭐ y riqueza total 🧮.",
+      "kingdom": "🏰 <strong>Vista del Reino</strong> — toca tu Fama u Oro en el panel de estadísticas para ver a todos los jugadores con su rango de poder ⭐ y riqueza total 🧮. ⭐ solo compara la fuerza; las estrellas que dan la victoria son los prisioneros de guerra 🌟.",
       "garrison": "⚔️ <strong>Vista de Guarniciones</strong> — toca tu ejército para ver todas tus casillas y repartirlo en sus guarniciones. Antes de tirar el dado también puedes retirar unidades de cualquier guarnición para reunir tu ejército para un ataque.",
       "player": "👤 <strong>Vista de Jugador</strong> — toca el icono de un jugador en el mapa para ver rápidamente sus posesiones.",
       "season": "🗓️ <strong>Rueda de las estaciones</strong> — detrás del botón del dado. Avanza un paso tras el turno de cada jugador, una vuelta completa por año; tócala para ver la estación."
@@ -523,7 +523,7 @@
     },
     "caravan": {
       "title": "Caravana 🐪",
-      "item1": "Es posible asaltar caravanas. Encuentra caravanas con oro y recursos para saquear, esclavos para liberar, caballos para montar y gente libre para contratar.",
+      "item1": "Es posible asaltar caravanas. Encuentra caravanas con oro y recursos para saquear, esclavos para liberar y, para los Caballeros, caballos para montar. Parte de los guardias vencidos puede unirse a ti.",
       "item2": "¡Derrota a los guardias de la caravana para liberar a los esclavos (se unen a tu ejército) o saquear los tesoros!"
     },
     "dangers": {
@@ -554,7 +554,7 @@
       "fromBehind": "Un golpe por la espalda (desde el lado del borde inicial del objetivo) tiene <strong>el doble de probabilidad</strong> de ser crítico.",
       "boss": "El Dragón 🐉 es una sola unidad enorme que ocupa <strong>7 casillas</strong>, así que hasta 12 unidades pueden rodearlo. Golpea a <strong>{targets} unidades</strong> cada ronda y nunca se cansa; los golpes críticos le hacen el doble de daño en vez de matarlo. <strong>{minions} dragones pequeños</strong> luchan a su lado.",
       "towers": "Cuando atacas la casilla de otro jugador, sus torres 🏯 también luchan — una por cada nivel de la casilla. Una torre ocupa <strong>3 celdas</strong>, nunca se mueve ni se cansa, y el arquero de arriba dispara a enemigos a una distancia de hasta <strong>{towerRange} celdas</strong>; los golpes críticos le hacen doble daño en vez de destruirla. La casilla solo se gana cuando caen su guarnición y sus torres; las torres no cuentan como unidades perdidas. Cuando la guarnición ha caído, 3 atacantes junto a una torre le prenden fuego 🔥: desde entonces cada golpe que recibe hace el doble de daño, aunque ellos se aparten.",
-      "escape": "El jugador que inició la lucha puede 🏃 <strong>huir</strong> (pulsa dos veces): cuenta como derrota y se pierde la mitad de las unidades en el campo; el resto y la reserva se salvan.",
+      "escape": "Puedes 🏃 <strong>huir</strong> (pulsa dos veces) de cualquier lucha que hayas iniciado, y de las emboscadas y las Ruinas: cuenta como derrota y se pierde la mitad de las unidades en el campo; el resto y la reserva se salvan.",
       "heroHour": "<strong>Hora del Héroe</strong> — desde el quinto año, terminar tu movimiento donde está el ejército de otro jugador (en una casilla o en un camino vacío) te permite retarlo, a costa de 1 de karma. Ambos bandos pierden las unidades caídas; el perdedor va a prisión y pierde 1🏆, el ganador gana 1🏆. Un duelo se salta el peaje de esa casilla.",
       "phasesTitle": "Fases de la batalla",
       "phase": {
@@ -595,7 +595,7 @@
         },
         "escape": {
           "name": "Huir",
-          "desc": "Termina la batalla como derrota: se pierden las unidades en el campo, la reserva se salva",
+          "desc": "Termina la batalla como derrota: se pierde la mitad de tus unidades en el campo, el resto y la reserva se salvan",
           "icon": "🏃"
         },
         "result": {
@@ -613,12 +613,12 @@
     },
     "artifacts": {
       "title": "Artefactos",
-      "intro": "Se encuentran dentro de los Cofres del Tesoro 🪎 — cada artefacto otorga a su dueño un bono permanente para el resto de la partida."
+      "intro": "Se encuentran en los Cofres del Tesoro 🪎 y las Ruinas 🏚️, o llegan con el Regalo del Rey 👑 del Joker — cada artefacto otorga a su dueño un bono permanente para el resto de la partida."
     },
     "dragon": {
       "title": "Dragón 🐉",
-      "item1": "Con un ejército de aproximadamente 60 Jinetes 🐎 (120 de poder de ejército) al <em>inicio</em> de tu turno, puedes desafiar al Dragón o tirar el dado en su lugar.",
-      "item2": "A veces, mientras viajas, puedes ver al dragón en el cielo. Y si eres rico y famoso, ten cuidado: ¡podría atacarte y quemar tus casillas: cae una torre, o una casilla de primer nivel pierde toda su guarnición!"
+      "item1": "Puedes desafiar al Dragón cuando el poder de tu ejército llegue a <strong>{power}</strong>: un 🧍 cuenta como 1 y un 🐎 como {riderPower}, así que bastan {riders}🐎 y {militia}🧍. Se te ofrece una vez, al <em>inicio</em> de tu turno; después, toca al Dragón en el mapa. Es solo el mínimo: un ejército así gana más o menos la mitad de las veces, así que trae más o encuentra un artefacto de arma.",
+      "item2": "Desde el quinto año puedes ver al Dragón en el cielo mientras viajas. Si tienes 4🏆 o más, ten cuidado: puede atacar y quemar tu casilla más cara. Pierde una torre y la mitad de su guarnición; una casilla de primer nivel pierde toda su guarnición. Si tu ejército es lo bastante fuerte para desafiarlo, tú eliges entre luchar o huir."
     },
     "copyrights": {
       "title": "Derechos de autor",

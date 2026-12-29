@@ -3,13 +3,11 @@ import { Player } from '../game/Player';
 import { say } from '../utils/say';
 import { showDragonChallengeScreen, clearScreen } from '../utils/screenStore';
 import { showBattleScreen } from '../game/battleGrid/battleResolution';
+import { DRAGON_UNITS_THRESHOLD, DRAGON_EXAMPLE_ARMY } from '../game/constants';
 import { t } from '../i18n';
 import { playerSpanHtml } from '../utils/html';
 
-// Army power (see Player.armyPower) at which a player is even OFFERED the challenge
-export const DRAGON_UNITS_THRESHOLD = 110;
-/** An army that just reaches the threshold, as told to the player -- keep the two in step. */
-const DRAGON_EXAMPLE_ARMY = { riders: 32, militia: 40 };
+export { DRAGON_UNITS_THRESHOLD };
 
 /** Whether this player's army is big enough to challenge the Dragon. */
 export function canFightDragon(player: Player): boolean {

@@ -158,15 +158,15 @@
   "artifacts": {
     "broken-blade": {
       "name": "Broken Blade",
-      "description": "+2 to rolls against the Dragon, +1 to rolls in every battle."
+      "description": "+3 to rolls against the Dragon, +1 to rolls in other battles."
     },
     "dwemer-axe": {
       "name": "Dwemer Axe",
-      "description": "+2 to rolls against the Dragon, +1 to rolls in every battle."
+      "description": "+3 to rolls against the Dragon, +1 to rolls in other battles."
     },
     "pristine-diamond": {
       "name": "Pristine Diamond",
-      "description": "+100🟡 every year."
+      "description": "+100🟡 with every King's Grace."
     },
     "indestructible-umbrella": {
       "name": "Indestructible Umbrella",
@@ -174,11 +174,11 @@
     },
     "divine-beads": {
       "name": "Divine Beads",
-      "description": "50% chance to save the player from Earthquake, Meteor, Hurricane, and Dragon attack."
+      "description": "50% chance to save the player from Earthquake, Meteor, Hurricane, Plague and Dragon attack."
     },
     "pipe-of-hamelin": {
       "name": "Pipe of Hamelin",
-      "description": "Reduces fees owed to other players' tiles by 50%. Protects from the Plague."
+      "description": "Reduces fees owed to other players' tiles by 50%. Protects from the Plague and the Sphynx."
     },
     "medal-of-honor": {
       "name": "Medal of Honor",
@@ -404,7 +404,7 @@
   "helpScreen": {
     "objective": {
       "title": "Objective",
-      "body": "Build an army of roughly <strong>60 Riders 🐎</strong> and defeat the Dragon 🐉 for an instant victory — or take <strong>3 prisoners of war 🌟</strong> (capture players who can't pay your toll) to claim the throne instead!"
+      "body": "Build an army of roughly <strong>{riders} Riders 🐎 and {militia} Militia 🧍</strong> and defeat the Dragon 🐉 for an instant victory — or take <strong>3 prisoners of war 🌟</strong> (capture players who can't pay your toll) to claim the throne instead!"
     },
     "turnOrder": {
       "title": "Turn order",
@@ -417,7 +417,7 @@
     },
     "goldUnits": {
       "title": "Resources 🟡🥙⚔️ and units 🧍",
-      "item1": "Gold 🟡 buys tiles and upgrades. Food 🥙 and arms ⚔️ are what an army is made of: at the King's Castle a 🧍 costs <strong>{militiaCost}</strong>, a 🐎 <strong>{riderCost}</strong>.",
+      "item1": "Gold 🟡 pays for upgrades, units and tolls (claiming a tile is free). Food 🥙 and arms ⚔️ are what an army is made of: at the King's Castle a 🧍 costs <strong>{militiaCost}</strong>, a 🐎 <strong>{riderCost}</strong>.",
       "itemHarvest": "Every year ends with a <strong>🌾 Harvest</strong>, a turn when everybody collects the income from owned tiles. Some groups (Mills, Farms, Fields, Mines or Crafts) may be lucky and pay double that year. Food and arms can be bought, sold or exchanged.",
       "itemLoot": "🦇 Unowned tiles can be <strong>looted</strong>: roll a die for a share of the tile's yearly income plus a quarter of its price in gold — 4-5 takes it all, 3 half, 6 double. On a 1-2 your squad is caught: you lose units (a second hidden roll), or Fame once you have none left to lose, or both if the loss outruns what you had. Looting costs 1 karma; at −5 karma you can't loot until it climbs back to 0. Units beyond your army's limit come as gold instead.",
       "item3": "Tap your army to open the <strong>Army</strong> screen: hire units at any time at the Tavern's price, sell units back for their full price, mount 🧍 as 🐎 (Knights only) or dismount them.",
@@ -426,7 +426,7 @@
     },
     "fame": {
       "title": "Fame 🏆",
-      "item1": "It's your reputation: it grows with battles won and tiles claimed, and drops with defeats and lost tiles. Wealth counts too: +1🏆 the first time your gold reaches 1000🟡, and again at every further 500🟡.",
+      "item1": "It's your reputation. It grows when you claim an unowned tile, win a Hero's Hour duel or visit the Sphynx, and drops when you lose or sell a tile, lose a duel or become a prisoner of war. Wealth counts too: +1🏆 the first time your gold reaches 1000🟡, and again at every further 500🟡.",
       "item2": "Fame {knightFame} or more makes you eligible for promotion — the King knights you (unlocking Rider recruiting) next time you cross his Castle. It also makes you more visible for a dragon - beware, it could attack!",
       "item3": "Knights are eligible to hire riders 🐎, more powerful and better suited to fight dragons or zombies",
       "item4": "Higher fame lets your army grow bigger and allows to own better tiles",
@@ -434,7 +434,7 @@
     },
     "karma": {
       "title": "Karma 🕊️",
-      "item1": "Looting, taking another player's tile and starting Hero's Hour duels lower your karma; going in peace after paying a toll, beating zombies and freeing slaves raise it. It stays between −5 and +5, moves 1 step back toward 0 every year, and Prison resets it.",
+      "item1": "Looting, capturing another player's tile in battle, razing one and starting Hero's Hour duels lower your karma; going in peace after paying a toll (only up to 3), repelling a zombie ambush and robbing a caravan that carries nothing but slaves raise it. It stays between −5 and +5, moves 1 step back toward 0 every year, and Prison resets it.",
       "item2": "At −3 or below 🕷️ dangers find you more often and the Joker turns mostly bad. At 3 or above 🌈 they find you less often, caravans more often, the Joker is mostly kind, and you have a 50% chance to escape Plague, Earthquake, Meteor and Hurricane."
     },
     "tiles": {
@@ -443,11 +443,11 @@
       "discoverBody": "new tiles and get rewarded for that",
       "own": "<strong> Own tiles</strong> by defeating their guards — claiming costs no gold; a tile's price still sets its toll, upgrades and sale value. Visiting own tiles brings you {visitGoldMult}x its own income, or {visitUnitsShare}x🧍🏻 from a Tower. A won claim also brings the spoils of a successful loot (unless you looted that tile this turn).",
       "tileLimit": "<strong>At most {maxTiles} tiles</strong> — you can own up to {maxTiles} tiles, yielded ones included. At the limit you can still loot, but to claim a new tile you first have to sell one. Attacking another player's tile at the limit razes 🔥 it on a win: it loses its upgrades, burns until the next round, and then zombies guard it.",
-      "landingOnOpponent": "<strong>Landing on an opponent's tile</strong> — its toll 💰 (half the tile's base price, more if upgraded) is collected automatically. Once it is paid, you may leave peacefully or attack ⚔️ its garrison and towers; a win takes the tile with its upgrades. A captured tile smoulders 🔥 until its new owner's next turn: no toll, no income, and it can't be attacked. If you cannot cover a toll, sell or yield tiles; if that is still not enough, you become a prisoner of war, skip a turn in prison, then receive the King's ransom to continue. If the owner is in prison, there's no toll, and you may attack the tile from its card.",
+      "landingOnOpponent": "<strong>Landing on an opponent's tile</strong> — its toll 💰 (half the tile's base price, more if upgraded) is collected automatically. Once it is paid, you may leave peacefully or attack ⚔️ its garrison and towers; a win takes the tile with its upgrades. A captured tile smoulders 🔥 until its new owner's next turn: no toll, no income, and it can't be attacked. If you cannot cover a toll, sell or yield tiles; if that is still not enough, you become a prisoner of war: you lose all your tiles and gold and skip a turn in prison, then receive the King's ransom to continue. A tile without a garrison charges no toll and can be taken without a fight. If the owner is in prison, there's no toll, and you may attack the tile from its card.",
       "syndicates": "<strong>Syndicates</strong> — own every tile of some group and you form a syndicate: its income is <strong>doubled</strong>",
       "groupEffects": "<strong>Group effects</strong> — owning any Mill makes your food tiles of other groups pay ×1.5, any Crafts tile does the same for other groups' arms tiles, and any Camp for unit tiles (Towers)",
       "sellAnytime": "<strong>Sell</strong> — tiles can be sold at any time for the full price of the tile and its upgrades. Click the tile's heading to reveal the Sell/Yield buttons.",
-      "yieldToKing": "<strong>Yield to the King</strong> — yield a tile ('half-sold'): receive half its price immediately, but it produces no income and can't be fought over. Take it back for 60% of the tile's price. Selling a yielded tile refunds 10% less than its remaining value.",
+      "yieldToKing": "<strong>Yield to the King</strong> — yield a tile ('half-sold'): receive half its price immediately, but it produces no income, charges no toll and can't be fought over. Take it back for 60% of the tile's price. Selling a yielded tile brings another 40% of its price, so 90% in all.",
       "clickToView": "<strong>Click on the tile's title or data</strong> to view its bonuses and defences on each level"
     },
     "tileUpgrades": {
@@ -460,11 +460,11 @@
     },
     "specialTiles": {
       "title": "Special tiles 🃏",
-      "kingsCastle": "🏰 <strong>King's Castle</strong> — visit to recruit 🧍 units for gold, the amount is limited by your fame. Passing or landing here grants King's Grace: gold and units, more for those who are weaker. Once every player has 15🏆 or more, the King's Grace ends.",
-      "treasureChest": "🪎 <strong>Treasure Chest</strong> — gold reward, sized small/medium/large.",
+      "kingsCastle": "🏰 <strong>King's Castle</strong> — visit to recruit 🧍 (and 🐎 if you are a Knight) for gold, food and arms; your fame limits the size of your army. Passing or landing here grants King's Grace: gold and units, more for those who are weaker. Once every player has 15🏆 or more, the King's Grace ends.",
+      "treasureChest": "🪎 <strong>Treasure Chest</strong> — gold reward, sized small/medium/large, or sometimes an artifact.",
       "tavern": "🍺 <strong>Tavern</strong> — recruit units",
-      "sphynx": "🦁 <strong>Sphynx</strong>: <br/>Roll dice 🎲:<br/> <b>1,2</b> - lose half of your 🟡<br/><b>3,4</b> - lose 1/3 🧍<br/> <b>5</b> - nothing, exhale 🌬️<br/> <b>6</b> - gain half of your 🟡",
-      "prison": "⛓️ <strong>Prison</strong> — skip a turn, and your karma resets to 0. While you're in prison, no one pays for visiting your tiles, and others may attack them. The loser of a Hero's Hour duel ends up here too.",
+      "sphynx": "🦁 <strong>Sphynx</strong>: <br/>Roll dice 🎲:<br/> <b>1,2</b> - lose half of your 🟡<br/><b>3,4</b> - lose 1/3 🧍<br/> <b>5</b> - nothing, exhale 🌬️<br/> <b>6</b> - gain 20% of your 🟡, at least 80🟡<br/>Any visit also brings +1🏆.",
+      "prison": "⛓️ <strong>Prison</strong> — skip a turn, and your karma resets to 0. Getting out costs a quarter of your gold; with less than 10🟡 you stay one more turn instead. While you're in prison, no one pays for visiting your tiles, and others may attack them. The loser of a Hero's Hour duel ends up here too.",
       "joker": "🃏 <strong>Joker</strong> — triggers a random global event, see below for the full list.",
       "ruins": "🏚️ <strong>Ruins</strong> — landing here always triggers a fight against monster occupants, see below for details.",
       "stables": "🐴 <strong>Stables</strong> — 3-12 free riders for knights"
@@ -474,17 +474,17 @@
       "intro": "The Joker strikes when you land on its tile, or at random (5% before a move) once every player has 5🏆. It triggers one random event, affecting everyone (or, in some cases, just one player). Bad and good events are equally likely, but karma shifts the odds for whoever drew it, and players with karma 3+ have a 50% chance to escape Plague, Earthquake, Meteor and Hurricane:",
       "taxes": "🧾 <strong>Unjust Taxes</strong> — blocks every kind of tile income (gold, food, arms, units) for the rest of the year, board-wide, including that year's own Harvest payout. The King's Grace is still paid.",
       "plague": "🦠 <strong>Plague</strong> — every player's tile garrisons immediately lose half their defenders (never below 1), board-wide. Field armies are untouched.",
-      "hurricane": "🌪️ <strong>Hurricane</strong> — strikes the richest player's most expensive tile, razing it, but only if they're at least 1.5x wealthier than whoever ranks second.",
+      "hurricane": "🌪️ <strong>Hurricane</strong> — strikes the strongest player's most expensive tile, razing it, but only if their power rank ⭐ is at least 1.5x that of whoever ranks second.",
       "blessing": "✨ <strong>Blessing</strong> — all owned tiles are upgraded one level.",
-      "queensGift": "💍 <strong>Queen's Gift</strong> — the player who rolled it gets a free Camp/Tower tile, or 300🟡 and 5🧍 if none are free.",
-      "earthquake": "🪨 <strong>Earthquake</strong> — upgraded tiles lose a level; players with no upgraded tiles lose their cheapest tile instead.",
-      "meteor": "☄️ <strong>Meteor</strong> — strikes a random tile owned by the richest player, razing it.",
+      "queensGift": "💍 <strong>Queen's Gift</strong> — the player who rolled it gets a free Camp/Tower tile, or 300🟡 and 5🧍 if none are free, you are at the tile limit or it is still one of the first three years.",
+      "earthquake": "🪨 <strong>Earthquake</strong> — upgraded tiles lose a level; players with no upgraded tiles lose their cheapest tile instead. The weakest player ⭐ is spared.",
+      "meteor": "☄️ <strong>Meteor</strong> — strikes a random tile owned by the strongest player ⭐, razing it.",
       "kingsGift": "King's Gift: a random unowned artifact, or 200 gold.",
       "rust": "Rust: every player's Riders become Militia."
     },
     "caravan": {
       "title": "Caravan 🐪",
-      "item1": "It is possible to rob caravans. Encounter caravans with gold and resources to be pillaged, slaves to be freed, horses to mount and free folk to be hired.",
+      "item1": "It is possible to rob caravans. Encounter caravans with gold and resources to be pillaged, slaves to be freed, and, for Knights, horses to mount. Some of the beaten guards may join you.",
       "item2": "Defeat the caravan guards to free the slaves (they join your army) or loot the treasures!"
     },
     "ruins": {
@@ -509,7 +509,7 @@
       "fromBehind": "A hit from behind (from the side of the target's own starting edge) is <strong>twice as likely</strong> to be critical.",
       "boss": "The Dragon 🐉 is one huge unit covering <strong>7 cells</strong>, so up to 12 units can surround it. It strikes <strong>{targets} units</strong> every round and never tires; critical hits deal it double damage instead of killing it. <strong>{minions} small dragons</strong> fight beside it.",
       "towers": "When you attack another player's tile, its towers 🏯 fight too — one per tile level. A tower covers <strong>3 cells</strong>, never moves and never tires, and the archer on top shoots at enemies up to <strong>{towerRange} cells</strong> away; critical hits deal it double damage instead of destroying it. The tile is won only once its garrison and its towers have fallen; towers don't count as lost units. Once the garrison is gone, 3 attackers standing next to a tower set it on fire 🔥: from then on every hit on it deals double damage, even after they step away.",
-      "escape": "The player who started the fight can 🏃 <strong>escape</strong> (tap twice): it counts as a defeat and half the units on the field are lost; the rest and the reserves are saved.",
+      "escape": "You can 🏃 <strong>escape</strong> (tap twice) from any fight you started, and from ambushes and the Ruins: it counts as a defeat and half the units on the field are lost; the rest and the reserves are saved.",
       "heroHour": "<strong>Hero's Hour</strong> — from the fifth year, ending your move where another player's army stands (on a tile or empty road) lets you challenge them, at the cost of 1 karma. Both sides lose the units killed; the loser goes to Prison and loses 1🏆, the winner gains 1🏆. A duel skips that tile's toll.",
       "phasesTitle": "Battle phases",
       "phase": {
@@ -550,7 +550,7 @@
         },
         "escape": {
           "name": "Escape",
-          "desc": "Ends the battle as a defeat: units on the field are lost, reserves are saved",
+          "desc": "Ends the battle as a defeat: half your units on the field are lost, the rest and the reserves are saved",
           "icon": "🏃"
         },
         "result": {
@@ -568,12 +568,12 @@
     },
     "artifacts": {
       "title": "Artifacts",
-      "intro": "Found inside Treasure Chests 🪎 — each artifact grants its owner a permanent bonus for the rest of the game."
+      "intro": "Found in Treasure Chests 🪎 and Ruins 🏚️, or received as the Joker's King's Gift 👑 — each artifact grants its owner a permanent bonus for the rest of the game."
     },
     "dragon": {
       "title": "Dragon 🐉",
-      "item1": "If you have more than 50 warriors at the <em>start</em> of your turn — choose to challenge the Dragon or roll dice instead.",
-      "item2": "Sometimes while travelling you may see the dragon in the sky. And if you're rich and famous, beware: he could attack you and burn your tiles: a tower falls, or a first-level tile loses its whole garrison!"
+      "item1": "You can challenge the Dragon once your army power reaches <strong>{power}</strong>: a 🧍 counts as 1, a 🐎 as {riderPower}, so {riders}🐎 and {militia}🧍 are enough. You are asked once, at the <em>start</em> of your turn; after that, tap the Dragon on the map. This is only the minimum: such an army wins about half the time, so bring more or find a weapon artifact.",
+      "item2": "From the fifth year you may see the Dragon in the sky while travelling. If you have 4🏆 or more, beware: he may attack and burn your most expensive tile. It loses a tower and half its garrison; a first-level tile loses its whole garrison instead. If your army is strong enough to challenge him, you choose to fight or flee."
     },
     "copyrights": {
       "title": "Copyrights",

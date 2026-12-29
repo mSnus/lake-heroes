@@ -43,6 +43,9 @@ import {
   MILITIA_CAP_BY_FAME,
   RIDER_CAP_BY_FAME,
   MAX_OWNED_TILES,
+  DRAGON_UNITS_THRESHOLD,
+  DRAGON_EXAMPLE_ARMY,
+  RIDER_DUEL_MULTIPLIER,
 } from '../../game/constants';
 import { formatCost, unitCost } from '../../game/resources';
 import { useAppVersion } from '../../utils/useAppVersion';
@@ -100,7 +103,7 @@ const HelpScreen: React.FC = () => {
 
         <div className="help-screen-body">
           <h3>{t('helpScreen.objective.title')}</h3>
-          <p dangerouslySetInnerHTML={{ __html: t('helpScreen.objective.body') }} />
+          <p dangerouslySetInnerHTML={{ __html: t('helpScreen.objective.body', DRAGON_EXAMPLE_ARMY) }} />
 
           <h3>{t('helpScreen.turnOrder.title')}</h3>
           <ol>
@@ -427,7 +430,13 @@ const HelpScreen: React.FC = () => {
 
           <h3>{t('helpScreen.dragon.title')}</h3>
           <ul>
-            <HtmlLi html={t('helpScreen.dragon.item1')} />
+            <HtmlLi
+              html={t('helpScreen.dragon.item1', {
+                power: DRAGON_UNITS_THRESHOLD,
+                riderPower: RIDER_DUEL_MULTIPLIER,
+                ...DRAGON_EXAMPLE_ARMY,
+              })}
+            />
             <HtmlLi html={t('helpScreen.dragon.item2')} />
           </ul>
 
