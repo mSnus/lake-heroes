@@ -1269,7 +1269,10 @@
   },
   "year": {
     "yearlyBonusLabel": "Gracia del Rey",
-    "doubleIncomeAnnounce": "El próximo año es prometedor: {groups} darán el doble de ingresos.",
+    "announceTitle": "Año {year}",
+    "doubleIncomeAnnounce": "Este año promete: {groups} darán el doble de ingresos.",
+    "ordinaryAnnounce": "Este año promete ser como cualquier otro.",
+    "rideOn": "⚜️ En marcha",
     "groupName": {
       "Mills": "los Molinos",
       "Farms": "las Granjas",

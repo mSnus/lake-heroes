@@ -18,7 +18,7 @@ import tilesData from './settings/tiles.json';
 import { buildBoardFromTemplates, SavedGameState } from './game/TileSet';
 import { rehydrateGameState } from './game/rehydrate';
 import { isLocalTurn, isLocalHuman } from './game/seats';
-import { showHarvestScreen } from './actions/harvest';
+import { resumeHarvestTurn, YEAR_ANNOUNCED_KEY } from './actions/harvest';
 import { clearOnlineSession } from './online/onlineStore';
 import { useLiveFeed, resetLiveFeed } from './online/liveFeedStore';
 import { resetRemoteMove } from './online/remoteMoveStore';
@@ -292,8 +292,7 @@ function App() {
 
           // Mid-Harvest: the screen is rebuilt from state, not saved.
           if (restored.harvest) {
-            if (restored.activePlayer.isComputer) setEndTurn();
-            else if (isLocalHuman(restored.activePlayer)) showHarvestScreen(restored, updateGameState);
+            resumeHarvestTurn(restored, updateGameState);
             gameEvent('setPhase', restored.turnPhase);
             return;
           }
@@ -625,6 +624,7 @@ function App() {
     // would restore it (bots and all).
     if (isHalted()) return;
     saveToStorage('game-state', gameState);
+    if (!gameState.harvest) removeFromStorage(YEAR_ANNOUNCED_KEY);
     if (screen?.screenType && !screen?.doNotPersist) {
       saveToStorage<SavedScreen>('game-screen', {
         type: screen.screenType,

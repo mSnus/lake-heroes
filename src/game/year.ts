@@ -81,28 +81,34 @@ export function endYear(board: GameState): void {
     player.lastYearIncome = player.yearIncome ?? emptyYearIncome();
     player.yearIncome = emptyYearIncome();
   }
+
+  rollLuckyGroups(board, currentYear(board) + 1);
+}
+
+/** Each of DOUBLE_INCOME_GROUPS rolls DOUBLE_INCOME_CHANCE; random extras over the cap are dropped. */
+function rollLuckyGroups(board: GameState, year: number): void {
+  const onBoard = DOUBLE_INCOME_GROUPS.filter((g) => board.tiles.some((t) => t?.group === g));
+  let promoted = onBoard.filter(() => Math.random() < DOUBLE_INCOME_CHANCE);
+  while (promoted.length > DOUBLE_INCOME_MAX_GROUPS) {
+    const dropped = Math.floor(Math.random() * promoted.length);
+    promoted = promoted.filter((_, i) => i !== dropped);
+  }
+
+  for (const group of promoted) {
+    addYearEffect(board, { id: DOUBLE_INCOME_EFFECT, fromYear: year, untilYear: year, group });
+  }
+}
+
+export function luckyGroups(board: GameState, year: number): string[] {
+  return board.yearEffects.flatMap((e) =>
+    e.id === DOUBLE_INCOME_EFFECT && e.untilYear === year && e.group ? [e.group] : []
+  );
 }
 
 /**
  * The first day of a new year, once the Harvest round is over: last year's
- * effects expire and this year's lucky groups are rolled.
+ * effects expire.
  */
 export function startNewYear(board: GameState): void {
   expireYearEffects(board);
-
-  // This year's lucky groups: each of DOUBLE_INCOME_GROUPS independently
-  // rolls DOUBLE_INCOME_CHANCE, capped at DOUBLE_INCOME_MAX_GROUPS -- a
-  // random one of the extras is dropped rather than the roll order always
-  // favoring Mills first. Just expired (above), so this is always a fresh
-  // pick, never a holdover from last year.
-  const onBoard = DOUBLE_INCOME_GROUPS.filter((g) => board.tiles.some((t) => t?.group === g));
-  let promoted = onBoard.filter(() => Math.random() < DOUBLE_INCOME_CHANCE);
-  while (promoted.length > DOUBLE_INCOME_MAX_GROUPS) {
-    promoted = promoted.filter((_, i) => i !== Math.floor(Math.random() * promoted.length));
-  }
-
-  for (const group of promoted) {
-    addYearEffect(board, { id: DOUBLE_INCOME_EFFECT, untilYear: currentYear(board), group });
-  }
-
 }

@@ -161,7 +161,8 @@ export function useOnlineSync({
       // left for us (see actions/beginTurn.ts), then hand over to the dice.
       if (isLocalTurn(board)) {
         beginTurn(board, updateGameState);
-        startLocalTurn(board);
+        // A Harvest turn has no dice.
+        if (!board.harvest) startLocalTurn(board);
       }
     } finally {
       pulling.current = false;

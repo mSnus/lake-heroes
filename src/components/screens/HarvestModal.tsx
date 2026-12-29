@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { GameState } from '../../game/GameState';
-import { currentYear, GROUP_EMOJI } from '../../game/year';
-import { DOUBLE_INCOME_EFFECT, NO_INCOME_EFFECT, hasYearEffect } from '../../game/yearCore';
+import { currentYear } from '../../game/year';
 import { GAME_START_YEAR } from '../../game/constants';
 import GameModal from './GameModal';
 import { DecoratedButton } from '../ui/DecoratedButton';
@@ -34,17 +33,10 @@ interface HarvestModalProps {
 const HarvestModal: React.FC<HarvestModalProps> = ({ gameState, updateGameState, onClose }) => {
   const t = useT();
   const player = gameState.activePlayer;
-  const year = currentYear(gameState);
-  const calendarYear = GAME_START_YEAR + year;
+  const calendarYear = GAME_START_YEAR + currentYear(gameState);
   // Static `content:` element handed to screenStore once at mount -- nothing
   // re-invokes it on trade, so force a re-render to show it immediately.
   const [, forceRerender] = useState(0);
-  const doubleGroups = gameState.yearEffects
-    .filter((e) => e.id === DOUBLE_INCOME_EFFECT && e.untilYear === year)
-    .map((e) => `${GROUP_EMOJI[e.group ?? ''] ?? ''} ${t(`year.groupName.${e.group}`)}`);
-  const doubleIncomeNote = doubleGroups.length > 0
-    ? t('year.doubleIncomeAnnounce', { groups: doubleGroups.join(` ${t('common.and')} `) })
-    : null;
 
   return (
     <GameModal
@@ -60,7 +52,6 @@ const HarvestModal: React.FC<HarvestModalProps> = ({ gameState, updateGameState,
           {t('harvest.title')}
         </h2>
         <div className="harvest-subtitle">{t('harvest.subtitle', { year: calendarYear })}</div>
-        {doubleIncomeNote && <div className="harvest-double-income-note">{doubleIncomeNote}</div>}
         <h3>
           <PlayerLabel player={player} bold />
         </h3>

@@ -20,7 +20,7 @@ export const TURNS_PER_YEAR = 4;
 // realistic in-world date is shown (e.g. Harvest screen subtitle).
 export const GAME_START_YEAR = 1450;
 // This year's lucky groups: each rolled independently at DOUBLE_INCOME_CHANCE
-// in startNewYear, capped at DOUBLE_INCOME_MAX_GROUPS. Only gold-producing
+// in endYear, capped at DOUBLE_INCOME_MAX_GROUPS. Only gold-producing
 // groups -- doubling a Camp/Tower's unit income isn't the same kind of
 // windfall and would need its own balance pass.
 export const DOUBLE_INCOME_GROUPS = ['Mills', 'Farms', 'Fields', 'Mines', 'Crafts'];

@@ -1228,7 +1228,10 @@
   },
   "year": {
     "yearlyBonusLabel": "King's Grace",
-    "doubleIncomeAnnounce": "Next year is promising: {groups} will provide double income!",
+    "announceTitle": "Year {year}",
+    "doubleIncomeAnnounce": "This year is going to be promising: {groups} will provide double income!",
+    "ordinaryAnnounce": "This year is going to be an ordinary one.",
+    "rideOn": "⚜️ Ride on",
     "groupName": {
       "Mills": "Mills",
       "Farms": "Farms",

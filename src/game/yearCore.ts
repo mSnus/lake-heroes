@@ -44,6 +44,8 @@ export function currentYearTurn(board: GameState): number {
 export interface YearEffect {
   /** What this effect is -- the key consumers check for. */
   id: string;
+  /** First year it applies to; omitted when it starts at once. */
+  fromYear?: number;
   /** Last year it applies to, inclusive. */
   untilYear: number;
   /** Optional target, e.g. the tile group a decree singles out. */
@@ -62,7 +64,7 @@ export function addYearEffect(board: GameState, effect: YearEffect): void {
 export function hasYearEffect(board: GameState, id: string, group?: string): boolean {
   const year = currentYear(board);
   return board.yearEffects.some(
-    (e) => e.id === id && e.untilYear >= year && (group === undefined || e.group === group)
+    (e) => e.id === id && (e.fromYear ?? 0) <= year && e.untilYear >= year && (group === undefined || e.group === group)
   );
 }
 
@@ -81,5 +83,5 @@ export function expireYearEffects(board: GameState): void {
 // income.ts's tileTurnIncome). Plague, by contrast, is immediate -- no
 // year effect of its own, see actions/joker.ts's Plague case.
 export const NO_INCOME_EFFECT = 'no-income';
-// Group-targeted: this year's lucky groups, rolled fresh in startNewYear.
+// Group-targeted: a year's lucky groups, rolled in endYear just before that year's announcement.
 export const DOUBLE_INCOME_EFFECT = 'double-income';

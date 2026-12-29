@@ -1266,7 +1266,10 @@
   },
   "year": {
     "yearlyBonusLabel": "Королевская милость",
-    "doubleIncomeAnnounce": "Следующий год многообещающий: {groups} будут приносить двойной доход!",
+    "announceTitle": "Год {year}",
+    "doubleIncomeAnnounce": "Этот год обещает быть щедрым: {groups} будут приносить двойной доход!",
+    "ordinaryAnnounce": "Этот год обещает быть самым обычным.",
+    "rideOn": "⚜️ В путь",
     "groupName": {
       "Mills": "Мельницы",
       "Farms": "Фермы",
