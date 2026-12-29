@@ -1,3 +1,4 @@
+import type { JokerEvent } from '../actions/joker';
 import type { CaravanPrize } from '../game/caravanPrize';
 import { useSyncExternalStore } from 'react';
 import React from 'react';
@@ -22,6 +23,7 @@ export interface SavedScreen {
   message?: string;
   htmlMessage?: string;
   title?: string;
+  jokerEvent?: JokerEvent;
   caravanDefence?: number;
   caravanDefenceRiders?: number;
   caravanPrize?: CaravanPrize;
@@ -40,6 +42,7 @@ export interface ScreenConfig {
   background?: string;
   fade?: boolean;
   title?: string;
+  jokerEvent?: JokerEvent;
   spriteImage?: string;
   /** See SpriteCircleIcon's own prop -- skips its gilded ring overlay. */
   spriteNoRing?: boolean;
@@ -194,12 +197,34 @@ export function showSphynxScreen(handler: (roll: number) => void): void {
   });
 }
 
-export function showJokerScreen(message: string, title?: string, onClose: () => void = clearScreen): void {
+// Stable event IDs keep the art independent of the current language.
+const JOKER_ART: Record<JokerEvent, string> = {
+  Taxes: 'taxes',
+  Plague: 'plague',
+  Hurricane: 'hurricane',
+  Blessing: 'blessing',
+  "Queen's Gift": 'queens-gift',
+  Earthquake: 'earthquake',
+  Meteor: 'meteor',
+  "King's Gift": 'kings-gift',
+  Rust: 'rust',
+  Locust: 'locust',
+};
+
+export function showJokerScreen(
+  jokerEvent: JokerEvent | undefined,
+  message: string,
+  title?: string,
+  onClose: () => void = clearScreen
+): void {
+  // Older saves have a message but no event ID.
+  const art = jokerEvent && JOKER_ART[jokerEvent];
   showScreen({
     screenType: 'joker',
-    background: 'assets/screens/joker.jpg',
+    jokerEvent,
+    background: art ? `assets/screens/joker-${art}.webp` : 'assets/screens/joker.jpg',
     title,
-    htmlMessage: message,
+    message,
     buttons: [{ label: t('screenStore.acceptYourDestiny'), action: 'end-turn', onClick: onClose }],
   });
 }

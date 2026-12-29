@@ -304,7 +304,11 @@ function App() {
                 showPrisonScreen(savedScreen.message ?? '');
                 break;
               case 'joker':
-                showJokerScreen(savedScreen.message ?? '');
+                showJokerScreen(
+                  savedScreen.jokerEvent,
+                  savedScreen.message ?? savedScreen.htmlMessage ?? '',
+                  savedScreen.title
+                );
                 break;
               case 'dragon':
                 showDragonChallengeScreen(
@@ -631,6 +635,7 @@ function App() {
         message: screen.message,
         htmlMessage: screen.htmlMessage,
         title: screen.title,
+        jokerEvent: screen.jokerEvent,
         caravanDefence: screen.caravanDefence,
         caravanDefenceRiders: screen.caravanDefenceRiders,
         caravanPrize: screen.caravanPrize,

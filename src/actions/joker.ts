@@ -35,7 +35,7 @@ const EVENTS = [
   'Rust',
   'Locust',
 ] as const;
-type JokerEvent = (typeof EVENTS)[number];
+export type JokerEvent = (typeof EVENTS)[number];
 
 // Emoji shown only on the Joker screen title (not in toasts/gameMessage).
 const EVENT_EMOJI: Record<JokerEvent, string> = {
@@ -368,7 +368,7 @@ export function handleJoker(
       return;
     }
 
-    showJokerScreen(message, `${EVENT_EMOJI[event]} ${eventName}`, () => {
+    showJokerScreen(event, message, `${EVENT_EMOJI[event]} ${eventName}`, () => {
       clearScreen();
       onContinue();
     });
@@ -376,5 +376,5 @@ export function handleJoker(
   }
 
   setEndTurn();
-  showJokerScreen(message, `${EVENT_EMOJI[event]} ${eventName}`);
+  showJokerScreen(event, message, `${EVENT_EMOJI[event]} ${eventName}`);
 }

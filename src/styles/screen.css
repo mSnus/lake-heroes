@@ -49,3 +49,33 @@
   text-decoration: line-through;
   opacity: 0.75;
 }
+
+/* Keep the illuminated sky and lower scene visible on wide boards.
+   The quiet landscape between them carries the event text. */
+.joker-event .screen-common {
+  background-size: auto 100%;
+  background-repeat: no-repeat;
+  background-color: #1c130f;
+  justify-content: flex-start;
+  padding: 31dvh 1rem 5dvh;
+}
+
+.joker-event .text-title {
+  margin-bottom: 0.6rem;
+  font-size: clamp(1.65rem, 4dvh, 2.3rem);
+  text-shadow: 0 2px 3px #1c1007, 0 0 9px #1c1007;
+}
+
+.joker-event .text-message {
+  max-width: 43dvh;
+  font-size: clamp(1rem, 2.3dvh, 1.3rem);
+  line-height: 1.3;
+  padding: 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.joker-event .game-menu.event-menu {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  flex-shrink: 0;
+}

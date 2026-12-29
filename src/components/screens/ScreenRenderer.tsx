@@ -55,8 +55,10 @@ export const ScreenRenderer: React.FC<ScreenRendererProps> = ({ gameState }) => 
     } catch {}
   }
 
+  const screenClass = isGuardsFee ? 'guards-fee-screen' : config.jokerEvent ? 'joker-event' : undefined;
+
   return (
-    <div style={hiddenStyle} className={isGuardsFee ? 'guards-fee-screen' : undefined}>
+    <div style={hiddenStyle} className={screenClass}>
       <ScreenBackground
         image={config.background!}
         style={
