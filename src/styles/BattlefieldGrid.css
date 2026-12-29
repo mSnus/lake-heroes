@@ -410,6 +410,49 @@
 .bfg-battlefield[data-animate] .bfg-loss {
   animation: bfg-rise 340ms ease-out forwards;
 }
+/* A tower's shot: flies from the roof to the target within the lunge beat.
+   Without animation it hangs halfway along its path. */
+.bfg-arrow {
+  position: absolute;
+  z-index: 4;
+  width: var(--bfg-cell);
+  height: var(--bfg-cell-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  translate: calc(var(--fly-x) / 2) calc((var(--rise) + var(--fly-y)) / 2);
+}
+.bfg-arrow svg {
+  flex: none;
+  width: calc(var(--bfg-cell) * 0.75);
+  rotate: var(--aim);
+  overflow: visible;
+  filter: drop-shadow(0 1px 1px #190e00);
+}
+.bfg-arrow-shaft {
+  stroke: #8a5a2b;
+  stroke-width: 4;
+}
+.bfg-arrow-feathers {
+  fill: #fff5d5;
+}
+.bfg-arrow-head {
+  fill: #dfe6ec;
+  stroke: #39424a;
+  stroke-width: 1.5;
+}
+.bfg-battlefield[data-animate] .bfg-arrow {
+  animation: bfg-shoot 190ms linear both;
+}
+@keyframes bfg-shoot {
+  from {
+    translate: 0 var(--rise);
+  }
+  to {
+    translate: var(--fly-x) var(--fly-y);
+  }
+}
 @keyframes bfg-lunge {
   64% {
     translate: calc(var(--strike-x, 0) * var(--bfg-cell)) calc(var(--strike-y, 0) * var(--bfg-cell));

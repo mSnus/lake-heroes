@@ -125,6 +125,9 @@ const HEX_ROW_FACTOR = 0.866; // row vertical pitch / --bfg-cell (√3/2)
 // column/row step is one of these wider than --bfg-cell/--bfg-row alone.
 const GRID_GAP_PX = 2;
 
+// The rooftop archer's height above the centre of the tower's top cell, in cells.
+const ARCHER_RISE = 0.24;
+
 // Below this much pointer travel, a release counts as a click (select for
 // swap) rather than a drag (resolve as a drop) -- see the twin's onPointerUp.
 const CLICK_MOVE_THRESHOLD_PX = 8;
@@ -558,6 +561,20 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
   const multiCell = (u: GridUnit) => Number(isLarge(u.kind) || isTower(u.kind));
   const drawnUnits = [...units].sort((a, b) => multiCell(b) - multiCell(a));
 
+  const archers = animPhase === 'attack-defend' ? units.filter((u) => isTower(u.kind) && attacks.has(u.id)) : [];
+  const arrowStyle = (from: GridUnit, to: GridUnit): React.CSSProperties => {
+    const dx = xOf(to) - xOf(from);
+    const rowsDown = to.row - from.row;
+    const angle = Math.atan2(rowsDown * HEX_ROW_FACTOR + ARCHER_RISE, dx);
+    return {
+      ...cellStyle(from.col, from.row),
+      '--rise': `calc(${-ARCHER_RISE} * var(--bfg-cell))`,
+      '--fly-x': `calc(${dx} * (var(--bfg-cell) + ${GRID_GAP_PX}px))`,
+      '--fly-y': `calc(${rowsDown} * (var(--bfg-row) + ${GRID_GAP_PX}px))`,
+      '--aim': `${angle}rad`,
+    } as React.CSSProperties;
+  };
+
   const enemiesById = new Map(enemies.map((e) => [e.id, e]));
   // The enemy's cell facing the attacker, so marks on a large one spread around it.
   const attackMarkCell = (u: GridUnit, enemy: GridUnit) =>
@@ -669,6 +686,16 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
             );
           })}
         </div>
+
+        {archers.map((u) => (
+          <div key={`arrow-${u.id}`} className="bfg-arrow" style={arrowStyle(u, attacks.get(u.id)!)} aria-hidden>
+            <svg viewBox="0 0 60 16">
+              <path className="bfg-arrow-shaft" d="M6 8H50" />
+              <path className="bfg-arrow-feathers" d="M1 2L10 2L15 8L10 14L1 14L6 8Z" />
+              <path className="bfg-arrow-head" d="M45 2L59 8L45 14L48 8Z" />
+            </svg>
+          </div>
+        ))}
 
         {/* ── Manual control: ⚔️ marks on attacked enemies + draggable twins ── */}
         {manualSide && (
