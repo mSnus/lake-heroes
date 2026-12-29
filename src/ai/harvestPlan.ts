@@ -25,9 +25,10 @@ const BALANCE_RATIO = 1.5;
 
 const other = (r: Resource): Resource => (r === 'food' ? 'arms' : 'food');
 
-export function applyHarvestTrade(wallet: Wallet, t: HarvestTrade): void {
-  if (t.kind === 'trade') tradeResource(wallet, t.resource, t.amount);
-  else exchangeResource(wallet, t.from, t.batches);
+export function applyHarvestTrade(board: GameState, wallet: Wallet, t: HarvestTrade): void {
+  if (t.kind === 'trade')
+    tradeResource(wallet, t.resource, t.amount, harvestBuyPrice(board, t.resource), harvestSellPrice(board, t.resource));
+  else exchangeResource(wallet, t.from, t.batches, exchangeBatch(board, t.from));
 }
 
 /**
@@ -47,14 +48,14 @@ export function planHarvestTrades(player: Player, board: GameState): HarvestTrad
   const trades: HarvestTrade[] = [];
   const run = (list: HarvestTrade[]) => {
     for (const t of list) {
-      applyHarvestTrade(wallet, t);
+      applyHarvestTrade(board, wallet, t);
       trades.push(t);
     }
   };
 
   run(tradesToHireMore(player, board, wallet));
-  if (cfg.id !== 'explorer') run(balanceTrades(wallet, planTurnHire(player, board, wallet).cost));
-  if (cfg.id === 'wizard') run(wizardIncomeTrades(player, wallet, planTurnHire(player, board, wallet).cost));
+  if (cfg.id !== 'explorer') run(balanceTrades(board, wallet, planTurnHire(player, board, wallet).cost));
+  if (cfg.id === 'wizard') run(wizardIncomeTrades(board, player, wallet, planTurnHire(player, board, wallet).cost));
   return trades;
 }
 
@@ -84,11 +85,11 @@ function tradesToHireMore(player: Player, board: GameState, wallet: Wallet): Har
 
       const riders = hire.riders + (tier === 'riders' ? 1 : 0);
       const militia = hire.militia + (tier === 'militia' ? 1 : 0);
-      const plan = tradesToFund(w, costOf(riders, militia));
+      const plan = tradesToFund(board, w, costOf(riders, militia));
       if (!plan) break;
 
       const trial = { ...w };
-      plan.forEach((t) => applyHarvestTrade(trial, t));
+      plan.forEach((t) => applyHarvestTrade(board, trial, t));
       if (units(planTurnHire(player, board, trial)) < riders + militia) break;
 
       w = trial;
@@ -109,11 +110,11 @@ function pushMerged(list: HarvestTrade[], t: HarvestTrade): void {
 }
 
 /** The fewest trades after which `need` fits the wallet, or null if nothing can. */
-function tradesToFund(wallet: Wallet, need: Cost): HarvestTrade[] | null {
+function tradesToFund(board: GameState, wallet: Wallet, need: Cost): HarvestTrade[] | null {
   const w = { ...wallet };
   const list: HarvestTrade[] = [];
   const push = (t: HarvestTrade) => {
-    applyHarvestTrade(w, t);
+    applyHarvestTrade(board, w, t);
     list.push(t);
   };
 
@@ -122,23 +123,23 @@ function tradesToFund(wallet: Wallet, need: Cost): HarvestTrade[] | null {
 
   for (const r of ['food', 'arms'] as Resource[]) {
     const from = other(r);
-    const { give, get } = exchangeBatch(from);
+    const { give, get } = exchangeBatch(board, from);
     const batches = Math.min(Math.ceil(short(r) / get), Math.floor(excess(from) / give));
     if (batches > 0) push({ kind: 'exchange', from, batches });
   }
 
-  const buyCost = short('food') * harvestBuyPrice('food') + short('arms') * harvestBuyPrice('arms');
+  const buyCost = short('food') * harvestBuyPrice(board, 'food') + short('arms') * harvestBuyPrice(board, 'arms');
   let gap = need.gold + buyCost - w.gold;
 
   const sellOrder = (['food', 'arms'] as Resource[]).sort(
-    (a, b) => excess(b) * harvestSellPrice(b) - excess(a) * harvestSellPrice(a)
+    (a, b) => excess(b) * harvestSellPrice(board, b) - excess(a) * harvestSellPrice(board, a)
   );
   for (const r of sellOrder) {
     if (gap <= 0) break;
-    const n = Math.min(excess(r), Math.ceil(gap / harvestSellPrice(r)));
+    const n = Math.min(excess(r), Math.ceil(gap / harvestSellPrice(board, r)));
     if (n > 0) {
       push({ kind: 'trade', resource: r, amount: -n });
-      gap -= n * harvestSellPrice(r);
+      gap -= n * harvestSellPrice(board, r);
     }
   }
 
@@ -152,7 +153,7 @@ function tradesToFund(wallet: Wallet, need: Cost): HarvestTrade[] | null {
 
 type Pile = 'gold' | Resource;
 
-const valueOf = (pile: Pile, amount: number) => (pile === 'gold' ? amount : amount * harvestSellPrice(pile));
+const valueOf = (board: GameState, pile: Pile, amount: number) => (pile === 'gold' ? amount : amount * harvestSellPrice(board, pile));
 
 function free(wallet: Wallet, reserved: Cost): Record<Pile, number> {
   return {
@@ -163,42 +164,42 @@ function free(wallet: Wallet, reserved: Cost): Record<Pile, number> {
 }
 
 /** Moving `value` (in gold, at sell price) out of `from` into `to`. */
-function move(from: Pile, to: Pile, value: number, available: number): HarvestTrade | null {
+function move(board: GameState, from: Pile, to: Pile, value: number, available: number): HarvestTrade | null {
   if (from === 'gold') {
-    const n = Math.floor(Math.min(value, available) / harvestBuyPrice(to as Resource));
+    const n = Math.floor(Math.min(value, available) / harvestBuyPrice(board, to as Resource));
     return n > 0 ? { kind: 'trade', resource: to as Resource, amount: n } : null;
   }
 
-  const units = Math.min(available, Math.floor(value / harvestSellPrice(from)));
+  const units = Math.min(available, Math.floor(value / harvestSellPrice(board, from)));
   if (to === 'gold') return units > 0 ? { kind: 'trade', resource: from, amount: -units } : null;
-  const batches = Math.floor(units / exchangeBatch(from).give);
+  const batches = Math.floor(units / exchangeBatch(board, from).give);
   return batches > 0 ? { kind: 'exchange', from, batches } : null;
 }
 
 /** Richest pile -> poorest, half the gap in gold value, once it is lopsided. */
-function balanceTrades(wallet: Wallet, reserved: Cost): HarvestTrade[] {
+function balanceTrades(board: GameState, wallet: Wallet, reserved: Cost): HarvestTrade[] {
   const f = free(wallet, reserved);
   // Resources ahead of gold, so a tie for poorest picks the resource.
   const piles: Pile[] = ['food', 'arms', 'gold'];
-  const val = (p: Pile) => valueOf(p, f[p]);
+  const val = (p: Pile) => valueOf(board, p, f[p]);
   const richest = piles.reduce((a, b) => (val(b) > val(a) ? b : a));
   const poorest = piles.reduce((a, b) => (val(b) < val(a) ? b : a));
   if (richest === poorest || val(richest) <= 0 || val(richest) < BALANCE_RATIO * val(poorest)) return [];
 
-  const t = move(richest, poorest, (val(richest) - val(poorest)) / 2, f[richest]);
+  const t = move(board, richest, poorest, (val(richest) - val(poorest)) / 2, f[richest]);
   return t ? [t] : [];
 }
 
 /** Wizard: feed the poorer of food/arms when it also earns less a year. */
-function wizardIncomeTrades(player: Player, wallet: Wallet, reserved: Cost): HarvestTrade[] {
+function wizardIncomeTrades(board: GameState, player: Player, wallet: Wallet, reserved: Cost): HarvestTrade[] {
   const f = free(wallet, reserved);
   const income = player.lastYearIncome ?? { gold: 0, food: 0, arms: 0, units: 0 };
-  const fV = valueOf('food', f.food);
-  const aV = valueOf('arms', f.arms);
+  const fV = valueOf(board, 'food', f.food);
+  const aV = valueOf(board, 'arms', f.arms);
   const from: Resource | null =
     fV > aV && income.arms < income.food ? 'food' : aV > fV && income.food < income.arms ? 'arms' : null;
   if (!from) return [];
 
-  const t = move(from, other(from), Math.abs(fV - aV) / 2, f[from]);
-  return t && t.kind === 'exchange' && t.batches <= maxExchangeBatches(wallet, from) ? [t] : [];
+  const t = move(board, from, other(from), Math.abs(fV - aV) / 2, f[from]);
+  return t && t.kind === 'exchange' && t.batches <= maxExchangeBatches(wallet, from, exchangeBatch(board, from)) ? [t] : [];
 }

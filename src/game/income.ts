@@ -2,8 +2,8 @@ import { GameState } from './GameState';
 import { Player } from './Player';
 import { Tile } from './Tile';
 import { ownerIncomeMultiplier } from './groupEffects';
-import { hasYearEffect, DOUBLE_INCOME_EFFECT, NO_INCOME_EFFECT } from './yearCore';
-import { LOOT_PRICE_SHARE } from './constants';
+import { hasYearEffect, eventInForce, DOUBLE_INCOME_EFFECT, NO_INCOME_EFFECT } from './yearCore';
+import { FAMINE_FOOD_SHARE, LOOT_PRICE_SHARE } from './constants';
 import { roundGold } from './resources';
 
 export interface TileIncome {
@@ -12,6 +12,10 @@ export interface TileIncome {
   arms: number;
   units: number;
 }
+
+/** What a Great Famine leaves of a tile's production. */
+export const famineShare = (board: GameState, tile: Tile): number =>
+  tile.bonusType === 'food' && eventInForce(board, 'famine') ? FAMINE_FOOD_SHARE : 1;
 
 /**
  * A single owned tile's yearly income: its own bonus at its current level
@@ -45,7 +49,7 @@ export function tileTurnIncome(
   if (tile.isYielded) return result;
   const groupBoost = board && hasYearEffect(board, DOUBLE_INCOME_EFFECT, tile.group) ? 2 : 1;
   const type = tile.bonusType ?? 'gold';
-  const amount = (tile.bonuses[level] ?? 0) * mult * groupBoost;
+  const amount = (tile.bonuses[level] ?? 0) * mult * groupBoost * (board ? famineShare(board, tile) : 1);
   // A group effect's ×1.5 can leave a fraction; food, arms and units come whole.
   result[type] = type === 'gold' ? amount : Math.floor(amount);
 

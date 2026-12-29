@@ -8,6 +8,7 @@ import { paintedTile } from './paintedTiles';
 import { useLeaving } from './seasonFade';
 import { RoadMap } from './RoadMap';
 import { currentYearTurn } from '../../game/year';
+import { occupierEmoji } from '../../game/kingdomEvents';
 import { getTilePosition, isMobileLayout, parseTileName } from './common';
 import { useMapEditStore, mapEditSelectTile, mapEditSelectPlayerIcon, mapEditDragTile, playerIconOffset, playerIconOffsetH } from '../../utils/mapEditStore';
 import { routeChoice, tapRouteEnd, useRouteChoiceVersion } from '../../utils/routeChoiceStore';
@@ -649,12 +650,12 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
   // filter renderTile applies to the tile itself -- a smoldering tile can't
   // be attacked/claimed regardless of any abandoned/zombie garrison it also
   // has, so that's the one that should read as the tile's actual state),
-  // then abandoned/zombie-guarded 🧟‍♀️, then yielded-to-the-King 👑. Add more
+  // then abandoned/zombie-guarded 🧟‍♀️ (or held by rebels 🥷), then yielded-to-the-King 👑. Add more
   // overlay kinds to this same layer/function rather than bolting them onto
   // renderTile directly.
   const renderOverlay = (tile: any, i: number) => {
     const pos = posOf(i);
-    const emoji = tile.isOnFire(board.round) ? '🔥' : tile.abandoned ? '🧟‍♀️' : tile.isYielded ? '👑' : null;
+    const emoji = tile.isOnFire(board.round) ? '🔥' : tile.abandoned ? occupierEmoji(tile) : tile.isYielded ? '👑' : null;
     if (!emoji) return null;
     return (
       <div key={`overlay-${i}`} className="tile-emoji-overlay" style={cellStyleFor(pos)}>

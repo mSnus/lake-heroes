@@ -90,7 +90,7 @@ export const TollScreen: React.FC<TollScreenProps> = ({
 
   // Food and arms sold at the Harvest's rates go straight to the toll.
   const hasResources = player.food > 0 || player.arms > 0;
-  const resourceValue = player.food * harvestSellPrice('food') + player.arms * harvestSellPrice('arms');
+  const resourceValue = player.food * harvestSellPrice(gameState, 'food') + player.arms * harvestSellPrice(gameState, 'arms');
 
   const ownedTiles = player.ownedTiles
     .map((idx) => ({ idx, tile: gameState.tiles[idx] }))
@@ -302,6 +302,7 @@ export const TollScreen: React.FC<TollScreenProps> = ({
             {hasResources && (
               <div className="toll-resource-sell">
                 <ResourceTradeBlock
+                  board={gameState}
                   player={player}
                   modes={['sell']}
                   sellButtonLabel={(gold) =>

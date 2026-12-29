@@ -22,6 +22,12 @@ import {
   RIDER_DMG_MIN,
   RIDER_DMG_MAX,
   ZOMBIE_HP,
+  CONTRACT_YEARS,
+  LIBERATION_GOLD,
+  MAX_OCCUPIED_TILES,
+  TOURNAMENT_PRIZE,
+  WEDDING_FOOD,
+  WEDDING_GOLD,
   ZOMBIE_DMG_MIN,
   ZOMBIE_DMG_MAX,
   BOSS_TARGETS,
@@ -270,7 +276,19 @@ const HelpScreen: React.FC = () => {
 
           <h3>{t('helpScreen.contracts.title')}</h3>
           <ul>
-            <HtmlLi html={t('helpScreen.contracts.item1')} />
+            <HtmlLi html={t('helpScreen.contracts.item1', { years: CONTRACT_YEARS })} />
+          </ul>
+
+          <h3>{t('helpScreen.royalEvents.title')}</h3>
+          <p>{t('helpScreen.royalEvents.intro')}</p>
+          <ul>
+            <HtmlLi html={t('helpScreen.royalEvents.famine')} />
+            <HtmlLi html={t('helpScreen.royalEvents.war')} />
+            <HtmlLi html={t('helpScreen.royalEvents.tournament', { gold: TOURNAMENT_PRIZE })} />
+            <HtmlLi html={t('helpScreen.royalEvents.wedding', { food: WEDDING_FOOD, gold: WEDDING_GOLD })} />
+            <HtmlLi html={t('helpScreen.royalEvents.uprising', { tiles: MAX_OCCUPIED_TILES, gold: LIBERATION_GOLD })} />
+            <HtmlLi html={t('helpScreen.royalEvents.dragon')} />
+            <HtmlLi html={t('helpScreen.royalEvents.bandits')} />
           </ul>
 
           <h3>{t('helpScreen.joker.title')}</h3>

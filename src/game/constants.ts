@@ -26,6 +26,20 @@ export const GAME_START_YEAR = 1450;
 export const DOUBLE_INCOME_GROUPS = ['Mills', 'Farms', 'Fields', 'Mines', 'Crafts'];
 export const DOUBLE_INCOME_CHANCE = 0.25;
 export const DOUBLE_INCOME_MAX_GROUPS = 2;
+// ── Yearly kingdom events (see game/kingdomEvents.ts) ──
+export const CONTRACT_YEARS = 3;
+export const FAMINE_FOOD_SHARE = 0.5;
+export const SCARCE_PRICE_MULT = 2;
+export const TOURNAMENT_PRIZE = 500;
+export const MAX_OCCUPIED_TILES = 3;
+// Most zombies or rebels one occupied tile can hold.
+export const MAX_OCCUPIERS = 12;
+export const LIBERATION_GOLD = 500;
+// Paid instead of the artifact once every artifact is taken.
+export const NO_ARTIFACT_GOLD = 500;
+export const WEDDING_FOOD = 50;
+export const WEDDING_GOLD = 1000;
+export const UPRISING_ENCOUNTER_MULT = 2;
 // The game's first this many years count as early game (Joker's Queen's
 // Gift gives gold instead of a Camp/Tower then).
 export const REAL_ADVENTURE_MIN_TURNS = 3;

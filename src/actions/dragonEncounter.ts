@@ -6,9 +6,10 @@ import {
   KARMA_HOSTILE_ENCOUNTER_MULTIPLIER,
   KARMA_CURSED_ENCOUNTER_MULTIPLIER,
   KARMA_BLESSED_HOSTILE_MULTIPLIER,
+  UPRISING_ENCOUNTER_MULT,
 } from '../game/constants';
 import { isCursed, isBlessed } from '../utils/karma';
-import { currentYear } from '../game/year';
+import { currentYear, eventInForce } from '../game/yearCore';
 import {
   showDragonSkyScreen,
   showDragonAttackScreen,
@@ -41,7 +42,8 @@ export function drawsDragon(board: GameState): boolean {
   }
 
   if ((player.dragonEncounters ?? 0) >= MAX_ENCOUNTERS_PER_YEAR) return false;
-  return Math.random() < ENCOUNTER_CHANCE * (isCursed(player) ? KARMA_CURSED_ENCOUNTER_MULTIPLIER : 1);
+  const awake = eventInForce(board, 'dragon') ? UPRISING_ENCOUNTER_MULT : 1;
+  return Math.random() < ENCOUNTER_CHANCE * awake * (isCursed(player) ? KARMA_CURSED_ENCOUNTER_MULTIPLIER : 1);
 }
 
 export function startDragonEncounter(

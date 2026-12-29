@@ -1,4 +1,6 @@
+import { GameState } from './GameState';
 import { Player } from './Player';
+import { eventInForce } from './yearCore';
 import { UnitTier } from './army';
 import {
   FOOD_BUY_PRICE,
@@ -7,32 +9,37 @@ import {
   ARMS_SELL_PRICE,
   EXCHANGE_FOOD,
   EXCHANGE_ARMS,
+  SCARCE_PRICE_MULT,
 } from './constants';
 import { getOverrides } from '../utils/overridesStore';
 
 export type Resource = 'food' | 'arms';
 
-/** Gold price per unit of a resource at the Harvest. */
-export function harvestBuyPrice(r: Resource): number { return r === 'food' ? FOOD_BUY_PRICE : ARMS_BUY_PRICE; }
+/** A Great Famine makes food dear, a Border War arms. */
+const scarcity = (board: GameState, r: Resource): number =>
+  eventInForce(board, r === 'food' ? 'famine' : 'war') ? SCARCE_PRICE_MULT : 1;
 
-export function harvestSellPrice(r: Resource): number { return r === 'food' ? FOOD_SELL_PRICE : ARMS_SELL_PRICE; }
+/** Gold price per unit of a resource at the Harvest. */
+export const harvestBuyPrice = (board: GameState, r: Resource): number =>
+  (r === 'food' ? FOOD_BUY_PRICE : ARMS_BUY_PRICE) * scarcity(board, r);
+
+export const harvestSellPrice = (board: GameState, r: Resource): number =>
+  (r === 'food' ? FOOD_SELL_PRICE : ARMS_SELL_PRICE) * scarcity(board, r);
 
 /** Traveling Traders (see actions/workersEncounter.tsx): bargains on one
  * resource at a time -- half its usual buy price, double its usual sell
  * price. The other resource trades at the ordinary Harvest rates. */
-export function tradersBuyPrice(demand: Resource, r: Resource): number {
-  return r === demand ? harvestBuyPrice(r) / 2 : harvestBuyPrice(r);
+export function tradersBuyPrice(board: GameState, demand: Resource, r: Resource): number {
+  return harvestBuyPrice(board, r) / (r === demand ? 2 : 1);
 }
 
-export function tradersSellPrice(demand: Resource, r: Resource): number {
-  return r === demand ? harvestSellPrice(r) * 2 : harvestSellPrice(r);
+export function tradersSellPrice(board: GameState, demand: Resource, r: Resource): number {
+  return harvestSellPrice(board, r) * (r === demand ? 2 : 1);
 }
 
 /** Traveling Traders' own exchange rate -- flat 1:1 both ways, instead of
  * the Harvest's 3:2, regardless of which resource is in demand. */
-export function tradersExchangeBatch(): { give: number; get: number } {
-  return { give: 1, get: 1 };
-}
+export const tradersExchangeBatch = (board: GameState, from: Resource): ExchangeBatch => batchAt(board, from, 1, 1);
 
 /** What one unit (or one upgrade) costs. */
 export interface Cost {
@@ -130,16 +137,13 @@ export function hireMax(
 }
 
 /** Buy (positive `amount`) or sell (negative) food or arms for gold at the
- * Harvest's fixed prices -- clamped to what the player can pay or holds.
- * `buyPrice`/`sellPrice` default to the Harvest's own rates; Traveling
- * Traders (see actions/workersEncounter.tsx) passes its own halved/doubled
- * rate for whichever resource it's bargaining on. */
+ * given prices -- clamped to what the player can pay or holds. */
 export function tradeResource(
   player: Pick<Player, 'gold' | 'food' | 'arms'>,
   resource: Resource,
   amount: number,
-  buyPrice: number = harvestBuyPrice(resource),
-  sellPrice: number = harvestSellPrice(resource)
+  buyPrice: number,
+  sellPrice: number
 ): number {
   if (amount > 0) {
     const bought = Math.min(amount, Math.floor(player.gold / buyPrice));
@@ -154,28 +158,39 @@ export function tradeResource(
   return -sold;
 }
 
-/** How much of `from` one exchange batch takes, and how much of the other it gives. */
-export function exchangeBatch(from: Resource): { give: number; get: number } {
-  return from === 'food' ? { give: EXCHANGE_FOOD, get: EXCHANGE_ARMS } : { give: EXCHANGE_ARMS, get: EXCHANGE_FOOD };
+/** How much of the exchanged resource one batch takes, and how much of the other it gives. */
+export interface ExchangeBatch {
+  give: number;
+  get: number;
 }
+
+/** `food` food for `arms` arms, shifted by scarcity and reduced to the smallest whole batch. */
+function batchAt(board: GameState, from: Resource, food: number, arms: number): ExchangeBatch {
+  const f = food * scarcity(board, 'arms');
+  const a = arms * scarcity(board, 'food');
+  const gcd = (x: number, y: number): number => (y ? gcd(y, x % y) : x);
+  const d = gcd(f, a);
+  return from === 'food' ? { give: f / d, get: a / d } : { give: a / d, get: f / d };
+}
+
+export const exchangeBatch = (board: GameState, from: Resource): ExchangeBatch =>
+  batchAt(board, from, EXCHANGE_FOOD, EXCHANGE_ARMS);
 
 export function maxExchangeBatches(
   player: Pick<Player, 'food' | 'arms'>,
   from: Resource,
-  batch: { give: number; get: number } = exchangeBatch(from)
+  batch: ExchangeBatch
 ): number {
   return Math.floor(player[from] / batch.give);
 }
 
 /** Swap whole batches of `from` for the other resource at the Harvest's
- * fixed ratio -- clamped to what the player holds. Returns batches done.
- * `batch` defaults to the Harvest's own 3:2 rate; Traveling Traders passes
- * its own 1:1 rate (see actions/workersEncounter.tsx). */
+ * ratio -- clamped to what the player holds. Returns batches done. */
 export function exchangeResource(
   player: Pick<Player, 'food' | 'arms'>,
   from: Resource,
   batches: number,
-  batch: { give: number; get: number } = exchangeBatch(from)
+  batch: ExchangeBatch
 ): number {
   const done = Math.max(0, Math.min(batches, maxExchangeBatches(player, from, batch)));
   player[from] -= done * batch.give;

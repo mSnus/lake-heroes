@@ -4,10 +4,12 @@ import {
   tradeResource,
   harvestBuyPrice,
   harvestSellPrice,
-  exchangeBatch as defaultExchangeBatch,
+  exchangeBatch as harvestExchangeBatch,
+  ExchangeBatch,
   exchangeResource,
   maxExchangeBatches,
 } from '../../game/resources';
+import { GameState } from '../../game/GameState';
 import { Player } from '../../game/Player';
 import { DecoratedSlider } from '../ui/DecoratedSlider';
 import { Gold } from '../snippets/Gold';
@@ -25,6 +27,7 @@ const RESOURCES: Resource[] = ['food', 'arms'];
 const EX_KEY = { food: 'foodToArms', arms: 'armsToFood' } as const;
 
 interface ResourceTradeBlockProps {
+  board: GameState;
   player: Pick<Player, 'gold' | 'food' | 'arms'>;
   /** Called after any trade/exchange mutates `player` in place, to persist
    * and re-render -- with what a buy/sell actually moved (+ bought, - sold). */
@@ -32,7 +35,7 @@ interface ResourceTradeBlockProps {
   /** Another player on the other side of the trade: what `player` buys comes out of their stock
    * and pays them, what `player` sells goes to them and they pay for it. */
   counterparty?: Pick<Player, 'gold' | 'food' | 'arms'>;
-  /** Per-resource gold prices -- default to the Harvest's own fixed rates.
+  /** Per-resource gold prices -- default to the Harvest's own rates.
    * Traveling Traders (see actions/workersEncounter.tsx) halves the buy
    * price and doubles the sell price of whichever resource it's bargaining
    * on. */
@@ -40,7 +43,7 @@ interface ResourceTradeBlockProps {
   sellPrice?: (r: Resource) => number;
   /** Exchange batch size for `from` -- defaults to the Harvest's own 3:2
    * rate. Traveling Traders passes a flat 1:1 rate instead. */
-  exchangeBatch?: (from: Resource) => { give: number; get: number };
+  exchangeBatch?: (from: Resource) => ExchangeBatch;
   /** Shown in place of the Trade button while nothing is dialled in (the Harvest's Finish button). */
   whenIdle?: React.ReactNode;
   /** The modes offered; with just one, the mode switch is hidden. */
@@ -55,11 +58,12 @@ interface ResourceTradeBlockProps {
  * -- identical UI and mechanics, just different prices/rates passed in.
  */
 export const ResourceTradeBlock: React.FC<ResourceTradeBlockProps> = ({
+  board,
   player,
   onTrade,
-  buyPrice = harvestBuyPrice,
-  sellPrice = harvestSellPrice,
-  exchangeBatch = defaultExchangeBatch,
+  buyPrice = (r) => harvestBuyPrice(board, r),
+  sellPrice = (r) => harvestSellPrice(board, r),
+  exchangeBatch = (from) => harvestExchangeBatch(board, from),
   whenIdle,
   modes = ['buy', 'sell', 'exchange'],
   sellButtonLabel,

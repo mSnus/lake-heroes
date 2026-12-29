@@ -36,6 +36,8 @@ export interface BattleSetup {
    * claim clears that flag (grantTile) the instant the fight resolves and
    * would otherwise flip the results screen's portrait back to the Saracen. */
   isZombieFlavored: boolean;
+  /** The same garrison in a Rebellion: zombies in power, 🥷 in looks. */
+  isRebels: boolean;
   isRuins: boolean;
   attackerSized: SizedArmy;
   defenderSized: SizedArmy;
@@ -133,7 +135,9 @@ export function buildBattleSetup(props: BattleScreenProps): BattleSetup {
   const isDragonFight = isDragon || statOverrides?.defenderKind === 'dragon';
   const defenderGridTotal = defenderSized.militiaCount + defenderSized.ridersCount + (isDragonFight ? 1 : 0);
 
-  const isZombieFlavored = isZombieAmbush || (isTile && !!tile?.abandoned);
+  const isRebels =
+    (isZombieAmbush && !isRuins ? props.gameState.activeTile : isTile ? tile : undefined)?.occupiedBy === 'rebels';
+  const isZombieFlavored = !isRebels && (isZombieAmbush || (isTile && !!tile?.abandoned));
 
   // isLocalHuman, not !isComputer: in an online game the defender is usually
   // someone else's seat, and manual control asks its side for placement every
@@ -180,6 +184,7 @@ export function buildBattleSetup(props: BattleScreenProps): BattleSetup {
     ambushAttackerRiders,
     isZombieAmbush,
     isZombieFlavored,
+    isRebels,
     isRuins,
     attackerSized,
     defenderSized,

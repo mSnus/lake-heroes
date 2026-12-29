@@ -7,6 +7,7 @@ import { recordSimCircleSnapshot } from '../utils/simLogStore';
 import { formatPlayerCell } from '../utils/formatPlayerCell';
 import { t } from '../i18n';
 import { grantKingsGrace } from '../game/kingsGrace';
+import { deliverWeddingFood } from '../game/kingdomEvents';
 
 /** Crossing or landing on King's Castle: a new lap, and the King's Grace. */
 export function passStart(
@@ -28,6 +29,7 @@ export function passStart(
     'debug'
   );
 
+  deliverWeddingFood(board, player);
   const grace = grantKingsGrace(board, player);
   const units = grace.militia + grace.riders;
   if (grace.gold > 0 || units > 0) {

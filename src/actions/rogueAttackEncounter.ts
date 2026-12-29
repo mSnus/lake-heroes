@@ -5,9 +5,9 @@ import { showBattleScreen } from '../game/battleGrid/battleResolution';
 import { isHeadlessRun } from '../utils/headlessStore';
 import { razeTile } from '../game/tileOwnership';
 import { changeFame } from '../utils/fame';
-import { KARMA_CURSED_ENCOUNTER_MULTIPLIER, KARMA_BLESSED_HOSTILE_MULTIPLIER } from '../game/constants';
+import { KARMA_CURSED_ENCOUNTER_MULTIPLIER, KARMA_BLESSED_HOSTILE_MULTIPLIER, UPRISING_ENCOUNTER_MULT } from '../game/constants';
 import { isCursed, isBlessed } from '../utils/karma';
-import { currentYear } from '../game/year';
+import { currentYear, eventInForce } from '../game/yearCore';
 import { t } from '../i18n';
 
 const BASE_ENCOUNTER_CHANCE = 1 / 28;
@@ -33,6 +33,7 @@ export function drawsRogueAttack(board: GameState): boolean {
   if (!raidableTiles(board).length) return false;
   const encounterChance =
     BASE_ENCOUNTER_CHANCE *
+    (eventInForce(board, 'bandits') ? UPRISING_ENCOUNTER_MULT : 1) *
     (isCursed(player) ? KARMA_CURSED_ENCOUNTER_MULTIPLIER : isBlessed(player) ? KARMA_BLESSED_HOSTILE_MULTIPLIER : 1);
   return Math.random() < encounterChance;
 }

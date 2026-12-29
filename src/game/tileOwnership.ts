@@ -53,6 +53,7 @@ export function grantTile(board: GameState, tile: Tile, player: Player): void {
   tile._level = 1;
   tile.isYielded = false;
   tile.abandoned = false;
+  tile.occupiedBy = undefined;
   tile.razedInRound = undefined;
   tile.smouldering = false;
   tile.unclaimedSinceTurn = undefined;

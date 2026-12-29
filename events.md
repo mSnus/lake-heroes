@@ -112,9 +112,31 @@ A year is 4 rounds (`TURNS_PER_YEAR`). When it ends (`src/game/year.ts`):
 2. **Karma** moves 1 step back toward 0.
 3. **Lucky groups:** each of Mills, Farms, Fields, Mines and Crafts has a 25% chance of double income for the new year (at most 2 groups). They are rolled before the announcement, which names them, and take effect after the Harvest.
 4. **Yearly limits reset:** dragon, caravan, ambush, raid and Free Folk encounters.
+5. **The past year's kingdom event** pays its prize, then the next year's event is drawn, and every third year a contract is issued.
+
+## Kingdom events 📯
+
+One is drawn at random for every year from the second on, never the same twice in a row (`src/game/kingdomEvents.ts`). The King's Herald names it on the year announcement. It is in force for that year's four rounds and the Harvest that ends it; the Harvest right after the announcement still runs under the old event.
+
+| Event | Effect |
+|---|---|
+| 🌾 **Great Famine** | Food tiles bring half: Harvest income, visits to your own tile and loot. Food costs double to buy and sells for double, and is worth double in exchange (3🥙 = 4⚔️ instead of 2⚔️). |
+| ⚔️ **Border War** | The same double value for arms (3🥙 = 1⚔️). Production is unchanged. |
+| 🏰 **Royal Tournament** | 500🟡 for the player with the most fame at the end of the year; tied players share it. |
+| 🧟 **Rise of the Dead** | Zombies take up to 3 random free tiles. Claiming one in battle pays 500🟡. The player who liberates the most gets a random free artifact (500🟡 if none is left); on a tie, whoever got there first. It is given once all the tiles are free, or at the end of the year. |
+| 🚩 **Rebellion** | The same with rebels 🥷, who fight exactly as zombies do. |
+| 🐉 **Dragon Awakening** | The Dragon's chance to appear is doubled. Only from year 5. |
+| 👑 **Royal Wedding** | The first player to cross or land on the King's Castle with 50🥙 trades it for 1000🟡, automatically. |
+| 🏴 **Bandit Uprising** | The chances of ambushes and rogue raids are doubled. Only from year 3. |
+
+The doubled prices apply wherever food and arms are traded: the Harvest, Traveling Traders, other players and selling to pay a toll.
+
+An occupied tile holds enough zombies or rebels to match the power of its usual guards (one is worth 2.1 of them), up to 12, so 8 guards become 4 zombies. They may ambush whoever lands there. Tiles needing more fame than any player has are occupied only when there are no others. Tiles still held at the end of the year get their usual guards back.
+
+**King's contract 📜** (`src/game/kingsContracts.ts`): issued with the announcement once in 3 years and valid for those 3 years. It names a random free tile; the first player to claim it gets 2–5 times its price. It is open to everyone.
 
 ## Passing the King's Castle
 
 Crossing or landing on the King's Castle starts a new lap and pays the **King's Grace**: gold and units, more for weaker players, plus a small part from each tile owned (`src/game/kingsGrace.ts`). Unjust Taxes withholds only the per-tile part.
 
-The first lap completed is worth +1 fame. Landing exactly on the Castle also opens hiring and may offer a King's Contract.
+The first lap completed is worth +1 fame. Landing exactly on the Castle also opens hiring.

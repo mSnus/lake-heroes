@@ -17,10 +17,12 @@ import {
   applyGarrisonLoss,
 } from './common';
 import { resolveKingsContractOnClaim } from '../../game/kingsContracts';
+import { rewardLiberation } from '../../game/kingdomEvents';
 import { makeRoomForClaim } from '../makeRoomForClaim';
 import { formatIncome, grantLootPrize } from '../lootTile';
 import { lootPrize } from '../../game/income';
 import { recordStatEvent } from '../../game/statistics';
+import { say } from '../../utils/say';
 import { setGameMessage } from '../../utils/gameMessage';
 import { t } from '../../i18n';
 
@@ -97,6 +99,7 @@ export function resolveTileBattle(
       // Spoils as from a normal loot, unless this very tile was looted this turn.
       const spoils =
         attacker.lootedTileThisTurn === board.tiles.indexOf(tile) ? null : lootPrize(tile, board);
+      const liberation = rewardLiberation(board, attacker, tile);
       makeRoomForClaim(board, attacker, tile);
       grantTile(board, tile, attacker);
       changeFame(attacker, 1);
@@ -106,10 +109,16 @@ export function resolveTileBattle(
         message += ' ' + t('resolveTileBattle.claimSpoils', { reward: formatIncome(grantLootPrize(attacker, spoils)) });
       }
 
-      const contractResult = resolveKingsContractOnClaim(board, attacker.position, attacker);
-      if (contractResult.fulfilled && contractResult.award) {
-        attacker.gold += contractResult.award;
-        message += ' ' + t('resolveTileBattle.contractFulfilled', { award: contractResult.award });
+      const award = resolveKingsContractOnClaim(board, board.tiles.indexOf(tile));
+      if (award > 0) {
+        attacker.gold += award;
+        message += ' ' + t('resolveTileBattle.contractFulfilled', { award });
+        say(t('kingdomEvents.contractDone', { playerName: attacker.name, tileName: tile.name, award }), 'success');
+      }
+
+      if (liberation > 0) {
+        message += ' ' + t('resolveTileBattle.liberated', { gold: liberation });
+        say(t('kingdomEvents.liberated', { playerName: attacker.name, tileName: tile.name, gold: liberation }), 'success');
       }
 
       victoryBg = true;

@@ -12,7 +12,6 @@ import { useHireFooter } from '../ui/useHireFooter';
 import { Gold } from '../snippets/Gold';
 import { Militia } from '../snippets/Militia';
 import { Rider } from '../snippets/Rider';
-import { KingsContract } from '../../game/kingsContracts';
 import { formatArmy } from '../../utils/formatArmy';
 import { useT } from '../../i18n';
 import { tJsx } from '../../i18n/tJsx';
@@ -26,8 +25,6 @@ interface GraceReceived {
 
 interface BuyUnitsModalProps {
   gameState: GameState;
-  /** Only a contract issued on THIS visit is shown; carried-over ones are not. */
-  newContract?: KingsContract | null;
   /** What King's Grace just granted on THIS visit (null once it's already
    * been paid and the screen is only being reopened). */
   graceReceived?: GraceReceived | null;
@@ -39,7 +36,6 @@ interface BuyUnitsModalProps {
 
 const KingsCastleModal: React.FC<BuyUnitsModalProps> = ({
   gameState,
-  newContract,
   graceReceived,
   onBuy,
   onSell,
@@ -71,9 +67,6 @@ const KingsCastleModal: React.FC<BuyUnitsModalProps> = ({
     onUpgrade(count);
     forceRerender((v) => v + 1);
   };
-
-  const contract = newContract ?? null;
-  const contractTile = contract ? gameState.tiles[contract.tilePosition] : null;
 
   const canRecruitRiders = player.isKnight;
 
@@ -160,15 +153,6 @@ const KingsCastleModal: React.FC<BuyUnitsModalProps> = ({
             {graceReceived.gold > 0 && <>+<Gold amount={graceReceived.gold} /> </>}
             {graceReceived.militia > 0 && <>+<Militia amount={graceReceived.militia} color={player.image} knight={player.isKnight} /> </>}
             {graceReceived.riders > 0 && <>+<Rider amount={graceReceived.riders} color={player.image} /></>}
-          </h3>
-        )}
-
-        {contract && contractTile && (
-          <h3 className='king-contract' style={{ whiteSpace: 'pre-line' }}>
-            {tJsx('kingsCastle.newContract', {
-              tileName: contractTile.name,
-              award: <span className="value">{contract.award}</span>,
-            })}
           </h3>
         )}
 

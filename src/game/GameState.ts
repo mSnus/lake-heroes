@@ -6,7 +6,7 @@ export type ForcedEncounter = 'dragon' | 'caravan-gold' | 'caravan-slaves' | 'ca
 import { Player } from './Player';
 import { Tile } from './Tile';
 import { KingsContract } from './kingsContracts';
-import type { YearEffect } from './yearCore';
+import type { KingdomEvent, YearEffect } from './yearCore';
 import type { PlayerTurnStat, PlayerStatEvent } from './statistics';
 import { classicLinks } from './boardPath';
 import type { BoardMap } from './mapgen/generateMap';
@@ -31,10 +31,13 @@ export class GameState {
   stickyMessageOwner: number | null = null;
   kingRewardMessage: string = '';
   kingsContracts: KingsContract[] = [];
+  /** Year the last contract was issued for -- the next waits CONTRACT_YEARS. */
+  contractIssuedYear?: number;
   // Decrees and other calendar-scoped effects currently in force -- see
   // game/year.ts. Empty for a save written before the calendar existed,
   // which is exactly "nothing in force".
   yearEffects: YearEffect[] = [];
+  kingdomEvents: KingdomEvent[] = [];
   gameOver: boolean = false;
   /** Id of the player who ended the game, once gameOver is true -- the
    * victory screen falls back to activePlayer when unset (a save from

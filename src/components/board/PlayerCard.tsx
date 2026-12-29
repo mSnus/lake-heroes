@@ -25,7 +25,6 @@ interface PlayerCardProps {
   /** Rendered ahead of the artifacts, sharing their row -- the King's
    * contracts on the player card (see CurrentPlayerCard). The row appears
    * for these even when there are no artifacts to put beside them. */
-  extraBadges?: React.ReactNode;
   className?: string;
   /** Fires when the portrait image itself (not the whole card) is clicked --
    * used by BattleScreen to export the live battle state as JSON. Omitted
@@ -46,7 +45,6 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
   suffix,
   artifactIds,
   showArtifacts = true,
-  extraBadges,
   className,
   onIconClick,
 }) => {
@@ -82,9 +80,8 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
       {/* Children.count, not a plain truthiness check: an empty array is
           truthy, which would leave a blank badge row (and the card's gap
           with it) on every player who has none. */}
-      {(visibleArtifacts.length > 0 || React.Children.count(extraBadges) > 0) && (
+      {visibleArtifacts.length > 0 && (
         <div className="player-card-artifacts">
-          {extraBadges}
           {visibleArtifacts.map((id) => {
             const artifact = getArtifact(id);
             if (!artifact) return null;

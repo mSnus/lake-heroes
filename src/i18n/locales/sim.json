@@ -211,7 +211,6 @@
   },
   "kingsCastle": {
     "title": "The King's Castle",
-    "newContract": "📜 New contract: claim\n{tileName} for a reward of {award}🟡!",
     "cannotRecruit": "Your gold and full army\ndo not allow you to recruit more",
     "cannotRecruitNoMoney": "Your gold\nis not enough to recruit more",
     "iAmTheGreatest": "⚜️ I am the greatest!",
@@ -289,11 +288,13 @@
     "theDragon": "The Dragon",
     "ambushers": "Ambushers",
     "zombies": "Zombies",
+    "rebels": "Rebels",
     "caravanGuards": "Caravan Guards",
     "guards": "Guards",
     "garrisonOf": "Garrison of {tileName}",
     "ambushedMessage": "{name} is ambushed by {squad}!",
     "zombieAttackMessage": "{name} is attacked by {units}🧟‍♀️!",
+    "rebelAttackMessage": "{name} is attacked by {units}🥷!",
     "ruinsAttackMessage": "{name} is attacked by {units}🧟 among the ruins!",
     "heroHour": "Hero's Hour",
     "ambushRepelled": "The ambush is repelled!",
@@ -354,7 +355,7 @@
     "isAt": "is at",
     "karmaBad": "Let's see where bad karma leads you",
     "karmaGood": "Good karma brings good luck",
-    "kingsContractTooltip": "King's contract: claim {tileName} for {award}🟡!",
+    "kingsContractTooltip": "King's contract: the first to claim {tileName} by the end of {year} gets {award}🟡!",
     "maxCapacityReached": "max capacity for {fame}🏆 reached",
     "asKingsGrace": "as the King's grace",
     "asKingsGraceHandicapped": "as the King's grace ({pct}% — the King favours those behind)",
@@ -661,10 +662,7 @@
     "narrateGainGold": "{playerName} encountered the Sphynx and was rewarded {gold}🟡"
   },
   "king": {
-    "aTile": "a tile",
-    "contractOffered": "📜 The King hands you a contract: claim {tileName} for {award}🟡!",
     "narrateVisit": "{playerName} visited the King's Castle",
-    "narrateVisitContract": "{playerName} visited the King's Castle and was offered a contract to claim {tileName} for {award}🟡",
     "kingsGrace": "King's Grace",
     "kingsGraceReceived": "{playerName} receives {summary} as King's Grace"
   },
@@ -832,6 +830,7 @@
     "claims": "{attackerName} claims {tileName}{lossStr}!",
     "claimSpoils": "Spoils: {reward}.",
     "contractFulfilled": "📜 King's contract fulfilled: +{award}🟡!",
+    "liberated": "🎖️ Liberated: +{gold}🟡!",
     "lostBattleGameMessage": "{attackerName} lost the battle for {tileName}{lossStr}",
     "retreats": "{attackerName} retreats from {tileName}{lossStr}",
     "degradedGameMessage": "{attackerName}'s assault degraded {tileName} to level {level}{lossStr}",
@@ -1019,6 +1018,10 @@
   "zombieAmbush": {
     "title": "Zombie Attack!",
     "message": "{playerSpan} disturbs the ruins of {tileName}!<br />{units}🧟‍♀️ rise from the abandoned tile and attack. Fight for your lifes!"
+  },
+  "rebelAmbush": {
+    "title": "Rebel Attack!",
+    "message": "{playerSpan} enters {tileName}, held by rebels!<br />{units}🥷 attack from their hideouts. Fight for your life!"
   },
   "ruinsEncounter": {
     "title": "Ancient Ruins",
@@ -1238,6 +1241,57 @@
       "Fields": "Fields",
       "Mines": "Mines",
       "Crafts": "Crafts"
+    }
+  },
+  "kingdomEvents": {
+    "herald": "King's Herald announces {event} — {news}",
+    "contract": "📜 King's contract: the first hero to claim {tileName} by the end of {year} receives {award}🟡!",
+    "contractDone": "📜 {playerName} claims {tileName} and fulfils the King's contract: +{award}🟡",
+    "liberated": "{playerName} liberates {tileName}: +{gold}🟡",
+    "liberation": {
+      "result": "{event}: {names} liberated the most and receives {prize}!"
+    },
+    "famine": {
+      "name": "Great Famine",
+      "news": "food production drops, prices rise!",
+      "rules": "Tiles bring half as much 🥙, and 🥙 is worth double when bought, sold or exchanged."
+    },
+    "war": {
+      "name": "Border War",
+      "news": "everyone needs weapons, prices soar!",
+      "rules": "⚔️ is worth double when bought, sold or exchanged."
+    },
+    "tournament": {
+      "name": "Royal Tournament",
+      "news": "glory will be rewarded!",
+      "rules": "The hero with the most 🏆 at the end of the year receives {gold}🟡.",
+      "result": "{event}: the prize goes to {names}, +{prize}!"
+    },
+    "dead": {
+      "name": "Rise of the Dead",
+      "news": "the graves are open!",
+      "rules": "Zombies 🧟‍♀️ hold {tiles}. Liberate one for {gold}🟡; whoever liberates the most also gets a rare artifact."
+    },
+    "dragon": {
+      "name": "Dragon Awakening",
+      "news": "wings darken the sky!",
+      "rules": "The Dragon appears twice as often this year."
+    },
+    "wedding": {
+      "name": "Royal Wedding",
+      "news": "the feast needs food!",
+      "rules": "The first hero to reach the King's Castle with {food}🥙 exchanges it for {gold}🟡.",
+      "result": "{event}: {names} delivers the food and receives {prize}!"
+    },
+    "bandits": {
+      "name": "Bandit Uprising",
+      "news": "the roads are not safe!",
+      "rules": "Rogue raids and ambushes are twice as likely this year."
+    },
+    "rebellion": {
+      "name": "Rebellion",
+      "news": "rebels defy the Crown!",
+      "rules": "Rebels 🥷 hold {tiles}. Liberate one for {gold}🟡; whoever liberates the most also gets a rare artifact."
     }
   },
   "saveSlots": {

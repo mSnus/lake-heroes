@@ -17,7 +17,7 @@ import {
   TURNS_PER_YEAR,
 } from '../game/constants';
 import { karmaWillingness } from '../utils/karma';
-import { Resource, harvestSellPrice, resourcesGoldValue, tradeResource, unitGoldValue } from '../game/resources';
+import { Resource, harvestBuyPrice, harvestSellPrice, resourcesGoldValue, tradeResource, unitGoldValue } from '../game/resources';
 import { FOOD_SELL_PRICE, ARMS_SELL_PRICE, TOWER_POWER, KARMA_CURSED } from '../game/constants';
 import { tileTowers } from '../game/battleGrid/battleSetup';
 import { yieldRefund } from '../actions/yieldTile';
@@ -43,7 +43,7 @@ function destinationScore(player: Player, tile: Tile | undefined): number {
   const canTake =
     player.fame >= tile.requiredFame &&
     player.armyPower >= tile.getDefence(1);
-  return canTake ? 30 : 5;
+  return canTake ? (tile.occupiedBy ? 45 : 30) : 5;
 }
 
 /** A bot's pick among the roads ahead, made before rolling: the best average landing. */
@@ -282,8 +282,8 @@ export function sellResourcesForToll(board: GameState, player: Player, owed: num
   for (const r of order) {
     const left = owed - (player.gold - goldBefore);
     if (left <= 0) break;
-    const amount = Math.min(player[r], Math.ceil(left / harvestSellPrice(r)));
-    if (amount > 0) tradeResource(player, r, -amount);
+    const amount = Math.min(player[r], Math.ceil(left / harvestSellPrice(board, r)));
+    if (amount > 0) tradeResource(player, r, -amount, harvestBuyPrice(board, r), harvestSellPrice(board, r));
   }
 
   return player.gold - goldBefore;

@@ -7,6 +7,7 @@ import { isCursed } from '../utils/karma';
 import { t } from '../i18n';
 import { setEndTurn } from '../utils/endTurnStore';
 import { playerSpanHtml } from '../utils/html';
+import { occupierEmoji } from '../game/kingdomEvents';
 
 /**
  * An abandoned (zombie-guarded) tile has a chance to ambush the player the
@@ -49,19 +50,21 @@ export function checkZombieAmbushEncounter(
     return true;
   }
 
+  const rebels = tile.occupiedBy === 'rebels';
+  const text = rebels ? 'rebelAmbush' : 'zombieAmbush';
   showScreen({
     screenType: 'zombie-ambush',
-    background: 'assets/screens/zombies.jpeg',
-    title: t('zombieAmbush.title'),
+    background: rebels ? 'assets/screens/ambush.jpg' : 'assets/screens/zombies.jpeg',
+    title: t(`${text}.title`),
     fade: true,
-    spriteImage: 'assets/figures/npc-zombie.webp',
+    spriteImage: rebels ? 'assets/figures/npc-saracen.png' : 'assets/figures/npc-zombie.webp',
     spriteNoRing: true,
-    htmlMessage: t('zombieAmbush.message', {
+    htmlMessage: t(`${text}.message`, {
       playerSpan: playerSpanHtml(player.name, player.color),
       units: attackerUnits,
       tileName: tile.name,
     }),
-    buttons: [{ label: '🧟‍♀️' + t('ambushEncounter.defend'), onClick: startBattle }],
+    buttons: [{ label: occupierEmoji(tile) + t('ambushEncounter.defend'), onClick: startBattle }],
   });
 
   return true;

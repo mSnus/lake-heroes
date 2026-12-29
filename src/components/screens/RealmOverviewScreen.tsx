@@ -97,7 +97,7 @@ const RealmOverviewScreen: React.FC<RealmOverviewScreenProps> = ({ gameState, up
       const n = traded?.[r] ?? 0;
       if (n === 0) continue;
       const items = `${Math.abs(n)}${r === 'food' ? '🥙' : '⚔️'}`;
-      const gold = Math.abs(n) * (n > 0 ? playerTradeBuyPrice(r) : playerTradeSellPrice(r));
+      const gold = Math.abs(n) * (n > 0 ? playerTradeBuyPrice(gameState, r) : playerTradeSellPrice(gameState, r));
       say(
         t(n > 0 ? 'playerTrade.bought' : 'playerTrade.sold', { playerName: me.name, otherName: other.name, items, gold }),
         'info'
@@ -142,12 +142,13 @@ const RealmOverviewScreen: React.FC<RealmOverviewScreenProps> = ({ gameState, up
               {canTrade && tradingWith === player.id && (
                 <div className="realm-trade">
                   <ResourceTradeBlock
+                    board={gameState}
                     key={player.id}
                     player={me}
                     counterparty={player}
                     modes={['buy', 'sell']}
-                    buyPrice={playerTradeBuyPrice}
-                    sellPrice={playerTradeSellPrice}
+                    buyPrice={(r) => playerTradeBuyPrice(gameState, r)}
+                    sellPrice={(r) => playerTradeSellPrice(gameState, r)}
                     onTrade={(traded) => logTrade(player, traded)}
                   />
                 </div>

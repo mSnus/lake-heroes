@@ -7,8 +7,7 @@ import { buyUnits } from './buyUnits';
 import { sellUnits } from './sellUnits';
 import { upgradeSquad } from './upgradeSquad';
 import KingsCastleModal from '../components/screens/KingsCastleModal';
-import { say, narrate } from '../utils/say';
-import { issueKingsContract } from '../game/kingsContracts';
+import { narrate } from '../utils/say';
 import { planArmyPurchase } from '../ai/botPlans';
 import { t } from '../i18n';
 
@@ -22,20 +21,10 @@ export function handleKingCastle(
   console.log('Action: king castle for', board.activePlayer);
 
   const player = board.activePlayer;
-  // Only roll for a contract the first time this screen opens per turn --
-  // otherwise re-clicking the King's Castle tile would keep re-rolling it.
-  let contract = null as ReturnType<typeof issueKingsContract>;
   let graceReceived: { gold: number; militia: number; riders: number } | null = null;
-  if (!player.hasCheckedKingsContractThisTurn) {
-    player.hasCheckedKingsContractThisTurn = true;
-    contract = issueKingsContract(board, player);
-    if (contract) {
-      const tileName = board.tiles[contract.tilePosition]?.name ?? t('king.aTile');
-      say(t('king.contractOffered', { tileName, award: contract.award }), 'success');
-      narrate(t('king.narrateVisitContract', { playerName: player.name, tileName, award: contract.award }));
-    } else {
-      narrate(t('king.narrateVisit', { playerName: player.name }));
-    }
+  if (!player.hasSeenCastleThisTurn) {
+    player.hasSeenCastleThisTurn = true;
+    narrate(t('king.narrateVisit', { playerName: player.name }));
 
     // Already paid on arriving here (see passStart); shown again on the screen.
     board.kingRewardMessage = t('king.kingsGrace');
@@ -61,7 +50,6 @@ export function handleKingCastle(
     content: (
       <KingsCastleModal
         gameState={board}
-        newContract={contract}
         graceReceived={graceReceived}
         onBuy={(amount, tier) => {
           buyUnits(board, amount, updateGameState, tier);

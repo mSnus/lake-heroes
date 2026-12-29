@@ -3,9 +3,9 @@ import { showScreenWithFog } from '../utils/screenStore';
 import { showBattleScreen } from '../game/battleGrid/battleResolution';
 import { isHeadlessRun } from '../utils/headlessStore';
 import { formatArmy, HORDE_EMOJI } from '../utils/formatArmy';
-import { KNIGHT_FAME, KARMA_HOSTILE_ENCOUNTER_MULTIPLIER, KARMA_BLESSED_HOSTILE_MULTIPLIER } from '../game/constants';
+import { KNIGHT_FAME, KARMA_HOSTILE_ENCOUNTER_MULTIPLIER, KARMA_BLESSED_HOSTILE_MULTIPLIER, UPRISING_ENCOUNTER_MULT } from '../game/constants';
 import { isCursed, isBlessed } from '../utils/karma';
-import { currentYear } from '../game/year';
+import { currentYear, eventInForce } from '../game/yearCore';
 import { t } from '../i18n';
 import { playerSpanHtml } from '../utils/html';
 
@@ -23,6 +23,7 @@ export function drawsAmbush(board: GameState): boolean {
   if ((player.ambushEncounters ?? 0) >= 1) return false;
   const encounterChance =
     (1 / 14) *
+    (eventInForce(board, 'bandits') ? UPRISING_ENCOUNTER_MULT : 1) *
     (isCursed(player) ? KARMA_HOSTILE_ENCOUNTER_MULTIPLIER : isBlessed(player) ? KARMA_BLESSED_HOSTILE_MULTIPLIER : 1);
   return Math.random() < encounterChance;
 }

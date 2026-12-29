@@ -16,8 +16,8 @@ gold, fame, and ultimately the win.
 - **Fight.** Tile claims, ambushes, caravan raids, rogue hordes, and the
   Dragon all resolve on a tactical hex battle grid, animated or auto-played
   depending on your Settings.
-- **Ride your luck.** Special tiles add King's Castle contracts and grace,
-  a Sphynx, a Joker with random board-wide events (Taxes, Plague, Rust, and
+- **Ride your luck.** Every year the King's Herald announces an event, special tiles
+  add the King's Castle and its grace, a Sphynx, a Joker with random board-wide events (Taxes, Plague, Rust, and
   more), a Tavern, forks in the road, and more.
 - **Win.** Build fame and wealth faster than everyone else to take the
   crown.

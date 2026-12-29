@@ -232,6 +232,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
     ambushAttackerRiders,
     isZombieAmbush,
     isZombieFlavored,
+    isRebels,
     isRuins,
     attackerSized,
     defenderSized,
@@ -297,7 +298,9 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
     ? t('battleScreen.theDragon')
     : isCaravan || isAmbush
       ? isAmbush
-        ? isZombieAmbush
+        ? isRebels
+          ? t('battleScreen.rebels')
+          : isZombieAmbush
           ? t('battleScreen.zombies')
           : t('battleScreen.ambushers')
         : t('battleScreen.caravanGuards')
@@ -306,7 +309,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
       // defenderColor below) rather than showing the player's own name.
       : isRogue && tile
         ? t('battleScreen.garrisonOf', { tileName: tile.name })
-        : (defender?.name ?? t('battleScreen.guards'));
+        : (defender?.name ?? t(isRebels ? 'battleScreen.rebels' : 'battleScreen.guards'));
   const defenderColor = isDragon
     ? '#ff5816'
     : isCaravan || isAmbush
@@ -338,11 +341,11 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
   // mounted NPC is a plain rider under the hood (same hp/damage), only its
   // emoji differs.
   const attackerFieldIcon = isZombieAmbush
-    ? '🧟‍♀️'
+    ? isRebels ? '🥷' : '🧟‍♀️'
     : isAmbush || isRogue
       ? toSideIcon(HORDE_EMOJI)
       : undefined;
-  const defenderFieldIcon = isDragon ? '🐉' : isCaravan ? toSideIcon(CARAVAN_EMOJI) : undefined;
+  const defenderFieldIcon = isDragon ? '🐉' : isRebels && isTile ? '🥷' : isCaravan ? toSideIcon(CARAVAN_EMOJI) : undefined;
   // Militia sprite color per grid side (see BattlefieldGrid's own doc
   // comment on attackerColor/defenderColor) -- attacker is always the real
   // initiating player, and every mode that puts an NPC on the attacker role
@@ -369,7 +372,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
         return;
       }
 
-      const key = isRuins ? 'battleScreen.ruinsAttackMessage' : 'battleScreen.zombieAttackMessage';
+      const key = isRuins ? 'battleScreen.ruinsAttackMessage' : isRebels ? 'battleScreen.rebelAttackMessage' : 'battleScreen.zombieAttackMessage';
       say(t(key, { name: attacker.name, units: ambushAttackerUnits! }), 'warning');
       return;
     }

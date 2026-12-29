@@ -317,7 +317,7 @@ export function handleJoker(
         ? []
         : board.tiles
             .map((tile, i) => ({ tile, i }))
-            .filter(({ tile }) => tile && (tile.group === 'Camps' || tile.group === 'Towers') && !tile.isOwned());
+            .filter(({ tile }) => tile && (tile.group === 'Camps' || tile.group === 'Towers') && !tile.isOwned() && !tile.occupiedBy);
       if (free.length > 0) {
         const { tile } = free[Math.floor(Math.random() * free.length)];
         grantTile(board, tile, player);

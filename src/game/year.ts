@@ -16,6 +16,8 @@ import {
   NO_INCOME_EFFECT,
   DOUBLE_INCOME_EFFECT,
 } from './yearCore';
+import { rollKingdomEvent, settleKingdomEvent } from './kingdomEvents';
+import { issueKingsContract } from './kingsContracts';
 import { DOUBLE_INCOME_GROUPS, DOUBLE_INCOME_CHANCE, DOUBLE_INCOME_MAX_GROUPS } from './constants';
 
 /**
@@ -82,7 +84,12 @@ export function endYear(board: GameState): void {
     player.yearIncome = emptyYearIncome();
   }
 
-  rollLuckyGroups(board, currentYear(board) + 1);
+  settleKingdomEvent(board);
+  const next = currentYear(board) + 1;
+  board.kingsContracts = board.kingsContracts.filter((c) => c.untilYear >= next);
+  issueKingsContract(board, next);
+  rollKingdomEvent(board, next);
+  rollLuckyGroups(board, next);
 }
 
 /** Each of DOUBLE_INCOME_GROUPS rolls DOUBLE_INCOME_CHANCE; random extras over the cap are dropped. */

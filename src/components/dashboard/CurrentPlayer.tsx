@@ -7,6 +7,9 @@ import { PlayerLabel } from '../snippets/PlayerLabel';
 import { Karma } from '../snippets/Karma';
 import { playerTurnIncome, playerRawTurnIncome } from '../../game/income';
 import { getArtifact } from '../../game/artifacts';
+import { eventOfYear, eventRules, eventTitle } from '../../game/kingdomEvents';
+import { currentYear } from '../../game/yearCore';
+import { GAME_START_YEAR } from '../../game/constants';
 import { ArmyDisplay } from '../ui/ArmyDisplay';
 import { Gold } from '../snippets/Gold';
 import { Food } from '../snippets/Food';
@@ -28,6 +31,7 @@ interface CurrentPlayerProps {
 export const CurrentPlayer: React.FC<CurrentPlayerProps> = ({ gameState, updateGameState }) => {
   const t = useT();
   const activePlayer = gameState.activePlayer;
+  const yearEvent = eventOfYear(gameState, currentYear(gameState));
 
   const openKingdomOverview = () =>
     showScreen({ content: <RealmOverviewScreen gameState={gameState} updateGameState={updateGameState} /> });
@@ -198,33 +202,40 @@ export const CurrentPlayer: React.FC<CurrentPlayerProps> = ({ gameState, updateG
           </div>
         </div>
 
-        {(gameState.kingsContracts.some((c) => c.playerId === activePlayer.id) ||
-          activePlayer.artifacts.length > 0) && (
+        {(yearEvent || gameState.kingsContracts.length > 0 || activePlayer.artifacts.length > 0) && (
           <div className="player-stats-contracts">
-            {gameState.kingsContracts
-              .filter((c) => c.playerId === activePlayer.id)
-              .map((c) => {
-                const tile = gameState.tiles[c.tilePosition];
-                if (!tile) return null;
-                return (
-                  <span
-                    key={c.tilePosition}
-                    className="player-contract-badge"
-                    onClick={() =>
-                      sayLocal(
-                        t('currentPlayer.kingsContractTooltip', {
-                          tileName: tile.name,
-                          award: c.award,
-                        }),
-                        'info'
-                      )
-                    }
-                    style={{ cursor: 'pointer' }}
-                  >
-                    <span className="icon">📜</span> {tile.name}
-                  </span>
-                );
-              })}
+            {yearEvent && (
+              <span
+                className="player-contract-badge"
+                onClick={() => sayLocal(`${eventTitle(yearEvent)}: ${eventRules(gameState, yearEvent)}`, 'info')}
+                style={{ cursor: 'pointer' }}
+              >
+                {eventTitle(yearEvent)}
+              </span>
+            )}
+            {gameState.kingsContracts.map((c) => {
+              const tile = gameState.tiles[c.tilePosition];
+              if (!tile) return null;
+              return (
+                <span
+                  key={c.tilePosition}
+                  className="player-contract-badge"
+                  onClick={() =>
+                    sayLocal(
+                      t('currentPlayer.kingsContractTooltip', {
+                        tileName: tile.name,
+                        award: c.award,
+                        year: GAME_START_YEAR + c.untilYear,
+                      }),
+                      'info'
+                    )
+                  }
+                  style={{ cursor: 'pointer' }}
+                >
+                  <span className="icon">📜</span> {tile.name}
+                </span>
+              );
+            })}
             {activePlayer.artifacts.map((id) => {
               const artifact = getArtifact(id);
               if (!artifact) return null;

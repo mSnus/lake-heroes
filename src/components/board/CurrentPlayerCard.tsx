@@ -63,7 +63,6 @@ export const CurrentPlayerCard: React.FC<CurrentPlayerCardProps> = ({ gameState 
     .filter(Boolean);
 
   const currentTile = gameState.tiles[player.position];
-  const contracts = gameState.kingsContracts.filter((c) => c.playerId === player.id);
 
   return (
     <div className="current-player-card-wrapper game-modal-border" onClick={() => setPlayer(null)}>
@@ -71,25 +70,6 @@ export const CurrentPlayerCard: React.FC<CurrentPlayerCardProps> = ({ gameState 
         <PlayerCard
           player={player}
           prefix={player.karma < 0 ? '🕷️' : undefined}
-          extraBadges={contracts.map((c) => {
-            const tile = gameState.tiles[c.tilePosition];
-            if (!tile) return null;
-            return (
-              <span
-                key={`contract-${c.tilePosition}`}
-                className="cpc-contract-badge"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  sayLocal(
-                    t('currentPlayer.kingsContractTooltip', { tileName: tile.name, award: c.award }),
-                    'info'
-                  );
-                }}
-              >
-                📜 {tile.shortName}
-              </span>
-            );
-          })}
         />
         {currentTile && (
           <div className="cpc-is-at">

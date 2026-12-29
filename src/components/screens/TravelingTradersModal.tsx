@@ -40,8 +40,8 @@ const TravelingTradersModal: React.FC<TravelingTradersModalProps> = ({
   const player = gameState.activePlayer;
   const resourceIcon = demandResource === 'food' ? <Food amount="" /> : <Arms amount="" />;
 
-  const buyPrice = (r: Resource) => tradersBuyPrice(demandResource, r);
-  const sellPrice = (r: Resource) => tradersSellPrice(demandResource, r);
+  const buyPrice = (r: Resource) => tradersBuyPrice(gameState, demandResource, r);
+  const sellPrice = (r: Resource) => tradersSellPrice(gameState, demandResource, r);
 
   // Static `content:` element handed to screenStore once at mount -- nothing
   // re-invokes it on trade, so force a re-render to show it immediately.
@@ -85,6 +85,7 @@ const TravelingTradersModal: React.FC<TravelingTradersModalProps> = ({
         </div>
 
         <ResourceTradeBlock
+          board={gameState}
           player={player}
           onTrade={() => {
             updateGameState(gameState);
@@ -92,7 +93,7 @@ const TravelingTradersModal: React.FC<TravelingTradersModalProps> = ({
           }}
           buyPrice={buyPrice}
           sellPrice={sellPrice}
-          exchangeBatch={tradersExchangeBatch}
+          exchangeBatch={(from) => tradersExchangeBatch(gameState, from)}
           whenIdle={<DecoratedButton onClick={onClose}>{t('travelingTraders.close')}</DecoratedButton>}
         />
       </div>

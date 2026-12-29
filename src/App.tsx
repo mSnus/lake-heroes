@@ -228,6 +228,9 @@ function App() {
           baseGarrison: tile.baseGarrison,
           unclaimedSinceTurn: tile.unclaimedSinceTurn,
           razedInRound: tile.razedInRound,
+          abandoned: tile.abandoned,
+          occupiedBy: tile.occupiedBy,
+          wildBase: tile.wildBase,
           smouldering: tile.smouldering,
         });
       });

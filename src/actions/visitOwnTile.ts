@@ -5,6 +5,7 @@ import { syndicateMultiplier } from '../game/syndicate';
 import { groupEffectMultiplier } from '../game/groupEffects';
 import { setGameMessage } from '../utils/gameMessage';
 import { VISIT_GOLD_MULT, VISIT_UNITS_SHARE } from '../game/constants';
+import { famineShare } from '../game/income';
 import { t } from '../i18n';
 
 const RESOURCE_EMOJI = { gold: '🟡', food: '🥙', arms: '⚔️' };
@@ -32,7 +33,7 @@ export function handleVisitOwnTile(
 
   const rewards = [];
   if (tile.bonusType === 'gold' || tile.bonusType === 'food' || tile.bonusType === 'arms') {
-    const reward = Math.round((tile.bonuses[tile.level] || 0) * mult * effectMult * VISIT_GOLD_MULT);
+    const reward = Math.round((tile.bonuses[tile.level] || 0) * mult * effectMult * famineShare(board, tile) * VISIT_GOLD_MULT);
     rewards.push(`${reward}${RESOURCE_EMOJI[tile.bonusType]}`);
     player[tile.bonusType] += reward;
   }

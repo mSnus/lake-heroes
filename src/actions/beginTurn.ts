@@ -50,7 +50,7 @@ export function beginTurn(board: GameState, updateGameState: (board: GameState) 
   board.activePlayer.hasClaimedThisTurn = false;
   board.activePlayer.hasConsideredClaimThisTurn = false;
   board.activePlayer.hasResolvedTileEncounterThisTurn = false;
-  board.activePlayer.hasCheckedKingsContractThisTurn = false;
+  board.activePlayer.hasSeenCastleThisTurn = false;
   board.activePlayer.upgradesThisTurn = 0;
   board.activePlayer.garrisonSpentThisTurn = 0;
   board.activePlayer.tookFromGarrisonsThisTurn = false;

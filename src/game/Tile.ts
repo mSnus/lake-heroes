@@ -66,6 +66,8 @@ export interface TileJSON {
    * persists across rounds and drives the tile's Zombie-guarded wild garrison
    * (see game/battleGrid/engine.ts's zombie kind). */
   abandoned?: boolean;
+  /** Held by a yearly uprising until liberated or the year ends (see kingdomEvents.ts); rebels fight as zombies do. */
+  occupiedBy?: 'zombies' | 'rebels';
   /** Just taken from a rival: no toll, income or attack until the new owner's next turn. */
   smouldering?: boolean;
   /** Owner has yielded the tile to the King: still owned, but produces no
@@ -107,6 +109,7 @@ export class Tile implements TileJSON {
   wildBase?: number;
   razedInRound?: number;
   abandoned: boolean;
+  occupiedBy?: 'zombies' | 'rebels';
   smouldering: boolean;
   isYielded: boolean;
 
@@ -156,6 +159,7 @@ export class Tile implements TileJSON {
     this.wildBase = data.wildBase;
     this.razedInRound = data.razedInRound;
     this.abandoned = data.abandoned ?? false;
+    this.occupiedBy = data.occupiedBy;
     this.smouldering = data.smouldering ?? false;
     this.isYielded = data.isYielded ?? false;
   }
@@ -417,6 +421,7 @@ export class Tile implements TileJSON {
       wildBase: this.wildBase,
       razedInRound: this.razedInRound,
       abandoned: this.abandoned,
+      occupiedBy: this.occupiedBy,
       smouldering: this.smouldering,
       isYielded: this.isYielded,
     };

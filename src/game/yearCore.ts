@@ -52,6 +52,24 @@ export interface YearEffect {
   group?: string;
 }
 
+export type KingdomEventId = 'famine' | 'war' | 'tournament' | 'dead' | 'dragon' | 'wedding' | 'bandits' | 'rebellion';
+
+/** What the King's Herald announced for one year (see game/kingdomEvents.ts). Plain data, like YearEffect. */
+export interface KingdomEvent {
+  id: KingdomEventId;
+  year: number;
+  /** Tiles held by zombies or rebels, and who liberated one, in order. */
+  tiles?: number[];
+  liberators?: number[];
+  /** Set once the event's prize is paid. */
+  result?: { playerIds: number[]; gold?: number; artifactId?: string };
+}
+
+export function eventInForce(board: GameState, id: KingdomEventId): boolean {
+  const year = currentYear(board);
+  return board.kingdomEvents.some((e) => e.id === id && e.year === year);
+}
+
 export function addYearEffect(board: GameState, effect: YearEffect): void {
   board.yearEffects.push(effect);
 }
@@ -74,6 +92,7 @@ export function hasYearEffect(board: GameState, id: string, group?: string): boo
 export function expireYearEffects(board: GameState): void {
   const year = currentYear(board);
   board.yearEffects = board.yearEffects.filter((e) => e.untilYear >= year);
+  board.kingdomEvents = board.kingdomEvents.filter((e) => e.year >= year);
 }
 
 // Board-wide: Joker's Unjust Taxes, in force for the rest of the year it

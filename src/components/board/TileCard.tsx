@@ -16,7 +16,8 @@ import { UNIT_POWER } from '../../game/army';
 import { claimAffordability } from '../../game/tileOwnership';
 import { syndicateMultiplier } from '../../game/syndicate';
 import { GROUP_EFFECTS, groupEffectMultiplier } from '../../game/groupEffects';
-import { tileTurnIncome } from '../../game/income';
+import { famineShare, tileTurnIncome } from '../../game/income';
+import { occupierEmoji } from '../../game/kingdomEvents';
 import { hasYearEffect, DOUBLE_INCOME_EFFECT, NO_INCOME_EFFECT } from '../../game/year';
 import DecoratedButton from '../ui/DecoratedButton';
 import { TileUpgradesScreen } from '../screens/TileUpgradesScreen';
@@ -29,7 +30,7 @@ import { Militia } from '../snippets/Militia';
 import { showScreen } from '../../utils/screenStore';
 import { useT } from '../../i18n';
 import { atTileLimit } from '../../game/tileLimit';
-import { MAX_OWNED_TILES } from '../../game/constants';
+import { LIBERATION_GOLD, MAX_OWNED_TILES } from '../../game/constants';
 
 export const fmtPrice = (gold: number, units: number, join: string = ''): string => {
   const hasGold = gold > 0;
@@ -108,6 +109,7 @@ export const TileCard: React.FC<TileCardProps> = ({
   const turnIncome = tileTurnIncome(tile, syndicateMult * effectMult, undefined, gameState, true);
   const doubleIncomeActive =
     !!gameState && hasYearEffect(gameState, DOUBLE_INCOME_EFFECT, tile.group);
+  const famine = !!gameState && famineShare(gameState, tile) < 1;
   const hasTurnIncome = hasIncome(turnIncome);
   const turnIncomeLabel = (
     <>
@@ -120,9 +122,12 @@ export const TileCard: React.FC<TileCardProps> = ({
           ×1.5
         </span>
       )}
+      {famine && <span className="tile-card-double-income">🌾×½</span>}
       {taxed && '🃏'}
     </>
   );
+
+  const contract = gameState?.kingsContracts.find((c) => gameState.tiles[c.tilePosition] === tile);
 
   const bonusType = getBonusType(tile);
 
@@ -396,7 +401,8 @@ export const TileCard: React.FC<TileCardProps> = ({
           <div className="tile-card-title">
             {tile.name}
             <br />
-            {tile.abandoned ? ' ' + t('tileCard.abandoned') : ''}
+            {tile.occupiedBy ? `${occupierEmoji(tile)} +${LIBERATION_GOLD}🟡` : tile.abandoned ? ' ' + t('tileCard.abandoned') : ''}
+            {contract && ` 📜 +${contract.award}🟡`}
           </div>
         </div>
       )}
@@ -545,7 +551,7 @@ export const TileCard: React.FC<TileCardProps> = ({
 
                               <div style={unitsInsufficient ? { color: '#ff4444' } : undefined}>
                                 {unitsInsufficient && '🔻'}
-                                ⚔️{defence(1)}{tile.abandoned ? '🧟‍♀️' : '🧍'}
+                                ⚔️{defence(1)}{tile.abandoned ? occupierEmoji(tile) : '🧍'}
                               </div>
                             </>
                           )}

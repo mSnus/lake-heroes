@@ -63,7 +63,7 @@ export function rehydrateGameState(savedRaw: SavedGameState): GameState {
   // new Player() resets ownedTiles/turnsToSkip/circles/etc; copy the saved
   // fields back so per-player state survives. The 1-based id is derived from
   // array order, which is stable across save/load -- and which tile.owner,
-  // kingsContracts.playerId and turnStats.playerId all reference, so the
+  // turnStats.playerId reference, so the
   // player array's order must never be reshuffled in transit.
   const players = (savedRaw.players || []).map((p, i) =>
     Object.assign(new Player(p), assignable(p), { id: i + 1 })
@@ -75,6 +75,8 @@ export function rehydrateGameState(savedRaw: SavedGameState): GameState {
   });
 
   if (!restored.turnPhase) restored.turnPhase = 'before-move';
+  // Contracts from before they were open to everyone.
+  restored.kingsContracts = restored.kingsContracts.filter((c) => c.untilYear !== undefined);
   restored.gameMessage = '';
   restored.stickyMessageOwner = null;
 

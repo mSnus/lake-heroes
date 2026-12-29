@@ -78,6 +78,7 @@ const HarvestModal: React.FC<HarvestModalProps> = ({ gameState, updateGameState,
         </div>
 
         <ResourceTradeBlock
+          board={gameState}
           player={player}
           onTrade={() => {
             updateGameState(gameState);

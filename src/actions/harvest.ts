@@ -2,8 +2,9 @@ import React from 'react';
 import { GameState } from '../game/GameState';
 import { Player } from '../game/Player';
 import { planHarvestTrades, applyHarvestTrade } from '../ai/harvestPlan';
-import { GAME_START_YEAR } from '../game/constants';
+import { CONTRACT_YEARS, GAME_START_YEAR } from '../game/constants';
 import { isLocalHuman, isLocallyDriven } from '../game/seats';
+import { eventHeralded, eventOfYear, eventResultHtml, eventRules } from '../game/kingdomEvents';
 import { currentYear, GROUP_EMOJI, luckyGroups } from '../game/year';
 import { isHeadlessRun } from '../utils/headlessStore';
 import { loadFromStorage, saveToStorage } from '../utils/storage';
@@ -17,7 +18,7 @@ import HarvestModal from '../components/screens/HarvestModal';
 
 function botHarvest(player: Player, board: GameState): void {
   const before = { gold: player.gold, food: player.food, arms: player.arms };
-  for (const trade of planHarvestTrades(player, board)) applyHarvestTrade(player, trade);
+  for (const trade of planHarvestTrades(player, board)) applyHarvestTrade(board, player, trade);
 
   const parts = (
     [
@@ -56,19 +57,41 @@ export const YEAR_ANNOUNCED_KEY = 'year-announced';
 const needsYearAnnouncement = (board: GameState): boolean =>
   board.players.some(isLocalHuman) && loadFromStorage<number>(YEAR_ANNOUNCED_KEY, 0) !== currentYear(board) + 1;
 
+/** The announcement's paragraphs, as HTML: last year's winners, the Herald's news, lucky groups and a new contract. */
+export function yearNews(board: GameState, year: number): string[] {
+  const news: string[] = [];
+  const last = eventOfYear(board, year - 1);
+  const result = last && eventResultHtml(board, last);
+  if (result) news.push(result);
+
+  const event = eventOfYear(board, year);
+  if (event) news.push(`${eventHeralded(event)}<br /><small>${eventRules(board, event)}</small>`);
+
+  const groups = luckyGroups(board, year).map((g) => `${GROUP_EMOJI[g] ?? ''} ${t(`year.groupName.${g}`)}`);
+  if (groups.length > 0) news.push(t('year.doubleIncomeAnnounce', { groups: groups.join(` ${t('common.and')} `) }));
+
+  for (const c of board.kingsContracts.filter((c) => c.untilYear === year + CONTRACT_YEARS - 1)) {
+    news.push(
+      t('kingdomEvents.contract', {
+        tileName: board.tiles[c.tilePosition].name,
+        award: c.award,
+        year: GAME_START_YEAR + c.untilYear,
+      })
+    );
+  }
+
+  return news.length > 0 ? news : [t('year.ordinaryAnnounce')];
+}
+
 function showYearAnnouncement(board: GameState, onContinue: () => void): void {
   const year = currentYear(board) + 1;
-  const groups = luckyGroups(board, year).map((g) => `${GROUP_EMOJI[g] ?? ''} ${t(`year.groupName.${g}`)}`);
   // A bot's previous turn may have left this set, which would end its turn behind the screen.
   resetEndTurn();
   showScreen({
     background: 'assets/screens/king.jpg',
     fade: true,
     title: t('year.announceTitle', { year: GAME_START_YEAR + year }),
-    message:
-      groups.length > 0
-        ? t('year.doubleIncomeAnnounce', { groups: groups.join(` ${t('common.and')} `) })
-        : t('year.ordinaryAnnounce'),
+    htmlMessage: yearNews(board, year).join('<br /><br />'),
     buttons: [
       {
         label: t('year.rideOn'),
