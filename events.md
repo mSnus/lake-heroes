@@ -112,11 +112,11 @@ A year is 4 rounds (`TURNS_PER_YEAR`). When it ends (`src/game/year.ts`):
 2. **Karma** moves 1 step back toward 0.
 3. **Lucky groups:** each of Mills, Farms, Fields, Mines and Crafts has a 25% chance of double income for the new year (at most 2 groups). They are rolled before the announcement, which names them, and take effect after the Harvest.
 4. **Yearly limits reset:** dragon, caravan, ambush, raid and Free Folk encounters.
-5. **The past year's kingdom event** pays its prize, then the next year's event is drawn, and every third year a contract is issued.
+5. **The past year's kingdom event** pays its prize, then the next year gets an event with a 1 in 6 chance and, separately, a King's contract with a 1 in 6 chance (`HERALD_CHANCE`).
 
 ## Kingdom events 📯
 
-One is drawn at random for every year from the second on, never the same twice in a row (`src/game/kingdomEvents.ts`). The King's Herald names it on the year announcement. It is in force for that year's four rounds and the Harvest that ends it; the Harvest right after the announcement still runs under the old event.
+From the second year on, each year has a 1 in 6 chance of an event, drawn at random and never the same as the year before (`src/game/kingdomEvents.ts`). The King's Herald names it on the year announcement; its rules are shown by tapping its badge by the player's stats and in Help. It is in force for that year's four rounds and the Harvest that ends it; the Harvest right after the announcement still runs under the old event.
 
 | Event | Effect |
 |---|---|
@@ -133,7 +133,7 @@ The doubled prices apply wherever food and arms are traded: the Harvest, Traveli
 
 An occupied tile holds enough zombies or rebels to match the power of its usual guards (one is worth 2.1 of them), up to 12, so 8 guards become 4 zombies. They may ambush whoever lands there. Tiles needing more fame than any player has are occupied only when there are no others. Tiles still held at the end of the year get their usual guards back.
 
-**King's contract 📜** (`src/game/kingsContracts.ts`): issued with the announcement once in 3 years and valid for those 3 years. It names a random free tile; the first player to claim it gets 2–5 times its price. It is open to everyone.
+**King's contract 📜** (`src/game/kingsContracts.ts`): issued with the announcement with a 1 in 6 chance each year and valid for 3 years, so two can be open at once, on different tiles. It names a random free tile; the first player to claim it gets 2–5 times its price. It is open to everyone.
 
 ## Passing the King's Castle
 

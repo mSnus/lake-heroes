@@ -27,6 +27,8 @@ export const DOUBLE_INCOME_GROUPS = ['Mills', 'Farms', 'Fields', 'Mines', 'Craft
 export const DOUBLE_INCOME_CHANCE = 0.25;
 export const DOUBLE_INCOME_MAX_GROUPS = 2;
 // ── Yearly kingdom events (see game/kingdomEvents.ts) ──
+// Yearly chance of a kingdom event, and separately of a new King's contract.
+export const HERALD_CHANCE = 1 / 6;
 export const CONTRACT_YEARS = 3;
 export const FAMINE_FOOD_SHARE = 0.5;
 export const SCARCE_PRICE_MULT = 2;

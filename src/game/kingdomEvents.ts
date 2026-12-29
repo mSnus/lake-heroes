@@ -8,6 +8,7 @@ import { playerSpanHtml } from '../utils/html';
 import { say } from '../utils/say';
 import { t } from '../i18n';
 import {
+  HERALD_CHANCE,
   LIBERATION_GOLD,
   MAX_OCCUPIED_TILES,
   MAX_OCCUPIERS,
@@ -56,8 +57,9 @@ export function freeTiles(board: GameState): number[] {
   return reachable.length > 0 ? reachable : free;
 }
 
-/** Draws the event of `year`: never last year's again, and no uprising without a free tile to hold. */
+/** HERALD_CHANCE to draw an event for `year`: never last year's again, and no uprising without a free tile to hold. */
 export function rollKingdomEvent(board: GameState, year: number): void {
+  if (Math.random() >= HERALD_CHANCE) return;
   const last = eventOfYear(board, year - 1)?.id;
   const free = freeTiles(board);
   const pool = (Object.keys(EVENTS) as KingdomEventId[]).filter(

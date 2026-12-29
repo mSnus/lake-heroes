@@ -549,11 +549,11 @@
     },
     "contracts": {
       "title": "Contratos del Rey 📜",
-      "item1": "Una vez cada {years} años el Rey ofrece un contrato abierto a todos: reclama la casilla indicada a cambio de oro. Solo cobra el primero que la reclame. El contrato dura {years} años; su 📜 aparece junto a tus datos."
+      "item1": "Cada año hay 1 posibilidad entre {odds} de que el Rey ofrezca un contrato abierto a todos: reclama la casilla indicada a cambio de oro. Solo cobra el primero que la reclame. El contrato dura {years} años; su 📜 aparece junto a tus datos."
     },
     "royalEvents": {
       "title": "Anuncios reales 📯",
-      "intro": "Antes de cada Cosecha, el Heraldo del Rey anuncia un evento para el año siguiente. Dura hasta el final de ese año, incluida su Cosecha, y aparece junto a tus datos: tócalo para volver a leer las reglas.",
+      "intro": "Antes de cada Cosecha hay 1 posibilidad entre {odds} de que el Heraldo del Rey anuncie un evento para el año siguiente. Dura hasta el final de ese año, incluida su Cosecha, y aparece junto a tus datos: tócalo para leer las reglas.",
       "famine": "🌾 <strong>Gran Hambruna</strong> — Las casillas dan la mitad de 🥙, y 🥙 vale el doble al comprar, vender o intercambiar.",
       "war": "⚔️ <strong>Guerra Fronteriza</strong> — ⚔️ vale el doble al comprar, vender o intercambiar.",
       "tournament": "🏰 <strong>Torneo Real</strong> — El héroe con más 🏆 al final del año recibe {gold}🟡.",

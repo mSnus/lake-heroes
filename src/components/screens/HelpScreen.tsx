@@ -23,6 +23,7 @@ import {
   RIDER_DMG_MAX,
   ZOMBIE_HP,
   CONTRACT_YEARS,
+  HERALD_CHANCE,
   LIBERATION_GOLD,
   MAX_OCCUPIED_TILES,
   TOURNAMENT_PRIZE,
@@ -276,11 +277,11 @@ const HelpScreen: React.FC = () => {
 
           <h3>{t('helpScreen.contracts.title')}</h3>
           <ul>
-            <HtmlLi html={t('helpScreen.contracts.item1', { years: CONTRACT_YEARS })} />
+            <HtmlLi html={t('helpScreen.contracts.item1', { odds: Math.round(1 / HERALD_CHANCE), years: CONTRACT_YEARS })} />
           </ul>
 
           <h3>{t('helpScreen.royalEvents.title')}</h3>
-          <p>{t('helpScreen.royalEvents.intro')}</p>
+          <p>{t('helpScreen.royalEvents.intro', { odds: Math.round(1 / HERALD_CHANCE) })}</p>
           <ul>
             <HtmlLi html={t('helpScreen.royalEvents.famine')} />
             <HtmlLi html={t('helpScreen.royalEvents.war')} />

@@ -551,11 +551,11 @@
     },
     "contracts": {
       "title": "King's contracts 📜",
-      "item1": "Once in {years} years the King issues a contract open to everyone: claim the named tile for a gold reward. Only the first hero to claim it is paid. The contract lasts {years} years; its 📜 stays by your stats."
+      "item1": "Every year there is a 1 in {odds} chance that the King issues a contract open to everyone: claim the named tile for a gold reward. Only the first hero to claim it is paid. The contract lasts {years} years; its 📜 stays by your stats."
     },
     "royalEvents": {
       "title": "Royal announcements 📯",
-      "intro": "Before every Harvest the King's Herald announces an event for the coming year. It lasts until the end of that year, its Harvest included, and stays by your stats: tap it to read the rules again.",
+      "intro": "Before every Harvest there is a 1 in {odds} chance that the King's Herald announces an event for the coming year. It lasts until the end of that year, its Harvest included, and stays by your stats: tap it to read the rules.",
       "famine": "🌾 <strong>Great Famine</strong> — Tiles bring half as much 🥙, and 🥙 is worth double when bought, sold or exchanged.",
       "war": "⚔️ <strong>Border War</strong> — ⚔️ is worth double when bought, sold or exchanged.",
       "tournament": "🏰 <strong>Royal Tournament</strong> — The hero with the most 🏆 at the end of the year receives {gold}🟡.",

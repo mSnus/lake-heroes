@@ -31,8 +31,6 @@ export class GameState {
   stickyMessageOwner: number | null = null;
   kingRewardMessage: string = '';
   kingsContracts: KingsContract[] = [];
-  /** Year the last contract was issued for -- the next waits CONTRACT_YEARS. */
-  contractIssuedYear?: number;
   // Decrees and other calendar-scoped effects currently in force -- see
   // game/year.ts. Empty for a save written before the calendar existed,
   // which is exactly "nothing in force".

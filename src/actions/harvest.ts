@@ -4,7 +4,7 @@ import { Player } from '../game/Player';
 import { planHarvestTrades, applyHarvestTrade } from '../ai/harvestPlan';
 import { CONTRACT_YEARS, GAME_START_YEAR } from '../game/constants';
 import { isLocalHuman, isLocallyDriven } from '../game/seats';
-import { eventHeralded, eventOfYear, eventResultHtml, eventRules } from '../game/kingdomEvents';
+import { eventHeralded, eventOfYear, eventResultHtml } from '../game/kingdomEvents';
 import { currentYear, GROUP_EMOJI, luckyGroups } from '../game/year';
 import { isHeadlessRun } from '../utils/headlessStore';
 import { loadFromStorage, saveToStorage } from '../utils/storage';
@@ -65,7 +65,7 @@ export function yearNews(board: GameState, year: number): string[] {
   if (result) news.push(result);
 
   const event = eventOfYear(board, year);
-  if (event) news.push(`${eventHeralded(event)}<br /><small>${eventRules(board, event)}</small>`);
+  if (event) news.push(eventHeralded(event));
 
   const groups = luckyGroups(board, year).map((g) => `${GROUP_EMOJI[g] ?? ''} ${t(`year.groupName.${g}`)}`);
   if (groups.length > 0) news.push(t('year.doubleIncomeAnnounce', { groups: groups.join(` ${t('common.and')} `) }));
