@@ -267,7 +267,7 @@
   font-size: 13px;
 }
 
-/* A tower: its top cell plus the two-cell base below, with a militia on the roof. */
+/* A tower: its top cell plus the two-cell base below, with a bowman on the roof. */
 .bfg-unit-tower {
   width: calc(var(--bfg-cell) * 2 + 2px);
   height: calc(var(--bfg-row) + var(--bfg-cell-h) + 2px);
@@ -282,27 +282,30 @@
   justify-content: center;
 }
 
-.bfg-tower-art .unit-inline {
+/* The team shield stays on the masonry even when the bowman turns. */
+.bfg-tower-shield {
   position: absolute;
-  top: calc(var(--bfg-cell) * -0.42);
-  left: 50%;
-  transform: translateX(-50%);
+  width: 14%;
+  height: 16%;
+  left: 43%;
+  top: 54%;
+  clip-path: polygon(0 0, 100% 0, 94% 74%, 50% 100%, 6% 74%);
 }
-
-.bfg-unit-emoji .bfg-tower-art .unit-militia {
-  height: calc(var(--bfg-cell) * 0.8);
-  max-height: calc(var(--bfg-cell) * 0.8);
+.bfg-tower-shield::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #fff5, #fff1 50%, #0003 51%);
+  border: 1px solid #f4cd74;
+  clip-path: inherit;
 }
-
-.bfg-tower-img {
-  position: relative;
-  height: calc(var(--bfg-cell) * 1.55);
-  width: auto;
+[data-effect='death'] :is(.bfg-tower-fire, .bfg-tower-shield) {
+  display: none;
 }
 
 .bfg-tower-fire {
   position: absolute;
-  bottom: 0;
+  bottom: 18%;
   left: 50%;
   transform: translateX(-50%);
   font-size: calc(var(--bfg-cell) * 0.6);
@@ -332,12 +335,6 @@
 .bfg-twin .bfg-unit-emoji,
 .bfg-unit:not(.bfg-unit-tower):not(.bfg-unit-large) .bfg-unit-emoji {
   bottom: 9%;
-}
-.bfg-creature {
-  height: calc(var(--bfg-cell) * 1.05);
-}
-.bfg-unit-large .bfg-creature {
-  height: calc(var(--bfg-cell) * 2.18);
 }
 .bfg-unit:not(.bfg-unit-tower)::before {
   content: '';
@@ -443,11 +440,20 @@
   stroke-width: 1.5;
 }
 .bfg-battlefield[data-animate] .bfg-arrow {
-  animation: bfg-shoot 190ms linear both;
+  /* Release the shot when bfg-swing switches from draw to release. */
+  animation: bfg-shoot 110ms linear 80ms both;
+}
+.bfg-breath svg {
+  width: calc(var(--bfg-cell) * 1.05);
+  filter: drop-shadow(0 0 3px #ff8c17);
 }
 @keyframes bfg-shoot {
   from {
-    translate: 0 var(--rise);
+    opacity: 0;
+    translate: var(--start-x) var(--rise);
+  }
+  8%, 100% {
+    opacity: 1;
   }
   to {
     translate: var(--fly-x) var(--fly-y);
@@ -538,22 +544,60 @@
   background-repeat: no-repeat;
   scale: var(--facing, 1) 1;
 }
-/* One troop on this sheet, with the same four poses per row as the players. */
+/* One troop per sheet. Larger sprites use the same pose order. */
+.bfg-boss,
+.bfg-archer,
 .bfg-zombie {
   --ready: 50%;
   --fall: 100%;
-  background-image: url(/assets/sprites/battle-zombie.webp);
   background-size: 400% 300%;
 }
+.bfg-zombie {
+  background-image: url(/assets/sprites/battle-zombie.webp);
+}
+.bfg-boss {
+  background-image: url(/assets/sprites/battle-boss.webp);
+  width: calc(var(--bfg-cell) * 3.06);
+}
+.bfg-archer {
+  background-image: url(/assets/sprites/battle-tower.webp);
+  width: calc(var(--bfg-cell) * 2.27);
+}
+.bfg-guard,
+.bfg-brigand {
+  background-image: url(/assets/sprites/battle-guards.webp);
+  background-size: 400% 600%;
+  --ready: 20%;
+  --fall: 40%;
+}
+.bfg-guard {
+  --gait: 60%;
+  --ready: 80%;
+  --fall: 100%;
+}
+.bfg-bison,
+.bfg-camel,
+.bfg-dragon {
+  background-image: url(/assets/sprites/battle-beasts.webp);
+}
+.bfg-dragon {
+  width: calc(var(--bfg-cell) * 1.44);
+}
+.bfg-bison,
 .bfg-footman {
   --gait: 37.5%;
   --ready: 50%;
   --fall: 62.5%;
 }
+.bfg-camel,
 .bfg-rider {
   --gait: 75%;
   --ready: 87.5%;
   --fall: 100%;
+}
+.bfg-bison,
+.bfg-camel,
+.bfg-rider {
   width: calc(var(--bfg-cell) * 1.52);
   position: relative;
   bottom: calc(var(--bfg-cell) * 0.09);
@@ -567,8 +611,17 @@
 .bfg-unit-emoji[data-facing='left'] {
   --facing: -1;
 }
-.bfg-unit-defender .bfg-tower-art .unit-icon {
-  transform: scaleX(-1);
+/* A short, staggered wing beat between actions. Never override a held
+   block, a drag preview or an attack with the idle cycle. */
+.bfg-battlefield[data-animate] .bfg-unit .bfg-unit-emoji:not([data-walking], [data-effect]) :is(.bfg-dragon, .bfg-boss) {
+  animation: bfg-wings 2100ms steps(1, end) var(--wing-delay) infinite;
+}
+@keyframes bfg-wings {
+  0%, 62% { background-position: 0 var(--ready); }
+  10%, 51% { background-position: 100% var(--gait); }
+  18%, 35% { background-position: 33.333333% var(--gait); }
+  26% { background-position: 0 var(--gait); }
+  43% { background-position: 66.666667% var(--gait); }
 }
 .bfg-unit-emoji[data-effect='block'] .bfg-fighter {
   background-position: 100% var(--ready);

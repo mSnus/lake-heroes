@@ -318,12 +318,12 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
   // isZombieFlavored comes frozen from setupRef (see battleSetup.ts) --
   // winning a claim clears tile.abandoned immediately, which would otherwise
   // flip this back to the Saracen on the results screen for the same fight.
-  const defenderImg = isDragon
-    ? 'assets/figures/npc-drac.png'
+  const defenderImg = isDragonFight
+    ? 'assets/figures/npc-dragon-boss.webp'
     : isZombieFlavored
       ? 'assets/figures/npc-zombie.webp'
-      : isCaravan || isAmbush
-        ? 'assets/figures/npc-saracen.png'
+      : isAmbush && !isRebels
+        ? 'assets/figures/npc-brigand.webp'
         : defender
           ? getPlayerImageSrc(defender.image, defender.isKnight)
           : 'assets/figures/npc-saracen.png';
@@ -872,7 +872,7 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
               />
             ) : isRogue ? (
               <PlayerCard
-                imageSrc="assets/figures/npc-saracen.png"
+                imageSrc="assets/figures/npc-brigand.webp"
                 name={attacker.name}
                 color={attacker.color}
                 showArtifacts={false}

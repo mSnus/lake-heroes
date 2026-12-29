@@ -5,7 +5,7 @@ import { cellKey, cellsAt, isBoss, isLarge, isTower, unitCells } from '../../gam
 import { useT } from '../../i18n';
 import { useSettings } from '../../utils/settingsStore';
 import { useHeroMotion } from '../board/MapHero';
-import Militia from '../snippets/Militia';
+import { CARAVAN_EMOJI, HORDE_EMOJI } from '../../utils/formatArmy';
 import { playerColorKey, playerOptions } from '../../game/PlayerOptions';
 import '../../styles/BattlefieldGrid.css';
 
@@ -80,10 +80,16 @@ function fighterSheet(color?: string) {
   return `url(assets/sprites/battle-${fighterColors.has(key) ? key : 'grey'}.webp)`;
 }
 
-const UNIT_EMOJI: Record<string, string> = {
-  'defender-dragon': '🐉',
-  'defender-dragonBoss': '🐉',
-};
+// NPCs share the same combat tiers as the players. Keep the announcement
+// symbols as skin selectors so ambushes and garrison raids stay in sync.
+const encounterArt = new Map([
+  [HORDE_EMOJI.militia, 'brigand'],
+  [HORDE_EMOJI.riders, 'bison'],
+  [CARAVAN_EMOJI.militia, 'guard'],
+  [CARAVAN_EMOJI.riders, 'camel'],
+  ['🧟‍♀️', 'zombie'],
+  ['🐉', 'dragon'],
+]);
 
 /** Placement chosen this manual turn: the destination cell, plus (for a drop
  * onto an adjacent enemy) the enemy that unit means to attack. */
@@ -446,6 +452,9 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
   // The target position determines the lunge, including attacks from behind.
   // Never move the interactive hex or its health bars.
   const attacks = new Map<string, GridUnit>();
+  // The boss can strike multiple units in one beat. Save every destination
+  // for the fire volley, while using a single facing for the body.
+  const flames: { from: GridUnit; to: GridUnit }[] = [];
   const impacts = new Map<string, 'impact' | 'critical'>();
   const outcomes = new Map<string, 'wound' | 'block' | 'fire' | 'death'>();
   const origins = new Map(movingFrom?.map((u) => [u.id, u]));
@@ -457,6 +466,10 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
       const target = byId.get(e.targetId);
       if (target) attacks.set(e.unitId, target);
       const source = byId.get(e.unitId);
+      if (animate && animPhase === 'attack-defend' && source && isBoss(source.kind) && target) {
+        flames.push({ from: source, to: target });
+      }
+
       if (source && !incoming.has(e.targetId)) incoming.set(e.targetId, source);
       if (e.critical || !impacts.has(e.targetId)) {
         impacts.set(e.targetId, e.critical ? 'critical' : 'impact');
@@ -489,28 +502,36 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
   const artFor = (u: GridUnit): React.ReactNode => {
     const icon = u.side === 'attacker' ? attackerIcon : defenderIcon;
     const override = typeof icon === 'string' ? (isTower(u.kind) ? undefined : icon) : icon?.[u.kind];
-    const symbol = override ?? UNIT_EMOJI[`${u.side}-${u.kind}`];
-    if (symbol === '🧟‍♀️' || (!override && u.kind === 'zombie')) {
-      return <span className="bfg-fighter bfg-zombie" role="img" aria-label="zombie" />;
-    }
-
-    if (symbol === '🐉') {
-      return <img className="bfg-creature" src="assets/figures/npc-drac.png" alt={symbol} />;
-    }
-
-    if (override) return override;
     const sideColor = u.side === 'attacker' ? attackerColor : defenderColor;
     const sideKnight = u.side === 'attacker' ? attackerKnight : defenderKnight;
-    if (u.kind === 'tower') {
+    if (isTower(u.kind)) {
+      const owner = playerOptions.find((o) => o.image === playerColorKey(sideColor ?? ''));
       return (
         <span className="bfg-tower-art">
-          <Militia amount="" color={sideColor && playerColorKey(sideColor)} />
-          <img src="assets/sprites/tower.svg" alt="🏰" className="bfg-tower-img" />
+          <span className="bfg-fighter bfg-archer" role="img" aria-label="tower" />
+          <span className="bfg-tower-shield" style={{ backgroundColor: owner?.color ?? '#999' }} />
           {u.burning && <span className="bfg-tower-fire">🔥</span>}
         </span>
       );
     }
 
+    // The icon wins over the kind: rebels are zombies in the engine. The simulator supplies no icons.
+    const creature = isBoss(u.kind) ? 'boss'
+      : (override && encounterArt.get(override)) ??
+        (u.kind === 'dragon' || u.kind === 'zombie' ? u.kind : undefined);
+    if (creature) {
+      const wings = creature === 'dragon' || creature === 'boss';
+      return (
+        <span
+          className={`bfg-fighter bfg-${creature}`}
+          style={wings ? { '--wing-delay': `-${(u.stableIndex * 317) % 2100}ms` } as React.CSSProperties : undefined}
+          role="img"
+          aria-label={creature === 'boss' ? 'dragon boss' : creature}
+        />
+      );
+    }
+
+    if (override) return override;
     if (u.kind === 'militia' || u.kind === 'rider') {
       const kind = u.kind === 'rider' ? 'rider' : sideKnight ? 'footman' : 'militia';
       return (
@@ -523,7 +544,7 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
       );
     }
 
-    return UNIT_EMOJI[`${u.side}-${u.kind}`];
+    return null;
   };
 
   // Original-unit opacity while its own side is being manually controlled: a
@@ -562,16 +583,22 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
   const drawnUnits = [...units].sort((a, b) => multiCell(b) - multiCell(a));
 
   const archers = animPhase === 'attack-defend' ? units.filter((u) => isTower(u.kind) && attacks.has(u.id)) : [];
-  const arrowStyle = (from: GridUnit, to: GridUnit): React.CSSProperties => {
+  const shotStyle = (from: GridUnit, to: GridUnit): React.CSSProperties => {
     const dx = xOf(to) - xOf(from);
     const rowsDown = to.row - from.row;
-    const angle = Math.atan2(rowsDown * HEX_ROW_FACTOR + ARCHER_RISE, dx);
+    const boss = isBoss(from.kind);
+    const aim = attacks.get(from.id) ?? to;
+    const direction = Math.sign(xOf(aim) - xOf(from)) || (from.side === 'attacker' ? 1 : -1);
+    // Offset to the mouth or the bow. End at the centre of the target hex.
+    const startX = direction * (boss ? 0.94 : 0.32);
+    const rise = boss ? 0.67 : ARCHER_RISE;
     return {
       ...cellStyle(from.col, from.row),
-      '--rise': `calc(${-ARCHER_RISE} * var(--bfg-cell))`,
+      '--start-x': `calc(${startX} * var(--bfg-cell))`,
+      '--rise': `calc(${-rise} * var(--bfg-cell))`,
       '--fly-x': `calc(${dx} * (var(--bfg-cell) + ${GRID_GAP_PX}px))`,
       '--fly-y': `calc(${rowsDown} * (var(--bfg-row) + ${GRID_GAP_PX}px))`,
-      '--aim': `${angle}rad`,
+      '--aim': `${Math.atan2(rowsDown * HEX_ROW_FACTOR + rise, dx - startX)}rad`,
     } as React.CSSProperties;
   };
 
@@ -688,11 +715,21 @@ export const BattlefieldGrid: React.FC<BattlefieldGridProps> = ({
         </div>
 
         {archers.map((u) => (
-          <div key={`arrow-${u.id}`} className="bfg-arrow" style={arrowStyle(u, attacks.get(u.id)!)} aria-hidden>
+          <div key={`arrow-${u.id}`} className="bfg-arrow" style={shotStyle(u, attacks.get(u.id)!)} aria-hidden>
             <svg viewBox="0 0 60 16">
               <path className="bfg-arrow-shaft" d="M6 8H50" />
               <path className="bfg-arrow-feathers" d="M1 2L10 2L15 8L10 14L1 14L6 8Z" />
               <path className="bfg-arrow-head" d="M45 2L59 8L45 14L48 8Z" />
+            </svg>
+          </div>
+        ))}
+
+        {flames.map(({ from, to }) => (
+          <div key={`fire-${from.id}-${to.id}`} className="bfg-arrow bfg-breath" style={shotStyle(from, to)} aria-hidden>
+            <svg viewBox="0 0 64 28">
+              <path fill="#ed4309" d="M0 5Q15 6 22 11L16 1Q36 9 44 3C67 -2 70 28 44 26L15 25L27 19Q9 15 0 5Z" />
+              <path fill="#ffb416" d="M12 9L34 14L29 6Q61 2 60 15Q57 26 26 22L37 19Z" />
+              <path fill="#fff9b4" d="M30 13Q56 5 56 15Q54 21 41 18Z" />
             </svg>
           </div>
         ))}
