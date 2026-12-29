@@ -13,35 +13,28 @@
   container-type: inline-size;
   container-name: battlefield;
   position: relative;
-  width: 100%;
-  /* The half-cell padding below stays inside the 100% width. */
-  box-sizing: border-box;
-  /* Nine columns, one staggered half-column and 8.5 two-pixel gaps. */
-  --bfg-cell: 10vmin;
+  width: 100vw;
+  overflow-x: clip;
+  /* Edge to edge, with the outermost half-hexes off screen. A short screen
+     limits the size by height, but never below the whole-board size. */
+  --bfg-cell: min((100vw - 17px) / 8.5, max((100vw - 70px) / 9.5, (100dvh - 308px) / 11.62));
   --bfg-cell-h: calc(var(--bfg-cell) * 1.1547);
   --bfg-row: calc(var(--bfg-cell) * 0.866);
-  /* Room for even rows' cells/units to shift right without clipping. */
-  padding-right: calc(var(--bfg-cell) / 2 + 1px);
-  /* .bfg-grid is only as wide as its column count needs, not the full
-     container -- center it instead of leaving it flush left. */
   display: flex;
   justify-content: center;
   align-items: flex-start;
 }
-@supports (container-type: inline-size) {
-  .bfg-battlefield {
-    --bfg-cell: calc((100cqi - 17px) / 9.5);
-  }
-}
 
-@media (min-width: 769px) {
+/* Wide screens are limited by height: the whole board, in a frame. */
+@media (min-width: 769px) and (min-aspect-ratio: 4/5) {
   .bfg-battlefield {
+    width: 100%;
     --bfg-cell: 6.3vmin;
   }
 
   @supports (container-type: inline-size) {
     .bfg-battlefield {
-      --bfg-cell: min(9.7cqi, max(30px, (100dvh - 246px) / 12));
+      --bfg-cell: min((100cqi - 29px) / 9.5, max(30px, (100dvh - 246px) / 12));
     }
   }
 }
@@ -52,6 +45,9 @@
   position: relative;
   isolation: isolate;
   --stagger: calc(var(--bfg-cell) / 2 + 1px);
+  /* Room for the even rows' shift, so the whole board is centred. */
+  margin-right: var(--stagger);
+  --field-w: max(100% + var(--stagger), 100vw);
   --field: url(/assets/scenery/grass.webp);
   --rim: #162415a8;
   --earth: #c2995e9c;
@@ -59,12 +55,12 @@
 .bfg-corridor::before {
   content: '';
   position: absolute;
-  inset: 0 calc(-1 * var(--stagger) - 6px) 0 -6px;
+  inset: 0 auto 0 calc((100% + var(--stagger) - var(--field-w)) / 2);
+  width: var(--field-w);
   background:
     radial-gradient(ellipse at center, var(--earth), transparent 66%),
     linear-gradient(var(--rim), transparent 13%, transparent 87%, var(--rim)),
     var(--field) center / cover no-repeat;
-  border-radius: 6px;
   box-shadow:
     inset 0 0 16px #2119039c,
     0 0 0 1px #e6bf77,
@@ -72,6 +68,17 @@
     0 5px 16px #000b;
   pointer-events: none;
   z-index: -1;
+}
+@media (min-width: 769px) and (min-aspect-ratio: 4/5) {
+  .bfg-corridor {
+    --field-w: calc(100% + var(--stagger));
+  }
+
+  .bfg-corridor::before {
+    padding: 0 6px;
+    margin-left: -6px;
+    border-radius: 6px;
+  }
 }
 [data-season='spring'] .bfg-corridor::before {
   filter: hue-rotate(11deg) brightness(1.05);
@@ -90,7 +97,8 @@
   align-items: flex-end;
   position: relative;
   height: calc(var(--bfg-cell) * 0.94);
-  margin-right: calc(-1 * var(--stagger));
+  width: var(--field-w);
+  margin-left: calc((100% + var(--stagger) - var(--field-w)) / 2);
   pointer-events: none;
 }
 .bfg-edge-near {
