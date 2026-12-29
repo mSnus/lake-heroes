@@ -8,7 +8,7 @@ import { loadFromStorage } from '../../utils/storage';
 import { DecoratedButton } from '../ui/DecoratedButton';
 import { CharacterId } from '../../ai/characters';
 import { useAppVersion } from '../../utils/useAppVersion';
-import { useT } from '../../i18n';
+import { LANGUAGES, Language, setLanguage, useLanguage, useT } from '../../i18n';
 
 // Cycle order for the per-player mode toggle: human -> explorer -> warrior -> wizard -> human...
 const MODE_CYCLE: (CharacterId | null)[] = [null, 'explorer', 'warrior', 'wizard'];
@@ -46,6 +46,7 @@ function lastSetup(): PlayerSetup[] | undefined {
 const NewGameModal: React.FC<NewGameModalProps> = ({ onStart, initialPlayers }) => {
   const [previousPlayers] = useState(() => initialPlayers ?? lastSetup());
   const t = useT();
+  const language = useLanguage();
   const version = useAppVersion();
   const [numPlayers, setNumPlayers] = useState(previousPlayers?.length || 2);
   const [openColorIndex, setOpenColorIndex] = useState<number | null>(null);
@@ -175,6 +176,18 @@ const NewGameModal: React.FC<NewGameModalProps> = ({ onStart, initialPlayers }) 
             {Array.from({ length: MAX_PLAYERS - 1 }, (_, i) => i + 2).map((n) => (
               <option key={n} value={n}>
                 {n}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label={t('common.language')}
+            value={language}
+            onChange={(e) => setLanguage(e.target.value as Language)}
+            style={{ marginLeft: '10px' }}
+          >
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.flag} {l.code.toUpperCase()}
               </option>
             ))}
           </select>
