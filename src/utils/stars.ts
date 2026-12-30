@@ -24,7 +24,7 @@ export function changeStars(board: GameState, player: Player, delta: number): vo
   say(`${player.name} earns a star ⭐ (${after}/${STARS_TO_WIN})`, 'success');
 
   if (after >= STARS_TO_WIN && !board.gameOver) {
-    board.gameOver = true;
+    board.advance({ kind: 'finished' });
     board.winner = player.id;
     board.winCondition = 'stars';
   }

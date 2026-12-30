@@ -2,16 +2,9 @@ import { useModal } from '../../utils/diceStore';
 import DiceModal from '../board/DiceModal';
 
 export function ModalRenderer() {
-  const { active, handler, planRoll, key, rolling } = useModal();
+  const { active, handler, result, key } = useModal();
 
-  if (!active) return null;
+  if (!active || !result || !handler) return null;
 
-  return (
-    <DiceModal
-      key={key}
-      rolling={rolling}
-      planRoll={planRoll}
-      onRoll={(roll, plan) => handler?.(roll, plan)}
-    />
-  );
+  return <DiceModal key={key} result={result} onRoll={handler} />;
 }

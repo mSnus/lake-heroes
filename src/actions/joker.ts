@@ -1,7 +1,7 @@
 import { GameState } from '../game/GameState';
 import { say } from '../utils/say';
 import { showJokerScreen, clearScreen } from '../utils/screenStore';
-import { setEndTurn } from '../utils/endTurnStore';
+import { markReady } from '../game/turn';
 import { isHeadlessRun } from '../utils/headlessStore';
 import { grantTile } from '../game/tileOwnership';
 import { atTileLimit } from '../game/tileLimit';
@@ -375,6 +375,6 @@ export function handleJoker(
     return;
   }
 
-  setEndTurn();
+  markReady(board, updateGameState);
   showJokerScreen(event, message, `${EVENT_EMOJI[event]} ${eventName}`);
 }

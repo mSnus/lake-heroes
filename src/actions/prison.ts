@@ -1,3 +1,4 @@
+import { markReady } from '../game/turn';
 import { GameState } from '../game/GameState';
 import { showPrisonScreen } from '../utils/screenStore';
 import { getPrisonProtectionArtifact, Artifact } from '../game/artifacts';
@@ -37,5 +38,6 @@ export function handlePrison(board: GameState | null, updateGameState: (board: G
 
   updateGameState(board);
 
+  markReady(board, updateGameState);
   showPrisonScreen(message);
 }

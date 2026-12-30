@@ -3,7 +3,7 @@ import { captureTile } from '../game/tileOwnership';
 import { makeRoomForClaim } from './makeRoomForClaim';
 import { changeFame } from '../utils/fame';
 import { say, sayInTopic } from '../utils/say';
-import { setEndTurn } from '../utils/endTurnStore';
+import { markReady } from '../game/turn';
 import { showTileClaimScreen } from './showTileClaimScreen';
 import { setGameMessage } from '../utils/gameMessage';
 import { t } from '../i18n';
@@ -43,7 +43,7 @@ export function claimUndefendedTile(
     { actor: attacker.name, subject: tile.name }
   );
 
-  setEndTurn();
+  markReady(board, updateGameState);
   updateGameState(board);
 
   showTileClaimScreen({ tile, player: attacker, gameState: board, updateGameState });
@@ -62,6 +62,6 @@ export function razeUndefendedTile(board: GameState | null, updateGameState: (bo
   attacker.hasResolvedTileEncounterThisTurn = true;
   say(message, 'success');
   clearScreen();
-  setEndTurn();
+  markReady(board, updateGameState);
   updateGameState(board);
 }

@@ -4,7 +4,7 @@ import { GameState } from '../../game/GameState';
 import { endTurn } from '../../actions/endTurn';
 import { gameEvent } from '../../utils/events';
 import { useModal, startDiceRoll } from '../../utils/diceStore';
-import { useEndTurnReady } from '../../utils/endTurnStore';
+import { canEnd } from '../../game/turn';
 import { useScreen } from '../../utils/screenStore';
 import { CurrentPlayer } from './CurrentPlayer';
 import '../../styles/ActionBar.css';
@@ -16,7 +16,7 @@ interface ActionBarProps {
 
 export const ActionBar: React.FC<ActionBarProps> = ({ gameState, updateGameState }) => {
   const { active: diceActive } = useModal();
-  const endTurnReady = useEndTurnReady();
+  const endTurnReady = !!gameState && canEnd(gameState.turn);
   // A fullscreen overlay (battle, dragon challenge, guards, …) owns its own
   // controls, so Space must not end the turn behind it.
   const screenActive = !!useScreen();
@@ -33,7 +33,6 @@ export const ActionBar: React.FC<ActionBarProps> = ({ gameState, updateGameState
         if (diceActive) {
           startDiceRoll();
         } else if (canEndTurn && gameState) {
-          gameEvent('setPhase', 'before-move');
           gameEvent('displayTile', {});
           endTurn(gameState, updateGameState);
         }

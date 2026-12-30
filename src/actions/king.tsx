@@ -1,7 +1,6 @@
-import React from 'react';
 import { GameState } from '../game/GameState';
 import { showScreen, clearScreen } from '../utils/screenStore';
-import { setEndTurn } from '../utils/endTurnStore';
+import { markReady, openMarket, completeAction } from '../game/turn';
 import { isHeadlessRun } from '../utils/headlessStore';
 import { buyUnits } from './buyUnits';
 import { sellUnits } from './sellUnits';
@@ -33,18 +32,18 @@ export function handleKingCastle(
     updateGameState(board);
   }
 
-  // Same decision KingsCastleModal's own self-drive effect makes.
-  if (isHeadlessRun()) {
+  if (player.isComputer || isHeadlessRun()) {
     for (const step of planArmyPurchase(player)) {
       if (step.kind === 'sell') sellUnits(board, step.count, updateGameState, step.tier);
       else if (step.kind === 'upgrade') upgradeSquad(board, step.count, updateGameState);
       else buyUnits(board, step.count, updateGameState, step.tier);
     }
 
-    setEndTurn();
+    markReady(board, updateGameState);
     return;
   }
 
+  openMarket(board, updateGameState, 'castle');
   showScreen({
     screenType: 'kings-castle',
     content: (
@@ -62,7 +61,7 @@ export function handleKingCastle(
         }}
         onSkip={() => {
           clearScreen();
-          setEndTurn();
+          completeAction(board, updateGameState);
         }}
       />
     ),

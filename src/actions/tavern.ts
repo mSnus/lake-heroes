@@ -1,14 +1,10 @@
 import React from 'react';
 import { GameState } from '../game/GameState';
 import { showScreen, clearScreen } from '../utils/screenStore';
-import { setEndTurn } from '../utils/endTurnStore';
+import { markReady } from '../game/turn';
 import { isHeadlessRun } from '../utils/headlessStore';
-import { buyUnits } from './buyUnits';
-import { sellUnits } from './sellUnits';
-import { upgradeSquad } from './upgradeSquad';
 import TavernModal from '../components/screens/TavernModal';
 import { getOverrides } from '../utils/overridesStore';
-import { planArmyPurchase } from '../ai/botPlans';
 import { TAVERN_PRICE_MULT } from '../game/constants';
 import { currentYear } from '../game/year';
 import { narrate } from '../utils/say';
@@ -53,7 +49,8 @@ export function handleTavern(
 
   const years = currentYear(board);
   const yearMultiplier = years >= 12 ? 2 : years >= 6 ? 1.5 : 1;
-  const baseRoll = Math.floor(Math.random() * (TAVERN_UNITS_MAX - TAVERN_UNITS_MIN + 1)) + TAVERN_UNITS_MIN;
+  const baseRoll =
+    Math.floor(Math.random() * (TAVERN_UNITS_MAX - TAVERN_UNITS_MIN + 1)) + TAVERN_UNITS_MIN;
   const unitsReward = Math.round(baseRoll * yearMultiplier);
   void roll; // dice animation still plays for atmosphere
   const playerSpan = playerSpanHtml(player.name, player.color);
@@ -90,29 +87,17 @@ export function handleTavern(
     }
   }
 
-  updateGameState(board);
-
-  // Same decision TavernModal's own self-drive effect makes.
-  if (isHeadlessRun()) {
-    const steps = planArmyPurchase(player, { militiaPrice: tavernMilitiaPrice(), riderPrice: tavernRiderPrice() });
-    for (const step of steps) {
-      if (step.kind === 'sell') sellUnits(board, step.count, updateGameState, step.tier);
-      else if (step.kind === 'upgrade') upgradeSquad(board, step.count, updateGameState, tavernUpgradePricePerUnit());
-      else buyUnits(board, step.count, updateGameState, step.tier, step.tier === 'riders' ? tavernRiderPrice() : tavernMilitiaPrice());
-    }
-
-    setEndTurn();
-    return;
-  }
+  markReady(board, updateGameState);
+  if (isHeadlessRun()) return;
 
   showScreen({
     screenType: 'tavern-result',
     content: React.createElement(TavernModal, {
       gameState: board,
-      joinedHtml: `${joinedMsg}${fullNote}`,
+      joinedHtml: joinedMsg + fullNote,
       onSkip: () => {
         clearScreen();
-        setEndTurn();
+        markReady(board, updateGameState);
       },
     }),
   });

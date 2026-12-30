@@ -1,19 +1,18 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { GameState } from '../game/GameState';
-import { SavedGameState } from '../game/TileSet';
 import { LogMessage } from '../utils/logMessage';
 import { rehydrateGameState } from '../game/rehydrate';
-import { isLocalTurn } from '../game/seats';
-import { beginTurn } from '../actions/beginTurn';
+import { isLocallyDriven } from '../game/seats';
+import { resumeTurn } from '../actions/resumeTurn';
 import { clearScreen } from '../utils/screenStore';
 import { closeModal } from '../utils/diceStore';
-import { resetEndTurn } from '../utils/endTurnStore';
 import { resetRouteChoice } from '../utils/routeChoiceStore';
 import { sayLocal, showToast, SayLevel } from '../utils/say';
 import { fetchState, fetchVersion } from './api';
 import { appVersionMismatch, parseEnvelope } from './envelope';
 import { getOnline, isOnlineGame, updateOnline } from './onlineStore';
-import { clearLogDelta } from './sync';
+import { clearLogDelta, pushTurn } from './sync';
+import { closeStream } from './stream';
 import {
   getLiveFeed,
   resetLiveFeed,
@@ -34,8 +33,6 @@ interface Options {
   setGameState: (board: GameState) => void;
   setGameLog: (fn: (prev: LogMessage[]) => LogMessage[]) => void;
   updateGameState: (board: GameState) => void;
-  /** Opens the dice for the local player — called when a pull makes it our turn. */
-  startLocalTurn: (board: GameState) => void;
 }
 
 /**
@@ -52,7 +49,6 @@ export function useOnlineSync({
   setGameState,
   setGameLog,
   updateGameState,
-  startLocalTurn,
 }: Options): void {
   const pulling = useRef(false);
   const warnedVersion = useRef(false);
@@ -125,14 +121,19 @@ export function useOnlineSync({
         sayLocal(`Other players are on build ${other} — reload to match.`, 'error');
       }
 
-      const board = rehydrateGameState(parsed.raw as SavedGameState);
+      let board: GameState;
+      try {
+        board = rehydrateGameState(parsed.raw);
+      } catch {
+        updateOnline({ sync: 'error', error: 'bad-payload' });
+        return;
+      }
 
       // Everything below is this client's own UI state, not the game's: a
       // screen left over from our last turn, a dice modal, a pending destination
       // choice. None of it belongs to the board we just received.
       clearScreen();
       closeModal();
-      resetEndTurn();
       resetRouteChoice();
       clearLogDelta();
 
@@ -157,21 +158,27 @@ export function useOnlineSync({
 
       setGameState(board);
 
-      // Our turn now: run the turn-start work the previous player deliberately
-      // left for us (see actions/beginTurn.ts), then hand over to the dice.
-      if (isLocalTurn(board)) {
-        beginTurn(board, updateGameState);
-        // A Harvest turn has no dice.
-        if (!board.harvest) startLocalTurn(board);
-      }
+      resumeTurn(board, updateGameState);
     } finally {
       pulling.current = false;
     }
-  }, [setGameState, setGameLog, updateGameState, startLocalTurn]);
+  }, [setGameState, setGameLog, updateGameState]);
 
-  const myTurn = !!gameState && isLocalTurn(gameState);
+  const myTurn = !!gameState && isLocallyDriven(gameState.activePlayer, gameState);
   const finished = getOnline().status === 'finished';
   const active = isOnlineGame() && !!gameState && !myTurn && !finished;
+
+  // The turn that wins the game is never handed over, so its result is sent from here.
+  const sentEnd = useRef(false);
+  useEffect(() => {
+    if (!gameState?.gameOver) sentEnd.current = false;
+    if (!gameState?.gameOver || !isOnlineGame() || !myTurn || finished || sentEnd.current) return;
+    sentEnd.current = true;
+    closeStream();
+    void pushTurn(gameState).then((outcome) => {
+      if (outcome === 'sent') updateOnline({ status: 'finished' });
+    });
+  }, [gameState, myTurn, finished]);
 
   useEffect(() => {
     if (!active) return;

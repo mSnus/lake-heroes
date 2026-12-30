@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { GameState } from '../../game/GameState';
 import { useModal } from '../../utils/diceStore';
 import { useScreen } from '../../utils/screenStore';
-import { useEndTurnReady } from '../../utils/endTurnStore';
+import { canEnd } from '../../game/turn';
 import { isLocalHuman } from '../../game/seats';
 import { canClaimTile } from '../../game/tileOwnership';
 import { endTurn } from '../../actions/endTurn';
@@ -52,7 +52,7 @@ interface AutoEndTurnNoticeProps {
 export const AutoEndTurnNotice: React.FC<AutoEndTurnNoticeProps> = ({ gameState, updateGameState }) => {
   const t = useT();
   const { active: diceActive } = useModal();
-  const endTurnReady = useEndTurnReady();
+  const endTurnReady = !!gameState && canEnd(gameState.turn);
   const screen = useScreen();
   const player = gameState.activePlayer;
   const { autoEndTurn } = useSettings();
@@ -92,7 +92,8 @@ export const AutoEndTurnNotice: React.FC<AutoEndTurnNoticeProps> = ({ gameState,
   // A claimable tile under the player's feet is an unmade decision, even
   // though nothing here shows it as a screen (the Current Tile card isn't
   // one -- see utils/screenStore.ts) -- the game is still waiting on them.
-  const awaitingClaimDecision = canClaimTile(gameState.activeTile, player);
+  const awaitingClaimDecision =
+    gameState.turn.kind === 'ready' && canClaimTile(gameState.activeTile, player);
   const eligible =
     autoEndTurn &&
     endTurnReady &&
@@ -137,7 +138,6 @@ export const AutoEndTurnNotice: React.FC<AutoEndTurnNoticeProps> = ({ gameState,
     const fireAt = showAt + DURATION_MS;
 
     const fire = () => {
-      gameEvent('setPhase', 'before-move');
       gameEvent('displayTile', {});
       endTurn(gameStateRef.current, updateGameStateRef.current);
     };

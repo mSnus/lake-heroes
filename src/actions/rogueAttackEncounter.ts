@@ -1,11 +1,14 @@
 import { GameState } from '../game/GameState';
-import { Player } from '../game/Player';
 import { showScreenWithFog, clearScreen } from '../utils/screenStore';
-import { showBattleScreen } from '../game/battleGrid/battleResolution';
+import { prepareFight } from './fight';
 import { isHeadlessRun } from '../utils/headlessStore';
 import { razeTile } from '../game/tileOwnership';
 import { changeFame } from '../utils/fame';
-import { KARMA_CURSED_ENCOUNTER_MULTIPLIER, KARMA_BLESSED_HOSTILE_MULTIPLIER, UPRISING_ENCOUNTER_MULT } from '../game/constants';
+import {
+  KARMA_CURSED_ENCOUNTER_MULTIPLIER,
+  KARMA_BLESSED_HOSTILE_MULTIPLIER,
+  UPRISING_ENCOUNTER_MULT,
+} from '../game/constants';
 import { isCursed, isBlessed } from '../utils/karma';
 import { currentYear, eventInForce } from '../game/yearCore';
 import { t } from '../i18n';
@@ -34,7 +37,11 @@ export function drawsRogueAttack(board: GameState): boolean {
   const encounterChance =
     BASE_ENCOUNTER_CHANCE *
     (eventInForce(board, 'bandits') ? UPRISING_ENCOUNTER_MULT : 1) *
-    (isCursed(player) ? KARMA_CURSED_ENCOUNTER_MULTIPLIER : isBlessed(player) ? KARMA_BLESSED_HOSTILE_MULTIPLIER : 1);
+    (isCursed(player)
+      ? KARMA_CURSED_ENCOUNTER_MULTIPLIER
+      : isBlessed(player)
+        ? KARMA_BLESSED_HOSTILE_MULTIPLIER
+        : 1);
   return Math.random() < encounterChance;
 }
 
@@ -104,22 +111,12 @@ export function startRogueAttackEncounter(
   const hordeUnits = Math.max(1, Math.round(garrison * attackFactor));
   const tileName = tile.name;
 
-  const startBattle = () => {
-    const horde = new Player({
-      name: t('rogueAttack.horde'),
-      color: '#8b5a2b',
-      gold: 0,
-      units: hordeUnits,
-      position: -1,
-      image: 'black',
-      isComputer: true,
-    });
-
-    showBattleScreen(
-      { mode: 'rogue', attacker: horde, defender: player, tile, gameState: board, updateGameState, onClose: onContinue },
-      { screenType: 'rogue-attack', tileIndex: tileIdx, hordeUnits }
-    );
-  };
+  const startBattle = prepareFight(
+    board,
+    updateGameState,
+    { kind: 'raid', tile: tileIdx, units: hordeUnits },
+    onContinue
+  );
 
   // No decision here either -- a rogue raid always has to be fought.
   if (player.isComputer || isHeadlessRun()) {

@@ -5,10 +5,9 @@ import { say, sayLocal } from '../../utils/say';
 import { GameState } from '../../game/GameState';
 import { sellTile, sellRefund } from '../../actions/sellTile';
 import { claimTile } from '../../actions/claimTile';
-import { canLoot, lootTile } from '../../actions/lootTile';
+import { canLoot } from '../../actions/lootTile';
 import { razeJailedTile } from '../../actions/razeJailedTile';
-import { provokeZombiesByLoot } from '../../actions/zombieAmbushEncounter';
-import { showDice, startDiceRoll } from '../../utils/diceStore';
+import { promptReward } from '../../actions/rewardRoll';
 import { yieldTile, yieldRefund, takeTileBack, takeBackCost } from '../../actions/yieldTile';
 import { gameEvent } from '../../utils/events';
 import { isBanzaiAttack } from '../../game/army';
@@ -345,14 +344,7 @@ export const TileCard: React.FC<TileCardProps> = ({
     if (demoMode) return;
     if (!gameState || !updateGameState || !activePlayer) return;
 
-    showDice((roll: number) => {
-      lootTile(gameState, activePlayer, tile, roll);
-      updateGameState(gameState);
-      // Looting is the tile's last action this turn: close the card, as Pass does.
-      gameEvent('displayTile', {});
-      provokeZombiesByLoot(gameState, updateGameState);
-    });
-    startDiceRoll();
+    promptReward(gameState, updateGameState, 'loot');
   };
 
   const displayUpgradeMarker = ((tile.isOwnable &&

@@ -54,7 +54,7 @@ export const CurrentTile: React.FC<CurrentTileProps> = ({ gameState, updateGameS
     currentTile.isOwnable &&
     !currentTile.isOwned() &&
     !gameState.activePlayer.hasClaimedThisTurn &&
-    gameState.turnPhase === 'after-move';
+    gameState.turn.kind === 'ready';
 
   // Looting is a separate once-per-turn action from claiming (its own
   // hasLootedThisTurn flag, checked inside TileCard alongside whether the
@@ -65,7 +65,7 @@ export const CurrentTile: React.FC<CurrentTileProps> = ({ gameState, updateGameS
     currentTile.isOwnable &&
     !currentTile.isOwned() &&
     !currentTile.isOnFire(gameState.round) &&
-    gameState.turnPhase === 'after-move';
+    gameState.turn.kind === 'ready';
 
   // label: `Buy for ${currentTile.prices['1']?.gold ?? 0}🟡 ${currentTile.prices['1']?.units ?? 0}🧍`,
   //   onClick: () => buyTile(board, updateGameState),

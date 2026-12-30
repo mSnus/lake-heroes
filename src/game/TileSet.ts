@@ -1,5 +1,6 @@
 import { Tile, TileJSON } from './Tile';
 import { PlayerParams } from './Player';
+import type { TurnState } from './turn';
 import { TurnPhase } from './GameState';
 import { generateMap, BoardMap, MAP_COLS, TWO_PLAYER_MAP_COLS } from './mapgen/generateMap';
 import { placeTiles } from './mapgen/placeTiles';
@@ -17,6 +18,11 @@ export interface SavedGameState {
   circles?: number;
   gameStarted?: boolean;
   turnPhase?: TurnPhase;
+  turn?: TurnState;
+  turnVersion?: number;
+  turnStarted?: boolean;
+  skippingTurn?: boolean;
+  harvest?: boolean;
   gameMessage?: string;
   gameOver?: boolean;
 }

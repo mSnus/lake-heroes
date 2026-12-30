@@ -9,8 +9,8 @@ import { resolvePlayerBattle } from '../../actions/battles/resolvePlayerBattle';
 import { resolveAmbush, AmbushOutcome } from '../../actions/battles/resolveAmbush';
 import { resolveRuinsBattle } from '../../actions/battles/resolveRuinsBattle';
 import { showTileClaimScreen } from '../../actions/showTileClaimScreen';
-import { setEndTurn } from '../../utils/endTurnStore';
-import { showScreen, clearScreen, ScreenConfig } from '../../utils/screenStore';
+import { markReady } from '../../game/turn';
+import { showScreen, clearScreen } from '../../utils/screenStore';
 import { isHeadlessRun } from '../../utils/headlessStore';
 import { getOverrides } from '../../utils/overridesStore';
 import { getSettings } from '../../utils/settingsStore';
@@ -34,6 +34,19 @@ export function dispatchBattleResolution(
   defKilled: ArmyLoss
 ): BattleResolution {
   const resolution = resolveBattle(props, setup, battleOutcome, atkKilled, defKilled);
+  // The outcome is committed before the result animation. A save taken
+  // here must resume the continuation, never reapply casualties or rewards.
+  const board = props.gameState;
+  if (board.turn.kind === 'pending' && board.turn.action.kind === 'fight') {
+    const captured =
+      setup.isTile && battleOutcome === 'attacker' && setup.tile?.owner === props.attacker.id;
+    board.advance(
+      captured
+        ? { kind: 'pending', action: { kind: 'garrison' }, then: { kind: 'ready' } }
+        : board.turn.then
+    );
+  }
+
   // The fight settled the tile itself, so its card closes. After any other win the tile may still be claimed.
   if (resolution.victoryBg && setup.isTile) gameEvent('displayTile', {});
 
@@ -48,7 +61,22 @@ function resolveBattle(
   defKilled: ArmyLoss
 ): BattleResolution {
   const { attacker, gameState } = props;
-  const { isDragon, isCaravan, isPlayerBattle, isAmbush, isRuins, isRogue, isZombieAmbush, defender, tile, caravanPrize, caravanDefenceRiders, defence, battlefieldUnits, ambushAttackerUnits } = setup;
+  const {
+    isDragon,
+    isCaravan,
+    isPlayerBattle,
+    isAmbush,
+    isRuins,
+    isRogue,
+    isZombieAmbush,
+    defender,
+    tile,
+    caravanPrize,
+    caravanDefenceRiders,
+    defence,
+    battlefieldUnits,
+    ambushAttackerUnits,
+  } = setup;
 
   if (isDragon) return resolveDragonBattle(gameState, attacker, atkKilled, battleOutcome);
   if (isCaravan)
@@ -65,7 +93,15 @@ function resolveBattle(
       battleOutcome
     );
   if (isPlayerBattle)
-    return resolvePlayerBattle(gameState, attacker, defender!, battlefieldUnits!, atkKilled, defKilled, battleOutcome);
+    return resolvePlayerBattle(
+      gameState,
+      attacker,
+      defender!,
+      battlefieldUnits!,
+      atkKilled,
+      defKilled,
+      battleOutcome
+    );
   if (isAmbush && isRuins) {
     // In ambush shape: attacker(grid)=monsters, defender(grid)=real player.
     return resolveRuinsBattle(gameState, attacker, defKilled, battleOutcome);
@@ -76,7 +112,14 @@ function resolveBattle(
     // BattleOutcome 'defender' means the player wins the ambush.
     const ambushOutcome: AmbushOutcome =
       battleOutcome === 'defender' ? 'win' : battleOutcome === 'attacker' ? 'defeat' : 'tie';
-    const res = resolveAmbush(gameState, attacker, ambushAttackerUnits!, defKilled, lossTotal(atkKilled), ambushOutcome);
+    const res = resolveAmbush(
+      gameState,
+      attacker,
+      ambushAttackerUnits!,
+      defKilled,
+      lossTotal(atkKilled),
+      ambushOutcome
+    );
     // "Defeating the zombies" -- a won ambush specifically against an
     // abandoned tile's zombie guard, not an ordinary bandit ambush.
     if (isZombieAmbush && ambushOutcome === 'win') {
@@ -101,7 +144,15 @@ function resolveBattle(
   // attacker is the synthetic horde Player (see rogueAttackEncounter) -- no
   // real consequences land on it, so only the defender's own losses matter.
   if (isRogue) return resolveRogueAttack(gameState, defender!, tile!, defKilled, battleOutcome);
-  return resolveTileBattle(gameState, attacker, defender, tile!, atkKilled, defKilled, battleOutcome);
+  return resolveTileBattle(
+    gameState,
+    attacker,
+    defender,
+    tile!,
+    atkKilled,
+    defKilled,
+    battleOutcome
+  );
 }
 
 /**
@@ -109,19 +160,22 @@ function resolveBattle(
  * player (or bot) moves on -- extracted so the headless path (below) can
  * replicate it exactly instead of a second, divergence-prone copy.
  */
-export function handleBattleClose(props: BattleScreenProps, setup: BattleSetup, outcome: BattleOutcome | null): void {
+export function handleBattleClose(
+  props: BattleScreenProps,
+  setup: BattleSetup,
+  outcome: BattleOutcome | null
+): void {
   const { attacker, gameState, updateGameState } = props;
   const { isCaravan, isPlayerBattle, isAmbush, isRogue, isDragon, isTile, tile } = setup;
 
   if (isCaravan || isPlayerBattle || isAmbush || isRogue) {
     (props as { onClose: () => void }).onClose();
   } else if (isDragon) {
-    if (outcome !== 'attacker') setEndTurn();
+    if (outcome !== 'attacker') markReady(gameState, updateGameState);
   } else {
-    setEndTurn();
     if (isTile && tile && outcome === 'attacker' && tile.owner === attacker.id) {
       showTileClaimScreen({ tile, player: attacker, gameState, updateGameState });
-    }
+    } else markReady(gameState, updateGameState);
   }
 }
 
@@ -142,24 +196,7 @@ export function handleBattleClose(props: BattleScreenProps, setup: BattleSetup, 
  * have replaced it -- clearScreen() is a no-op during isHeadlessRun(), so
  * this is safe to call unconditionally here.
  */
-export function showBattleScreen(
-  props: BattleScreenProps,
-  // Reload-restore identifiers (SavedScreen) -- irrelevant headlessly, since
-  // nothing ever gets persisted there (screenStore's writes no-op too).
-  screenExtras?: Pick<
-    ScreenConfig,
-    | 'screenType'
-    | 'tileIndex'
-    | 'defenderId'
-    | 'battlefieldUnits'
-    | 'ambushAttackerUnits'
-    | 'ambushAttackerRiders'
-    | 'hordeUnits'
-    | 'caravanDefence'
-    | 'caravanDefenceRiders'
-    | 'caravanPrize'
-  >
-): void {
+export function showBattleScreen(props: BattleScreenProps, screenType: string): void {
   const { doNotDisplayBattles, onlyAiBattles } = getSettings();
   // onlyAiBattles narrows doNotDisplayBattles to battles with no human on
   // either side -- one a human attacks or is attacked in still shows,
@@ -167,7 +204,8 @@ export function showBattleScreen(
   const defender = 'defender' in props ? props.defender : undefined;
   const involvesHuman = !props.attacker.isComputer || (!!defender && !defender.isComputer);
   // The Dragon fight can end the game, so it always shows.
-  const skipDisplay = props.mode !== 'dragon' && doNotDisplayBattles && (!onlyAiBattles || !involvesHuman);
+  const skipDisplay =
+    props.mode !== 'dragon' && doNotDisplayBattles && (!onlyAiBattles || !involvesHuman);
 
   if (isHeadlessRun() || getOverrides().headlessCombats || skipDisplay) {
     clearScreen();
@@ -181,5 +219,5 @@ export function showBattleScreen(
     return;
   }
 
-  showScreen({ ...screenExtras, content: React.createElement(BattleScreen, props) });
+  showScreen({ screenType, content: React.createElement(BattleScreen, props) });
 }

@@ -1,6 +1,7 @@
 import { GameState } from '../game/GameState';
 import { showScreenWithFog, clearScreen } from '../utils/screenStore';
-import { showBattleScreen } from '../game/battleGrid/battleResolution';
+import { afterEncounter, prepareFight } from './fight';
+import { Battle, UpdateBoard, waitFor } from '../game/turn';
 import { getPlayerImageSrc } from '../game/PlayerOptions';
 import { formatArmy } from '../utils/formatArmy';
 import { isHeadlessRun } from '../utils/headlessStore';
@@ -83,26 +84,23 @@ export function startCaravanEncounter(
     if (force === 'horses' && prize.horses <= 0) prize.horses = forced.horses || 1;
   }
 
-  const startBattle = () => {
-    showBattleScreen(
-      {
-        mode: 'caravan',
-        attacker: player,
-        gameState: board,
-        updateGameState,
-        caravanDefence: defendingUnits,
-        caravanDefenceRiders: defendingRiders,
-        caravanPrize: prize,
-        onClose: onContinue,
-      },
-      {
-        screenType: 'caravan-battle',
-        caravanDefence: defendingUnits,
-        caravanDefenceRiders: defendingRiders,
-        caravanPrize: prize,
-      }
-    );
-  };
+  return offerCaravan(board, updateGameState, onContinue, {
+    kind: 'caravan',
+    guards: defendingUnits,
+    riders: defendingRiders,
+    prize,
+  });
+}
+
+export function offerCaravan(
+  board: GameState,
+  updateGameState: UpdateBoard,
+  onContinue: () => void,
+  caravan: Extract<Battle, { kind: 'caravan' }>
+): boolean {
+  const player = board.activePlayer;
+  const { guards: defendingUnits, prize } = caravan;
+  const startBattle = () => prepareFight(board, updateGameState, caravan, onContinue)();
 
   if (player.isComputer || isHeadlessRun()) {
     if (shouldAttackCaravan(player, defendingUnits)) {
@@ -116,6 +114,7 @@ export function startCaravanEncounter(
     return true;
   }
 
+  waitFor(board, updateGameState, { kind: 'intercept', caravan }, afterEncounter(board));
   const caravanDesc = describeCaravanCargo(prize);
 
   showScreenWithFog({
@@ -125,9 +124,6 @@ export function startCaravanEncounter(
     // The caravan art is busy enough without SpriteCircleIcon's gilded ring
     // on top of the sprite.
     spriteNoRing: true,
-    caravanDefence: defendingUnits,
-    caravanDefenceRiders: defendingRiders,
-    caravanPrize: prize,
     fade: true,
     htmlMessage: t('caravanEncounter.message', {
       playerSpan: playerSpanHtml(player.name, player.color),

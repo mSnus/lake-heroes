@@ -7,7 +7,6 @@ import { DecoratedButton } from '../ui/DecoratedButton';
 import { PlayerLabel } from '../snippets/PlayerLabel';
 import { Gold } from '../snippets/Gold';
 import { SpriteCircleIcon } from '../snippets/SpriteCircleIcon';
-import { gameEvent } from '../../utils/events';
 import { formatArmy } from '../../utils/formatArmy';
 import { useT } from '../../i18n';
 
@@ -21,12 +20,7 @@ export const ScreenRenderer: React.FC<ScreenRendererProps> = ({ gameState }) => 
   const config = useScreen();
   if (!config) return null;
 
-  // King's Castle, the Tavern's recruiting screen, and the guards/fee
-  // encounter are pure bookkeeping for a bot — it drives them headlessly
-  // (KingsCastleModal/TavernModal's self-driving effect / BotController), so
-  // hide just these rather than flashing them at a human who has nothing to
-  // do this turn. Other screens stay visible.
-  const isSelfDrivingModal = config.screenType === 'kings-castle' || config.screenType === 'tavern-result' || config.screenType === 'stables-result';
+  const isSelfDrivingModal = config.screenType === 'tavern-result';
   const isGuardsFee = !!config.encounter && config.encounter.canFight !== undefined;
 
   const hideForBot = gameState.activePlayer.isComputer && (isSelfDrivingModal || isGuardsFee);
@@ -47,13 +41,6 @@ export const ScreenRenderer: React.FC<ScreenRendererProps> = ({ gameState }) => 
   const guardedByNode = config.encounter?.tile && (
     <> {t('screenRenderer.andIsGuarded', { amount: config.encounter.tile.defence })}</>
   );
-
-  function handleButtonClick(onClick: () => void, action?: string) {
-    if (action === 'end-turn') gameEvent('setPhase', 'before-move');
-    try {
-      onClick();
-    } catch {}
-  }
 
   const screenClass = isGuardsFee ? 'guards-fee-screen' : config.jokerEvent ? 'joker-event' : undefined;
 
@@ -145,7 +132,7 @@ export const ScreenRenderer: React.FC<ScreenRendererProps> = ({ gameState }) => 
             <DecoratedButton
               key={i}
               disabled={btn.disabled}
-              onClick={() => handleButtonClick(btn.onClick, btn.action)}
+              onClick={btn.onClick}
             >
               {btn.label}
             </DecoratedButton>

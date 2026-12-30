@@ -1,3 +1,5 @@
+import { canEnd } from '../game/turn';
+import { isHeadlessRun } from '../utils/headlessStore';
 import { GameState } from '../game/GameState';
 import { isLocallyDriven } from '../game/seats';
 import { recordTurnStat } from '../game/statistics';
@@ -10,7 +12,9 @@ import { finishTurnSummary } from '../game/turnSummary';
 import { logSummary } from '../utils/say';
 
 export function endTurn(board: GameState | null, updateGameState: (board: GameState) => void) {
-  if (!board) return;
+  if (!board || !canEnd(board.turn)) return;
+  const simulation = isHeadlessRun();
+  if (!simulation && !isLocallyDriven(board.activePlayer, board)) return;
 
   console.log('Action: end turn for', board.activePlayer.name);
   closeTopic();
@@ -20,12 +24,7 @@ export function endTurn(board: GameState | null, updateGameState: (board: GameSt
     if (summary) logSummary(summary);
   }
 
-  // Snapshot the outgoing player's stats -- but only if they actually took a
-  // real turn. board.skippingTurn still reflects the PREVIOUS call's outcome
-  // here (it's only cleared once a player falls through without skipping,
-  // below), so it correctly identifies a player whose "turn" was just a
-  // prison/skip tick with no real move -- recording that would duplicate the
-  // turn number of whoever played before them.
+  // Skip and harvest do not increment the move counter.
   if (!board.skippingTurn && !board.harvest) {
     recordTurnStat(board, board.activePlayer);
   }
@@ -36,7 +35,11 @@ export function endTurn(board: GameState | null, updateGameState: (board: GameSt
   // turn that just happened -- which online is the very thing the other players
   // are handed, and their only account of what we did.
 
-  board.turnStarted = false;
+  board.advance({ kind: 'handoff', fromHarvest: board.harvest });
+  if (simulation) {
+    beginTurn(board, updateGameState);
+    return;
+  }
 
   // Stop narrating before the state goes out, so a last line cannot race the
   // push. Anything unsent travels in the envelope's _log instead.

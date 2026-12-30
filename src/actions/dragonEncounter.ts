@@ -10,17 +10,11 @@ import {
 } from '../game/constants';
 import { isCursed, isBlessed } from '../utils/karma';
 import { currentYear, eventInForce } from '../game/yearCore';
-import {
-  showDragonSkyScreen,
-  showDragonAttackScreen,
-  showDragonChallengeScreen,
-} from '../utils/screenStore';
-import { fightDragon, DRAGON_UNITS_THRESHOLD } from './fightDragon';
+import { showDragonSkyScreen, showDragonAttackScreen } from '../utils/screenStore';
+import { offerDragonChallenge, DRAGON_UNITS_THRESHOLD } from './fightDragon';
 import { say, narrate } from '../utils/say';
 import { checkArtifactProtection } from '../game/artifacts';
 import { isHeadlessRun } from '../utils/headlessStore';
-import { shouldChallengeDragon } from '../ai/decisions';
-import { announce } from '../utils/announce';
 import { t } from '../i18n';
 import { escapeHtml, playerSpanHtml } from '../utils/html';
 import { noteTurnEvent } from '../game/turnSummary';
@@ -43,7 +37,10 @@ export function drawsDragon(board: GameState): boolean {
 
   if ((player.dragonEncounters ?? 0) >= MAX_ENCOUNTERS_PER_YEAR) return false;
   const awake = eventInForce(board, 'dragon') ? UPRISING_ENCOUNTER_MULT : 1;
-  return Math.random() < ENCOUNTER_CHANCE * awake * (isCursed(player) ? KARMA_CURSED_ENCOUNTER_MULTIPLIER : 1);
+  return (
+    Math.random() <
+    ENCOUNTER_CHANCE * awake * (isCursed(player) ? KARMA_CURSED_ENCOUNTER_MULTIPLIER : 1)
+  );
 }
 
 export function startDragonEncounter(
@@ -58,12 +55,11 @@ export function startDragonEncounter(
   // Cursed (negative-karma) players get the same +125% hostility bump every
   // other roaming-threat odds reuses, clamped since this one starts higher.
   const baseAttackChance = player.fame > FAME_THRESHOLD_ATTACK ? 1 / 2 : 1 / 3;
-  const ATTACK_CHANCE =
-    isCursed(player)
-      ? Math.min(1, baseAttackChance * KARMA_HOSTILE_ENCOUNTER_MULTIPLIER)
-      : isBlessed(player)
-        ? baseAttackChance * KARMA_BLESSED_HOSTILE_MULTIPLIER
-        : baseAttackChance;
+  const ATTACK_CHANCE = isCursed(player)
+    ? Math.min(1, baseAttackChance * KARMA_HOSTILE_ENCOUNTER_MULTIPLIER)
+    : isBlessed(player)
+      ? baseAttackChance * KARMA_BLESSED_HOSTILE_MULTIPLIER
+      : baseAttackChance;
 
   player.dragonEncounters = (player.dragonEncounters ?? 0) + 1;
   player.dragonEncounteredLastTurn = true;
@@ -103,24 +99,9 @@ export function startDragonEncounter(
     }
 
     handleWeakPlayerAttack(board, updateGameState, onContinue);
-  } else if (isHeadlessRun()) {
-    // Fight-or-flee is a real 2-way decision (showDragonChallengeScreen's
-    // 2 buttons aren't auto-resolvable) -- same call BotController makes.
-    updateGameState(board);
-    if (shouldChallengeDragon(player)) {
-      announce(player, 'botController.fightTheDragon');
-      fightDragon(board, updateGameState);
-    } else onContinue();
   } else {
     updateGameState(board);
-    showDragonChallengeScreen(
-      t('dragonEncounter.descends', {
-        playerSpan: playerSpanHtml(player.name, player.color),
-      }),
-      () => fightDragon(board, updateGameState),
-      onContinue,
-      t('dragonEncounter.flee')
-    );
+    offerDragonChallenge(board, updateGameState, true, onContinue);
   }
 
   return true;
@@ -136,10 +117,7 @@ function underDragonMercy(board: GameState, player: Player): boolean {
   const strongest = Math.max(...scores);
   if (weakest <= 0) return false;
 
-  return (
-    playerScore(board, player) === weakest &&
-    strongest >= weakest * DRAGON_MERCY_SCORE_RATIO
-  );
+  return playerScore(board, player) === weakest && strongest >= weakest * DRAGON_MERCY_SCORE_RATIO;
 }
 
 function dragonSkyWithSay(board: GameState, onContinue: () => void) {

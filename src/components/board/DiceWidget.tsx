@@ -1,8 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import ReactDice, { ReactDiceRef } from 'react-dice-complete';
 import '../../styles/dice.css';
-import { closeModal, consumeForcedRoll } from '../../utils/diceStore';
-import { rollDice } from '../../game/Dice';
+import { closeModal, DiceResult } from '../../utils/diceStore';
 import { eventFace, MovePlan } from '../../actions/movePlan';
 import { EventDie } from './EventDie';
 
@@ -25,31 +24,22 @@ const DICE_PROPS = {
 
 interface Props {
   onRoll: (roll: number, plan?: MovePlan) => void;
-  rolling: boolean;
-  /** Set for a movement roll: draws the whole move, whose event the second die shows. */
-  planRoll?: (roll: number) => MovePlan | undefined;
+  result: DiceResult;
 }
 
-export const DiceWidget: React.FC<Props> = ({ onRoll, rolling, planRoll }) => {
+export const DiceWidget: React.FC<Props> = ({ onRoll, result }) => {
   const diceRef = useRef<ReactDiceRef>(null);
-  const [plan, setPlan] = useState<MovePlan>();
+  const { plan, roll } = result;
 
   useEffect(() => {
-    if (!rolling) return;
-    const rolled = consumeForcedRoll() ?? rollDice();
-    const planned = planRoll?.(rolled);
-    const roll = planned?.roll ?? rolled;
-    setPlan(planned);
     diceRef.current?.rollAll([roll]);
-    const hold = planned && eventFace(planned) !== 'nothing' ? EVENT_HOLD_MS : HOLD_MS;
+    const hold = plan && eventFace(plan) !== 'nothing' ? EVENT_HOLD_MS : HOLD_MS;
     const timer = setTimeout(() => {
       closeModal();
-      onRoll(roll, planned);
+      onRoll(roll, plan);
     }, ROLL_TIME_MS + hold);
     return () => clearTimeout(timer);
-  }, [rolling]);
-
-  if (!rolling) return null;
+  }, [plan, roll, onRoll]);
 
   return (
     <div className="dice-container">

@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import './styles/App.css';
 import './styles/GameMenu.css';
 
 import { Player } from './game/Player';
 import { CHARACTER_EMOJI } from './ai/characters';
-import { GameState, TurnPhase } from './game/GameState';
+import { GameState } from './game/GameState';
 import { Tile, TileJSON } from './game/Tile';
 import { BoardCanvas } from './components/board/BoardCanvas';
 import { PlayerLabel } from './components/snippets/PlayerLabel';
@@ -12,13 +12,13 @@ import { CurrentPlayerCard } from './components/board/CurrentPlayerCard';
 import { loadFromStorage, saveToStorage, removeFromStorage } from './utils/storage';
 import { halt, isHalted, resumeAfterHalt } from './utils/haltStore';
 import { resetFogTransition } from './utils/transitionStore';
-import { say, sayLocal, discardTopic } from './utils/say';
+import { sayLocal, discardTopic } from './utils/say';
 import { OwnedTiles } from './components/dashboard/OwnedTiles';
 import tilesData from './settings/tiles.json';
 import { buildBoardFromTemplates, SavedGameState } from './game/TileSet';
 import { rehydrateGameState } from './game/rehydrate';
-import { isLocalTurn, isLocalHuman } from './game/seats';
-import { resumeHarvestTurn, YEAR_ANNOUNCED_KEY } from './actions/harvest';
+import { isLocallyDriven, isLocalHuman } from './game/seats';
+import { YEAR_ANNOUNCED_KEY } from './actions/harvest';
 import { clearOnlineSession } from './online/onlineStore';
 import { useLiveFeed, resetLiveFeed } from './online/liveFeedStore';
 import { resetRemoteMove } from './online/remoteMoveStore';
@@ -26,7 +26,6 @@ import { hostGame, joinGame } from './online/session';
 import { useOnlineSync } from './online/useOnlineSync';
 import ShareCodesScreen from './components/menu/ShareCodesScreen';
 import TurnWaitShield from './components/board/TurnWaitShield';
-import { isMobileLayout } from './components/board/common';
 import { CurrentTile } from './components/board/CurrentTile';
 import { TurnAnnouncement } from './components/board/TurnAnnouncement';
 import { AutoEndTurnNotice } from './components/board/AutoEndTurnNotice';
@@ -37,40 +36,20 @@ import { LogDrawer } from './components/board/LogDrawer';
 import { PlayerSetup, setupFromPlayers } from './utils/playerSetup';
 import { LogMessage, mergeLogEntry } from './utils/logMessage';
 import { turnPlayerId } from './game/turnSummary';
-import { gameEvent } from './utils/events';
-import { afterMoveLogic } from './actions/afterMoveLogic';
 import { ModalRenderer } from './components/screens/ModalRenderer';
 import { BotController } from './components/BotController';
-import { showDice } from './utils/diceStore';
+import { showDice, closeMovementDice } from './utils/diceStore';
 import { requestShakeToRollPermission } from './utils/useShakeToRoll';
 import { resolveAppVersion } from './utils/useAppVersion';
-import {
-  useScreen,
-  showScreen,
-  clearScreen,
-  showPrisonScreen,
-  showTreasureScreen,
-  showTavernScreen,
-  showSphynxScreen,
-  showJokerScreen,
-  showDragonSkyScreen,
-  showDragonAttackScreen,
-  showDragonChallengeScreen,
-  SavedScreen,
-} from './utils/screenStore';
-import { handleSphynx } from './actions/sphynx';
-import { handleTavern } from './actions/tavern';
-import { handleTreasureBox } from './actions/treasureBox';
-import { fightDragon } from './actions/fightDragon';
+import { useScreen, showScreen, clearScreen } from './utils/screenStore';
+import { resumeTurn } from './actions/resumeTurn';
+import type { LegacyScreen } from './game/legacyTurn';
 import { t } from './i18n';
-import { BattleScreen } from './components/screens/BattleScreen';
 import NewGameModal, { LAST_SETUP_KEY } from './components/screens/NewGameModal';
 import { rollAndMove } from './actions/rollAndMove';
 import { planMove, MovePlan } from './actions/movePlan';
 import { DRAGON_GOLD } from './game/constants';
-import { getOverrides } from './utils/overridesStore';
 import { getSettings } from './utils/settingsStore';
-import { resetEndTurn, setEndTurn } from './utils/endTurnStore';
 import { ActionBar } from './components/dashboard/ActionBar';
 import { ShieldColumn } from './components/ui/ShieldColumn';
 import VersionMismatchBanner from './components/board/VersionMismatchBanner';
@@ -81,7 +60,6 @@ import StatsScreen from './components/menu/StatsScreen';
 import { tJsx } from './i18n/tJsx';
 import { totalWealth } from './game/wealth';
 import { currentYear } from './game/yearCore';
-import { escapeHtml } from './utils/html';
 import { GameAudio } from './components/GameAudio';
 
 /** Most recent game-log entries kept (and persisted). A full game produces
@@ -121,50 +99,41 @@ function App() {
 
   const updateGameState = useCallback((gs: GameState | null): void => {
     if (!gs) return;
-    const newGameState = Object.assign(new GameState(gs.tiles || [], gs.players || []), {
-      ...gs,
-    }) as GameState;
-    setGameState(newGameState);
+    // No constructor side effects (including a player shuffle) on a UI refresh.
+    const snapshot = Object.assign(Object.create(GameState.prototype), gs) as GameState;
+    gameStateRef.current = snapshot;
+    setGameState(snapshot);
   }, []);
 
-  const handleDiceRollAndMove = useCallback(
-    function (_roll: number, plan: MovePlan) {
-      resetEndTurn();
-      rollAndMove(gameStateRef.current, updateGameState, plan);
-    },
-    [updateGameState]
-  );
-
-  const showMoveDice = useCallback(
-    () =>
-      showDice(handleDiceRollAndMove, (roll) =>
-        gameStateRef.current ? planMove(gameStateRef.current, roll) : undefined
-      ),
-    [handleDiceRollAndMove]
-  );
-
-  // setPhase event listener and handler
-  const onSetPhase = useCallback((e: Event) => {
-    const current = gameStateRef.current;
-    if (!current) return;
-
-    const phase = (e as CustomEvent).detail as TurnPhase;
-
-    if (!['before-move', 'rolling', 'moving', 'after-move'].includes(phase)) return;
-
-    current.setPhase(phase);
-    setGameState(current);
-  }, []);
+  // The modal animates a committed plan. Persist it as soon as the die is
+  // thrown so reloading during the animation cannot reroll the move.
+  const drivesTurn = !!gameState && isLocallyDriven(gameState.activePlayer, gameState);
+  const phase = gameState?.turn.kind;
   useEffect(() => {
-    window.addEventListener('setPhase', onSetPhase as EventListener);
-    return () => window.removeEventListener('setPhase', onSetPhase as EventListener);
-  }, [onSetPhase]);
+    if (phase === 'rolling' && drivesTurn) return;
+    if (phase !== 'roll' || !drivesTurn || screen) {
+      closeMovementDice();
+      return;
+    }
 
-  // showDice event: fired by endTurn/dragon to open the dice modal with the correct handler
-  useEffect(() => {
-    window.addEventListener('showDice', showMoveDice);
-    return () => window.removeEventListener('showDice', showMoveDice);
-  }, [showMoveDice]);
+    showDice(
+      (_roll: number, plan?: MovePlan) => {
+        const board = gameStateRef.current;
+        if (board?.turn.kind === 'rolling' && board.turn.plan === plan)
+          void rollAndMove(board, updateGameState, plan);
+      },
+      {
+        planRoll: (roll) => {
+          const board = gameStateRef.current;
+          if (!board || board.turn.kind !== 'roll') return;
+          const plan = planMove(board, roll);
+          board.advance({ kind: 'rolling', plan });
+          updateGameState(board);
+          return plan;
+        },
+      }
+    );
+  }, [phase, drivesTurn, screen, updateGameState]);
 
   useEffect(() => {
     const handleLogMessage = (e: Event) => {
@@ -191,7 +160,7 @@ function App() {
     };
   }, []);
 
-  // Persisted alongside game-state/game-screen so the history survives a
+  // Persisted alongside game-state so the history survives a
   // reload; cleared by New Game together with them.
   useEffect(() => {
     if (isHalted()) return;
@@ -275,9 +244,8 @@ function App() {
           }
 
           resumeAfterHalt();
-          setGameState(board);
-          gameEvent('setPhase', board.turnPhase);
-          if (isLocalTurn(board)) startLocalTurn(board);
+          updateGameState(board);
+          resumeTurn(board, updateGameState);
         });
         return;
       }
@@ -289,332 +257,17 @@ function App() {
             sayLocal(`Dragon's Bounty v.${version}: restoring saved game`, 'info')
           );
 
-          const restored = rehydrateGameState(saved as SavedGameState);
-
-          setGameState(restored);
-
-          // Mid-Harvest: the screen is rebuilt from state, not saved.
-          if (restored.harvest) {
-            resumeHarvestTurn(restored, updateGameState);
-            gameEvent('setPhase', restored.turnPhase);
-            return;
-          }
-
-          const savedScreen = loadFromStorage<SavedScreen | null>('game-screen', null);
-          if (savedScreen) {
-            switch (savedScreen.type) {
-              case 'prison':
-                showPrisonScreen(savedScreen.message ?? '');
-                break;
-              case 'joker':
-                showJokerScreen(
-                  savedScreen.jokerEvent,
-                  savedScreen.message ?? savedScreen.htmlMessage ?? '',
-                  savedScreen.title
-                );
-                break;
-              case 'dragon':
-                showDragonChallengeScreen(
-                  savedScreen.htmlMessage ?? savedScreen.message ?? '',
-                  () => fightDragon(restored, updateGameState),
-                  () => gameEvent('showDice', null)
-                );
-                break;
-              case 'caravan':
-                showScreen({
-                  screenType: 'caravan',
-                  background: 'assets/screens/caravan.jpg',
-                  caravanDefence: savedScreen.caravanDefence,
-                  caravanDefenceRiders: savedScreen.caravanDefenceRiders,
-                  caravanPrize: savedScreen.caravanPrize,
-                  message: savedScreen.message,
-                  buttons: [
-                    {
-                      label: '⚔️ Attack!',
-                      onClick: () =>
-                        showScreen({
-                          screenType: 'caravan-battle',
-                          caravanDefence: savedScreen.caravanDefence,
-                  caravanDefenceRiders: savedScreen.caravanDefenceRiders,
-                          caravanPrize: savedScreen.caravanPrize,
-                          content: (
-                            <BattleScreen
-                              mode="caravan"
-                              attacker={restored.activePlayer}
-                              gameState={restored}
-                              updateGameState={updateGameState}
-                              caravanDefence={savedScreen.caravanDefence!}
-                              caravanDefenceRiders={savedScreen.caravanDefenceRiders}
-                              caravanPrize={savedScreen.caravanPrize!}
-                              onClose={() => gameEvent('showDice', null)}
-                            />
-                          ),
-                        }),
-                    },
-                    {
-                      label: '🕊️ Let it pass',
-                      onClick: () => {
-                        clearScreen();
-                        gameEvent('showDice', null);
-                      },
-                    },
-                  ],
-                });
-                break;
-              case 'caravan-battle':
-                showScreen({
-                  screenType: 'caravan-battle',
-                  caravanDefence: savedScreen.caravanDefence,
-                  caravanDefenceRiders: savedScreen.caravanDefenceRiders,
-                  caravanPrize: savedScreen.caravanPrize,
-                  content: (
-                    <BattleScreen
-                      mode="caravan"
-                      attacker={restored.activePlayer}
-                      gameState={restored}
-                      updateGameState={updateGameState}
-                      caravanDefence={savedScreen.caravanDefence!}
-                              caravanDefenceRiders={savedScreen.caravanDefenceRiders}
-                      caravanPrize={savedScreen.caravanPrize!}
-                      onClose={() => gameEvent('showDice', null)}
-                    />
-                  ),
-                });
-                break;
-              case 'portal':
-                showScreen({
-                  screenType: 'portal',
-                  background: 'assets/screens/portal.jpg',
-                  spriteImage: restored.activeTile.spriteImage,
-                  message: savedScreen.message,
-                  buttons: [
-                    {
-                      label: 'Continue',
-                      onClick: () => {
-                        clearScreen();
-                        afterMoveLogic(restored, updateGameState);
-                      },
-                    },
-                  ],
-                });
-                break;
-              case 'dragon-sky':
-                showDragonSkyScreen(
-                  () => gameEvent('showDice', null),
-                  restored.activePlayer.name,
-                  restored.activePlayer.color
-                );
-                break;
-              case 'dragon-attack':
-                showDragonAttackScreen(savedScreen.htmlMessage ?? escapeHtml(savedScreen.message ?? ''), () =>
-                  gameEvent('showDice', null)
-                );
-                break;
-              case 'dragon-battle':
-                showScreen({
-                  screenType: 'dragon-battle',
-                  content: (
-                    <BattleScreen
-                      mode="dragon"
-                      attacker={restored.activePlayer}
-                      gameState={restored}
-                      updateGameState={updateGameState}
-                    />
-                  ),
-                });
-                break;
-              case 'tile-battle': {
-                // No extra identifiers needed -- the tile being fought over
-                // is always whichever one the active player is standing on,
-                // already implied by their (persisted) position.
-                const tile = restored.activeTile;
-                const defender = tile.owner
-                  ? restored.players.find((p) => p.id === tile.owner)
-                  : undefined;
-                showScreen({
-                  screenType: 'tile-battle',
-                  content: (
-                    <BattleScreen
-                      attacker={restored.activePlayer}
-                      defender={defender}
-                      tile={tile}
-                      gameState={restored}
-                      updateGameState={updateGameState}
-                    />
-                  ),
-                });
-                break;
-              }
-
-              case 'player-battle': {
-                const opponent = restored.players.find((p) => p.id === savedScreen.defenderId);
-                if (opponent) {
-                  showScreen({
-                    screenType: 'player-battle',
-                    defenderId: opponent.id,
-                    battlefieldUnits: savedScreen.battlefieldUnits,
-                    content: (
-                      <BattleScreen
-                        mode="player"
-                        attacker={restored.activePlayer}
-                        defender={opponent}
-                        battlefieldUnits={savedScreen.battlefieldUnits ?? 0}
-                        gameState={restored}
-                        updateGameState={updateGameState}
-                        onClose={() => gameEvent('showDice', null)}
-                      />
-                    ),
-                  });
-                }
-
-                break;
-              }
-
-              case 'ambush-battle':
-                showScreen({
-                  screenType: 'ambush-battle',
-                  ambushAttackerUnits: savedScreen.ambushAttackerUnits,
-                  ambushAttackerRiders: savedScreen.ambushAttackerRiders,
-                  content: (
-                    <BattleScreen
-                      mode="ambush"
-                      attacker={restored.activePlayer}
-                      ambushAttackerUnits={savedScreen.ambushAttackerUnits ?? 1}
-                      ambushAttackerRiders={savedScreen.ambushAttackerRiders}
-                      gameState={restored}
-                      updateGameState={updateGameState}
-                      onClose={() => gameEvent('showDice', null)}
-                    />
-                  ),
-                });
-                break;
-              case 'rogue-attack': {
-                const tile = restored.tiles[savedScreen.tileIndex ?? -1];
-                const defender = tile
-                  ? restored.players.find((p) => p.id === tile.owner)
-                  : undefined;
-                if (tile && defender) {
-                  const horde = new Player({
-                    name: t('rogueAttack.horde'),
-                    color: '#8b5a2b',
-                    gold: 0,
-                    units: savedScreen.hordeUnits ?? 1,
-                    position: -1,
-                    image: 'black',
-                    isComputer: true,
-                  });
-                  showScreen({
-                    screenType: 'rogue-attack',
-                    tileIndex: savedScreen.tileIndex,
-                    hordeUnits: savedScreen.hordeUnits,
-                    content: (
-                      <BattleScreen
-                        mode="rogue"
-                        attacker={horde}
-                        defender={defender}
-                        tile={tile}
-                        gameState={restored}
-                        updateGameState={updateGameState}
-                        onClose={() => gameEvent('showDice', null)}
-                      />
-                    ),
-                  });
-                }
-
-                break;
-              }
-
-              case 'sphynx':
-                showSphynxScreen((roll) => handleSphynx(restored, updateGameState, roll));
-                break;
-              case 'sphynx-result':
-                showScreen({
-                  screenType: 'sphynx-result',
-                  background: 'assets/screens/sphynx.jpg',
-                  fade: true,
-                  message: savedScreen.message,
-                  buttons: [
-                    {
-                      label: 'Continue',
-                      action: 'end-turn',
-                      onClick: () => {
-                        clearScreen();
-                        setEndTurn();
-                      },
-                    },
-                  ],
-                });
-                break;
-              case 'tavern':
-                showTavernScreen(savedScreen.title ?? '', (roll) =>
-                  handleTavern(restored, updateGameState, roll)
-                );
-                break;
-              case 'tavern-result':
-                showScreen({
-                  screenType: 'tavern-result',
-                  background: 'assets/screens/tavern.jpg',
-                  message: savedScreen.message,
-                  buttons: [
-                    {
-                      label: t('tavern.newFolksWelcome'),
-                      action: 'end-turn',
-                      onClick: () => {
-                        clearScreen();
-                        setEndTurn();
-                      },
-                    },
-                  ],
-                });
-                break;
-              case 'treasure':
-                showTreasureScreen(savedScreen.title ?? 'Treasures', (roll) =>
-                  handleTreasureBox(restored, updateGameState, roll)
-                );
-                break;
-              case 'treasure-result':
-                showScreen({
-                  screenType: 'treasure-result',
-                  background: 'assets/screens/treasure.jpg',
-                  message: savedScreen.message,
-                  fade: true,
-                  buttons: [
-                    {
-                      label: '🪎 My precious!',
-                      action: 'end-turn',
-                      onClick: () => {
-                        clearScreen();
-                        setEndTurn();
-                      },
-                    },
-                  ],
-                });
-                break;
-              default:
-                if (restored.skippingTurn) {
-                  setEndTurn();
-                } else if (restored.turnPhase === 'before-move') {
-                  showMoveDice();
-                } else {
-                  afterMoveLogic(restored, updateGameState);
-                }
-            }
-          } else if (restored.skippingTurn) {
-            setEndTurn();
-          } else if (restored.turnPhase === 'before-move') {
-            showMoveDice();
-          } else {
-            afterMoveLogic(restored, updateGameState);
-          }
-
-          gameEvent('setPhase', restored.turnPhase);
-
+          const restored = rehydrateGameState(
+            saved as SavedGameState,
+            loadFromStorage<LegacyScreen | null>('game-screen', null)
+          );
+          updateGameState(restored);
+          resumeTurn(restored, updateGameState);
           return;
         } catch (e) {
-          console.error('Failed to restore saved game, starting fresh:', e);
-          removeFromStorage('game-state');
-          removeFromStorage('game-log');
-          setGameLog([]);
+          console.error('Could not restore saved game', e);
+          setGameState(null);
+          sayLocal('Could not restore this save. Starting a new game will replace it.', 'warning');
         }
       }
 
@@ -632,43 +285,18 @@ function App() {
     if (isHalted()) return;
     saveToStorage('game-state', gameState);
     if (!gameState.harvest) removeFromStorage(YEAR_ANNOUNCED_KEY);
-    if (screen?.screenType && !screen?.doNotPersist) {
-      saveToStorage<SavedScreen>('game-screen', {
-        type: screen.screenType,
-        message: screen.message,
-        htmlMessage: screen.htmlMessage,
-        title: screen.title,
-        jokerEvent: screen.jokerEvent,
-        caravanDefence: screen.caravanDefence,
-        caravanDefenceRiders: screen.caravanDefenceRiders,
-        caravanPrize: screen.caravanPrize,
-        tileIndex: screen.tileIndex,
-        defenderId: screen.defenderId,
-        battlefieldUnits: screen.battlefieldUnits,
-        ambushAttackerUnits: screen.ambushAttackerUnits,
-        ambushAttackerRiders: screen.ambushAttackerRiders,
-        hordeUnits: screen.hordeUnits,
-      });
-    } else {
-      removeFromStorage('game-screen');
-    }
-  }, [gameState, screen]);
-
-  /** Open the dice — but only for a seat this browser plays. playerOrder is
-   * shuffled at creation, so hosting a game does not mean going first. */
-  const startLocalTurn = useCallback(
-    (board: GameState) => {
-      if (!isLocalTurn(board)) return;
-      showMoveDice();
-    },
-    [showMoveDice]
-  );
+    // Legacy metadata is discarded only after the combined write succeeded.
+    removeFromStorage('game-screen');
+  }, [gameState]);
 
   const handleStartGame = useCallback(
     (playersSetup: PlayerSetup[], online?: boolean) => {
       // The New Game screen prefills from this, however it's opened (the 🏆 button reloads the page).
       saveToStorage(LAST_SETUP_KEY, playersSetup);
-      const { tiles, map, links } = buildBoardFromTemplates(tilesData as TileJSON[], playersSetup.length);
+      const { tiles, map, links } = buildBoardFromTemplates(
+        tilesData as TileJSON[],
+        playersSetup.length
+      );
       // "Fog of war" setting: reveal every tile from the start instead of
       // the default, where each is hidden until a player lands on it.
       if (getSettings().disableFogOfWar) {
@@ -685,15 +313,19 @@ function App() {
       const initialGameState = Object.assign(new GameState(tiles, players), { map, links });
       // Fresh session -- let loops run again (New Game halts them first).
       resumeAfterHalt();
-      gameStart(initialGameState, updateGameState);
+      // Do not start a local roll or bot while the host seat is being assigned.
+      gameStart(initialGameState, () => {});
 
       // "Start Game" is a real user gesture, which iOS requires before it
       // will grant devicemotion access for shake-to-roll.
       requestShakeToRollPermission();
 
       clearScreen();
-      gameEvent('setPhase', initialGameState.turnPhase);
-      sayLocal(`${initialGameState.activePlayer.name}, start the game by rolling the dice!`, 'info');
+
+      sayLocal(
+        `${initialGameState.activePlayer.name}, start the game by rolling the dice!`,
+        'info'
+      );
 
       if (online) {
         // The creating client's board is canonical: both the tile layout and
@@ -703,18 +335,19 @@ function App() {
           if (codes) {
             showScreen({
               content: <ShareCodesScreen gameState={initialGameState} />,
-              doNotPersist: true,
             });
           }
 
-          startLocalTurn(initialGameState);
+          updateGameState(initialGameState);
+          resumeTurn(initialGameState, updateGameState);
         });
         return;
       }
 
-      showMoveDice();
+      updateGameState(initialGameState);
+      resumeTurn(initialGameState, updateGameState);
     },
-    [updateGameState, startLocalTurn, showMoveDice]
+    [updateGameState]
   );
 
   useOnlineSync({
@@ -722,9 +355,7 @@ function App() {
     setGameState,
     setGameLog,
     updateGameState,
-    startLocalTurn,
   });
-
 
   return (
     <div className="App">
@@ -744,7 +375,8 @@ function App() {
           // activePlayer: the Dragon's winner always IS whoever's turn it
           // was when they landed the killing blow, but a star's winner is
           // the tile owner who took the prisoner, not necessarily them.
-          const winner = gameState.players.find((p) => p.id === gameState.winner) ?? gameState.activePlayer;
+          const winner =
+            gameState.players.find((p) => p.id === gameState.winner) ?? gameState.activePlayer;
           const isDragonWin = (gameState.winCondition ?? 'dragon') === 'dragon';
           // The Dragon's hoard is part of the victory tally only when it's
           // actually the thing that was won -- a stars win never saw it.
@@ -781,7 +413,10 @@ function App() {
                   fontFamily: 'HeroesTextured',
                 }}
               >
-                {tJsx('victory.congrats', { title: honorific, player: <PlayerLabel player={winner} /> })}
+                {tJsx('victory.congrats', {
+                  title: honorific,
+                  player: <PlayerLabel player={winner} />,
+                })}
                 <br />
                 <br />
                 {tJsx('victory.summary', {
@@ -794,7 +429,13 @@ function App() {
                 {t('victory.again')}
               </div>
               <div
-                style={{ display: 'flex', columnGap: '1rem', rowGap: 0, flexWrap: 'wrap', justifyContent: 'center' }}
+                style={{
+                  display: 'flex',
+                  columnGap: '1rem',
+                  rowGap: 0,
+                  flexWrap: 'wrap',
+                  justifyContent: 'center',
+                }}
               >
                 {/* Each plank sits ~19px inside its button box; -11px a side leaves 1rem between stacked planks. */}
                 <DecoratedButton
@@ -806,9 +447,11 @@ function App() {
                 <DecoratedButton
                   style={{ margin: '-11px 0' }}
                   onClick={() => {
-                    const previousPlayers = gameState ? setupFromPlayers(gameState.players) : undefined;
+                    const previousPlayers = gameState
+                      ? setupFromPlayers(gameState.players)
+                      : undefined;
                     halt();
-      resetFogTransition();
+                    resetFogTransition();
                     removeFromStorage('game-state');
                     removeFromStorage('game-screen');
                     removeFromStorage('game-log');
@@ -820,7 +463,9 @@ function App() {
                     setGameState(null);
                     setGameLog([]);
                     showScreen({
-                      content: <NewGameModal onStart={handleStartGame} initialPlayers={previousPlayers} />,
+                      content: (
+                        <NewGameModal onStart={handleStartGame} initialPlayers={previousPlayers} />
+                      ),
                     });
                   }}
                 >
@@ -831,9 +476,7 @@ function App() {
           );
         })()}
 
-      {gameState && (
-        <BotController gameState={gameState} updateGameState={updateGameState} />
-      )}
+      {gameState && <BotController gameState={gameState} updateGameState={updateGameState} />}
 
       {gameState && (
         <div id="mainContainer">
@@ -841,10 +484,7 @@ function App() {
           <TurnAnnouncement gameState={gameState} />
           <AutoEndTurnNotice gameState={gameState} updateGameState={updateGameState} />
 
-          <ShieldColumn
-            gameState={gameState}
-            updateGameState={updateGameState}
-          />
+          <ShieldColumn gameState={gameState} updateGameState={updateGameState} />
 
           <ScreenRenderer gameState={gameState} updateGameState={updateGameState} />
 
@@ -852,7 +492,12 @@ function App() {
             {/* liveBanner mirrors whoever is on turn, so an observer sees
                 their banner change as it happens; it retires once the state
                 carrying it has been applied (online/liveFeedStore.ts). */}
-            {!screen && <GameMessage message={liveFeed.banner ?? gameState.gameMessage} players={gameState.players} />}
+            {!screen && (
+              <GameMessage
+                message={liveFeed.banner ?? gameState.gameMessage}
+                players={gameState.players}
+              />
+            )}
             <CurrentTile gameState={gameState} updateGameState={updateGameState} />
             <CurrentPlayerCard gameState={gameState} />
             <BoardCanvas board={gameState} updateGameState={updateGameState} />
@@ -861,7 +506,6 @@ function App() {
 
           <div className="side-pane">
             <ActionBar gameState={gameState} updateGameState={updateGameState} />
-
 
             <OwnedTiles gameState={gameState} updateGameState={updateGameState} />
           </div>

@@ -1,7 +1,7 @@
 import { GameState } from '../game/GameState';
 import { say, narrate } from '../utils/say';
 import { showScreen, clearScreen } from '../utils/screenStore';
-import { setEndTurn } from '../utils/endTurnStore';
+import { markReady } from '../game/turn';
 import { hasArtifact } from '../game/artifacts';
 import { recordStatEvent } from '../game/statistics';
 import { t } from '../i18n';
@@ -80,6 +80,7 @@ export function handleSphynx(
 
   say(message, roll === 6 ? 'success' : roll === 5 || pipeSaved ? 'info' : 'warning');
 
+  markReady(gameState, updateGameState);
   showScreen({
     screenType: 'sphynx-result',
     background: 'assets/screens/sphynx.jpg',
@@ -91,7 +92,7 @@ export function handleSphynx(
         action: 'end-turn',
         onClick: () => {
           clearScreen();
-          setEndTurn();
+          markReady(gameState, updateGameState);
         },
       },
     ],

@@ -1,11 +1,15 @@
 import { GameState } from '../game/GameState';
 import { showScreen } from '../utils/screenStore';
-import { showBattleScreen } from '../game/battleGrid/battleResolution';
+import { prepareFight } from './fight';
 import { isHeadlessRun } from '../utils/headlessStore';
-import { ZOMBIE_AMBUSH_CHANCE, ZOMBIE_AMBUSH_FORCE_RATIO, KARMA_CURSED_ENCOUNTER_MULTIPLIER } from '../game/constants';
+import {
+  ZOMBIE_AMBUSH_CHANCE,
+  ZOMBIE_AMBUSH_FORCE_RATIO,
+  KARMA_CURSED_ENCOUNTER_MULTIPLIER,
+} from '../game/constants';
 import { isCursed } from '../utils/karma';
 import { t } from '../i18n';
-import { setEndTurn } from '../utils/endTurnStore';
+import { markReady } from '../game/turn';
 import { playerSpanHtml } from '../utils/html';
 import { occupierEmoji } from '../game/kingdomEvents';
 
@@ -37,12 +41,12 @@ export function checkZombieAmbushEncounter(
   const chance = ZOMBIE_AMBUSH_CHANCE * (isCursed(player) ? KARMA_CURSED_ENCOUNTER_MULTIPLIER : 1);
   if (Math.random() >= chance) return false;
 
-  const startBattle = () => {
-    showBattleScreen(
-      { mode: 'ambush', attacker: player, ambushAttackerUnits: attackerUnits, isZombieAmbush: true, gameState: board, updateGameState, onClose: onContinue },
-      { screenType: 'zombie-ambush-battle', ambushAttackerUnits: attackerUnits }
-    );
-  };
+  const startBattle = prepareFight(
+    board,
+    updateGameState,
+    { kind: 'ambush', enemy: 'occupiers', units: attackerUnits, riders: 0 },
+    onContinue
+  );
 
   // No decision -- a zombie ambush always has to be fought.
   if (isHeadlessRun()) {
@@ -71,6 +75,9 @@ export function checkZombieAmbushEncounter(
 }
 
 /** Looting an abandoned tile stirs its zombies, at the same odds as landing on it. */
-export function provokeZombiesByLoot(board: GameState, updateGameState: (board: GameState) => void): void {
-  checkZombieAmbushEncounter(board, updateGameState, () => setEndTurn());
+export function provokeZombiesByLoot(
+  board: GameState,
+  updateGameState: (board: GameState) => void
+): void {
+  checkZombieAmbushEncounter(board, updateGameState, () => markReady(board, updateGameState));
 }

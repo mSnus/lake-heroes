@@ -1,11 +1,9 @@
 import { GameState } from '../game/GameState';
 import { endSmouldering } from '../game/tileOwnership';
-import { gameEvent } from '../utils/events';
 import { say } from '../utils/say';
-import { DRAGON_UNITS_THRESHOLD, offerDragonChallenge, fightDragon } from './fightDragon';
+import { DRAGON_UNITS_THRESHOLD, offerDragonChallenge } from './fightDragon';
 import { isHeadlessRun } from '../utils/headlessStore';
-import { shouldChallengeDragon, planGarrisonWithdrawal } from '../ai/decisions';
-import { setEndTurn } from '../utils/endTurnStore';
+import { planGarrisonWithdrawal } from '../ai/decisions';
 import { releasePrisonerOfWar } from './releasePrisonerOfWar';
 import { getPrisonProtectionArtifact } from '../game/artifacts';
 import { endYear, startNewYear, yearForRound } from '../game/year';
@@ -33,17 +31,18 @@ import { startTurnSummary } from '../game/turnSummary';
  * this half has to run on the incoming player's own machine, or their dragon
  * prompt and dice would open in the previous player's browser.
  *
- * Idempotent via board.turnStarted, so applying the same synced state twice
+ * Idempotent via the handoff state, so applying the same synced state twice
  * cannot collect the income twice.
  */
 export function beginTurn(board: GameState, updateGameState: (board: GameState) => void) {
-  if (board.turnStarted) return;
-  board.turnStarted = true;
+  if (board.turn.kind !== 'handoff') return;
+  let harvest = board.turn.fromHarvest;
+  board.advance({ kind: 'starting' });
   startTurnSummary(board);
 
   // From here until endTurn, this client's narration is streamed to the other
   // players (online/stream.ts decides whether it is actually ours to narrate).
-  openStream(board);
+  if (!isHeadlessRun()) openStream(board);
 
   if (board.stickyMessageOwner === board.activePlayer.id) board.stickyMessageOwner = null;
   setGameMessage(board, '');
@@ -66,12 +65,12 @@ export function beginTurn(board: GameState, updateGameState: (board: GameState) 
     // calendar ticks over -- ahead of the prison-skip check below, which is
     // what makes a turn spent in jail still pass the time. The year's last
     // day is followed by a Harvest round, which is not a day itself.
-    if (board.harvest) {
-      board.harvest = false;
+    if (harvest) {
+      harvest = false;
       board.round++;
       startNewYear(board);
     } else if (yearForRound(board.round + 1) > yearForRound(board.round)) {
-      board.harvest = true;
+      harvest = true;
       endYear(board);
     } else {
       board.round++;
@@ -80,7 +79,7 @@ export function beginTurn(board: GameState, updateGameState: (board: GameState) 
     console.debug(`Round ${board.round}`, board.players);
   }
 
-  if (board.harvest) {
+  if (harvest) {
     beginHarvestTurn(board, updateGameState);
     return;
   }
@@ -88,7 +87,7 @@ export function beginTurn(board: GameState, updateGameState: (board: GameState) 
   if (board.activePlayer.turnsToSkip > 0) {
     const player = board.activePlayer;
     player.turnsToSkip--;
-    board.skippingTurn = true;
+    board.advance({ kind: 'skip' });
 
     // Released this tick (was their last skipped turn) -- pay a fine to quit
     // the prison, same as a real jailbreak. Doesn't apply to a Prisoner of
@@ -107,7 +106,13 @@ export function beginTurn(board: GameState, updateGameState: (board: GameState) 
             emoji: prisonArtifact.emoji,
           })
         );
-        say(t('endTurn.prisonFineWaivedToast', { playerName: player.name, artifactName: prisonArtifact.name }), 'info');
+        say(
+          t('endTurn.prisonFineWaivedToast', {
+            playerName: player.name,
+            artifactName: prisonArtifact.name,
+          }),
+          'info'
+        );
       } else if (player.gold < 10 && !keptBefore) {
         // No gold for a bribe: one more turn in prison, then the guards let them go.
         player.prisonExtraTurn = true;
@@ -134,11 +139,10 @@ export function beginTurn(board: GameState, updateGameState: (board: GameState) 
     }
 
     updateGameState(board);
-    setEndTurn();
     return;
   }
 
-  board.skippingTurn = false;
+  board.advance({ kind: 'roll' });
 
   // A prisoner of war who has served their skipped turn is ransomed by the King
   // before they roll to leave prison.
@@ -154,9 +158,11 @@ export function beginTurn(board: GameState, updateGameState: (board: GameState) 
       announce(player, 'botController.takeFromGarrisons', {
         amount: withdrawal.reduce((sum, w) => sum + w.amount, 0),
       });
-      for (const { tile, amount } of withdrawal) setTileGarrison(board, player, tile, tile.garrisonMilitia - amount);
+      for (const { tile, amount } of withdrawal)
+        setTileGarrison(board, player, tile, tile.garrisonMilitia - amount);
       player.tookFromGarrisonsThisTurn = true;
-      if (player.isKnight) upgradeSquad(board, maxUpgradable(player, player.militia), updateGameState);
+      if (player.isKnight)
+        upgradeSquad(board, maxUpgradable(player, player.militia), updateGameState);
     }
 
     for (const tile of pickTilesToTakeBack(board, board.activePlayer)) {
@@ -190,21 +196,9 @@ export function beginTurn(board: GameState, updateGameState: (board: GameState) 
     );
     setGameMessage(board, t('endTurn.dragonGuardsGold'));
     updateGameState(board);
-    // Fight-or-flee is a real 2-way decision -- same call BotController
-    // makes, and the same one startDragonEncounter's headless branch uses.
-    if (isHeadlessRun()) {
-      if (shouldChallengeDragon(board.activePlayer)) {
-        announce(board.activePlayer, 'botController.fightTheDragon');
-        fightDragon(board, updateGameState);
-      }
-
-      return;
-    }
-
-    offerDragonChallenge(board, updateGameState, () => gameEvent('showDice', null));
+    offerDragonChallenge(board, updateGameState);
     return;
   }
 
   updateGameState(board);
-  gameEvent('showDice', null);
 }

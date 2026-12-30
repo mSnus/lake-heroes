@@ -3,7 +3,7 @@ import { Player } from '../../game/Player';
 import { Tile } from '../../game/Tile';
 import { GameState } from '../../game/GameState';
 import { currentYearTurn } from '../../game/yearCore';
-import { clearScreen, markScreenResolved } from '../../utils/screenStore';
+import { clearScreen } from '../../utils/screenStore';
 import { playCue } from '../../utils/gameAudio';
 import { getOverrides } from '../../utils/overridesStore';
 import { narrate, say, sayLocal } from '../../utils/say';
@@ -417,7 +417,6 @@ export const BattleScreen: React.FC<BattleScreenProps> = (props) => {
         setOutcome(battleOutcome);
         if (res.victoryBg) setShowVictoryBg(true);
         if (res.lostBg) setShowLostBg(true);
-        markScreenResolved();
         updateGameState(gameState);
         setResultMsg(res.message);
         setPhase('result');

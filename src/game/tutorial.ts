@@ -163,7 +163,18 @@ export function createTutorial(name: string, botName: string) {
         enter() {
           board.activePlayerIndex = board.players.indexOf(player);
           board.lastDice = dice;
-          board.turnPhase = 'rolling';
+          board.turn = {
+            kind: 'rolling',
+            plan: {
+              roll: dice,
+              path: Array.from(
+                { length: dice },
+                (_, j) => (player.position + j + 1) % places.length
+              ),
+              beforeMove: null,
+              onLanding: null,
+            },
+          };
         },
       },
       ...Array.from({ length: dice }, (_, i) => ({
@@ -171,7 +182,8 @@ export function createTutorial(name: string, botName: string) {
         remaining: dice - i - 1,
         delay: MOVE_STEP_MS + 40,
         enter() {
-          board.turnPhase = 'moving';
+          if (board.turn.kind === 'rolling' || board.turn.kind === 'moving')
+            board.turn = { kind: 'moving', plan: board.turn.plan, next: i + 1 };
           player.position = links[player.position][0];
         },
       })),
@@ -187,7 +199,7 @@ export function createTutorial(name: string, botName: string) {
       action: 'fight',
       target: field,
       enter() {
-        board.turnPhase = 'after-move';
+        board.turn = { kind: 'ready' };
       },
     },
     { chapter: 2, text: 'guards', phase: 'idle', delay: 750 },
@@ -224,9 +236,8 @@ export function createTutorial(name: string, botName: string) {
       action: 'collect',
       target: field,
       enter() {
-        board.harvest = true;
+        board.turn = { kind: 'harvest', stage: 'trade' };
         board.activePlayerIndex = 0;
-        board.turnPhase = 'before-move';
       },
     },
     {
@@ -237,7 +248,7 @@ export function createTutorial(name: string, botName: string) {
       cue: 'rustle',
       enter() {
         collectTileTurnIncome(board, hero);
-        board.harvest = false;
+        board.turn = { kind: 'roll' };
         board.round++;
       },
     },
@@ -248,7 +259,7 @@ export function createTutorial(name: string, botName: string) {
       action: 'recruit',
       target: 0,
       enter() {
-        board.turnPhase = 'after-move';
+        board.turn = { kind: 'ready' };
         hero.isKnight = hero.fame >= KNIGHT_FAME;
       },
     },
@@ -269,10 +280,10 @@ export function createTutorial(name: string, botName: string) {
       action: 'finish',
       target: field,
       enter() {
-        board.turnPhase = 'after-move';
+        board.turn = { kind: 'ready' };
         bot.isPrisonerOfWar = true;
         hero.stars++;
-        board.gameOver = true;
+        board.advance({ kind: 'finished' });
         board.winner = hero.id;
         board.winCondition = 'stars';
       },

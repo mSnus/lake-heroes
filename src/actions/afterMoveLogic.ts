@@ -2,10 +2,9 @@ import React from 'react';
 import { Tile } from '../game/Tile';
 import { Player } from '../game/Player';
 import { GameState } from '../game/GameState';
-import { gameEvent } from '../utils/events';
 import { becomeBeggar } from './becomeBeggar';
 import { showScreen, showPrisonScreen, clearScreen } from '../utils/screenStore';
-import { setEndTurn } from '../utils/endTurnStore';
+import { markReady, waitFor } from '../game/turn';
 import { isHeadlessRun } from '../utils/headlessStore';
 import { say, sayInTopic, closeTopic } from '../utils/say';
 import { currentYear } from '../game/year';
@@ -19,9 +18,17 @@ import { TollScreen } from '../components/screens/TollScreen';
 import { computeFeeOptions, FeeOptions } from './feeOptions';
 import { checkZombieAmbushEncounter } from './zombieAmbushEncounter';
 import { setGameMessage } from '../utils/gameMessage';
-import { getCharacterConfig, shouldSeekRevenge, sortTilesBySacrifice, pickHeroHourTarget, pickTilesToYield, sellResourcesForToll, razesInstead, razeWillingness } from '../ai/decisions';
+import {
+  shouldSeekRevenge,
+  sortTilesBySacrifice,
+  pickHeroHourTarget,
+  pickTilesToYield,
+  sellResourcesForToll,
+  razesInstead,
+  razeWillingness,
+} from '../ai/decisions';
 import { yieldTile } from './yieldTile';
-import { showBattleScreen } from '../game/battleGrid/battleResolution';
+import { prepareFight } from './fight';
 import { announce } from '../utils/announce';
 import { isJailed, canRazeJailedTile, razeJailedTile } from './razeJailedTile';
 import { noteTollPaid } from '../game/turnSummary';
@@ -40,8 +47,7 @@ export function afterMoveLogic(
 
   // Special tiles end the turn here; empty road still gets Hero's Hour below.
   if (!tile.isOwnable && tile.id !== 'road') {
-    setEndTurn();
-    gameEvent('hideDice', true);
+    markReady(board, updateGameState);
     return;
   }
 
@@ -54,38 +60,38 @@ export function afterMoveLogic(
   const playersHere = board.players.filter(
     (p) => p.id !== player.id && p.position === player.position && p.units > 0
   );
-  if (
-    heroHourOpen &&
-    playersHere.length > 0 &&
-    player.units > 0 &&
-    tile.id !== 'king-castle'
-  ) {
+  if (heroHourOpen && playersHere.length > 0 && player.units > 0 && tile.id !== 'king-castle') {
     const tileOwner =
       tile.isOwned() && tile.owner !== player.id
         ? (board.players.find((p) => p.id === tile.owner) ?? null)
         : null;
 
-    // Same decision HeroHourScreen's own self-drive effect makes, and the
-    // same onFightDone/onGreetDone continuations it uses.
-    if (isHeadlessRun()) {
+    if (player.isComputer || isHeadlessRun()) {
       const target = pickHeroHourTarget(player, playersHere);
       if (target) {
+        say(
+          t('heroHourScreen.decidedToAttack', { playerName: player.name, targetName: target.name }),
+          'info'
+        );
         // Karma judges the choice to attack, not whether it pays off.
         changeKarma(player, -1);
         const battlefieldUnits = Math.min(player.units, target.units);
-        showBattleScreen(
-          { mode: 'player', attacker: player, defender: target, battlefieldUnits, gameState: board, updateGameState, onClose: () => setEndTurn() },
-          { screenType: 'player-battle', defenderId: target.id, battlefieldUnits }
-        );
+        prepareFight(
+          board,
+          updateGameState,
+          { kind: 'duel', opponent: target.id, units: battlefieldUnits },
+          () => markReady(board, updateGameState)
+        )();
       } else if (tileOwner) {
         showTileEncounterScreen(board, updateGameState);
       } else {
-        setEndTurn();
+        markReady(board, updateGameState);
       }
 
       return;
     }
 
+    waitFor(board, updateGameState, { kind: 'meetHeroes' });
     showScreen({
       content: React.createElement(HeroHourScreen, {
         activePlayer: player,
@@ -94,13 +100,13 @@ export function afterMoveLogic(
         tileOwner,
         gameState: board,
         updateGameState,
-        onFightDone: () => setEndTurn(),
+        onFightDone: () => markReady(board, updateGameState),
         onGreetDone: () => {
           if (tileOwner) {
             showTileEncounterScreen(board, updateGameState);
           } else {
             clearScreen();
-            setEndTurn();
+            markReady(board, updateGameState);
           }
         },
       }),
@@ -109,15 +115,17 @@ export function afterMoveLogic(
   }
 
   if (!tile.isOwnable) {
-    setEndTurn();
-    gameEvent('hideDice', true);
+    markReady(board, updateGameState);
     return;
   }
 
   if (tile.isOwned() && tile.owner !== player.id) {
     if (tile.isYielded) {
-      say(t('afterMoveLogic.enjoysYieldedVisit', { playerName: player.name, tileName: tile.name }), 'info');
-      setEndTurn();
+      say(
+        t('afterMoveLogic.enjoysYieldedVisit', { playerName: player.name, tileName: tile.name }),
+        'info'
+      );
+      markReady(board, updateGameState);
       return;
     }
 
@@ -126,7 +134,7 @@ export function afterMoveLogic(
     // encounter from scratch, since turnPhase is still 'after-move' and
     // (short of a win) tile ownership hasn't changed.
     if (player.hasResolvedTileEncounterThisTurn) {
-      setEndTurn();
+      markReady(board, updateGameState);
       return;
     }
 
@@ -138,10 +146,11 @@ export function afterMoveLogic(
   // player — resolves like any other battle screen, then falls through to
   // end-turn same as always; the tile itself is untouched either way.
   if (!tile.isOwned() && tile.abandoned) {
-    if (checkZombieAmbushEncounter(board, updateGameState, () => setEndTurn())) return;
+    if (checkZombieAmbushEncounter(board, updateGameState, () => markReady(board, updateGameState)))
+      return;
   }
 
-  setEndTurn();
+  markReady(board, updateGameState);
 }
 
 /**
@@ -153,7 +162,12 @@ export function afterMoveLogic(
  * cover it), so re-entering never charges the same toll twice. Returns the
  * amount still owed after this charge -- 0 means it's fully settled.
  */
-export function chargeToll(player: Player, owner: Player | undefined, tile: Tile, fee: number): number {
+export function chargeToll(
+  player: Player,
+  owner: Player | undefined,
+  tile: Tile,
+  fee: number
+): number {
   const owed = player.owedToll > 0 ? player.owedToll : fee;
   const payNow = Math.min(player.gold, owed);
   if (payNow > 0) {
@@ -165,7 +179,12 @@ export function chargeToll(player: Player, owner: Player | undefined, tile: Tile
 
     sayInTopic(
       t('topics.paidToll', { fee: payNow, ownerName: owner?.name ?? '' }),
-      t('payFee.paid', { playerName: player.name, fee: payNow, ownerName: owner?.name ?? '', tileName: tile.name }),
+      t('payFee.paid', {
+        playerName: player.name,
+        fee: payNow,
+        ownerName: owner?.name ?? '',
+        tileName: tile.name,
+      }),
       'info',
       { actor: player.name, subject: tile.name }
     );
@@ -176,7 +195,12 @@ export function chargeToll(player: Player, owner: Player | undefined, tile: Tile
   if (remaining > 0) {
     sayInTopic(
       t('topics.tollShortfall', { remaining }),
-      t('afterMoveLogic.tollShortfall', { playerName: player.name, paid: payNow, remaining, tileName: tile.name }),
+      t('afterMoveLogic.tollShortfall', {
+        playerName: player.name,
+        paid: payNow,
+        remaining,
+        tileName: tile.name,
+      }),
       'warning',
       { actor: player.name, subject: tile.name }
     );
@@ -202,8 +226,8 @@ export function triggerPrisonerOfWar(
   player.isPrisonerOfWar = true;
   if (owner) changeStars(board, owner, 1);
   becomeBeggar(board, updateGameState);
-  if (isHeadlessRun()) setEndTurn();
-  else showPrisonScreen(board.gameMessage);
+  markReady(board, updateGameState);
+  if (!isHeadlessRun() && !board.gameOver) showPrisonScreen(board.gameMessage);
 }
 
 /** Show the guards / toll / revenge encounter for the active tile. */
@@ -219,33 +243,38 @@ export function showTileEncounterScreen(
   if (owner && tile.smouldering) {
     say(t('afterMoveLogic.smoulderingNoToll', { tileName: tile.name }), 'info');
     player.hasResolvedTileEncounterThisTurn = true;
-    setEndTurn();
+    markReady(board, updateGameState);
     return;
   }
 
   // A jailed owner collects no fee; the tile can still be attacked from its Tile Card.
   if (owner && isJailed(board, owner)) {
     if (player.isComputer && canRazeJailedTile(board) && shouldSeekRevenge(board, player, tile)) {
-      announce(player, tile.garrison > 0 ? 'botController.fight' : 'botController.takeUndefendedTile', {
-        tile: tile.shortName,
-      });
+      announce(
+        player,
+        tile.garrison > 0 ? 'botController.fight' : 'botController.takeUndefendedTile',
+        {
+          tile: tile.shortName,
+        }
+      );
       razeJailedTile(board, updateGameState);
       return;
     }
 
     say(t('afterMoveLogic.ownerInPrison', { ownerName: owner.name }), 'info');
-    setEndTurn();
+    markReady(board, updateGameState);
     return;
   }
 
   const feeOptions = computeFeeOptions(board, player, tile);
   const { fee, defence, canFight } = feeOptions;
 
-  if (isHeadlessRun()) {
-    resolveGuardsHeadless(board, updateGameState, tile, feeOptions);
+  if (player.isComputer || isHeadlessRun()) {
+    resolveBotToll(board, updateGameState, tile, feeOptions);
     return;
   }
 
+  waitFor(board, updateGameState, { kind: 'toll' });
   // An empty garrison means nothing to fight and no one to collect a toll:
   // the same screen offers a free takeover instead.
   if (defence === 0) {
@@ -290,12 +319,7 @@ export function showTileEncounterScreen(
   });
 }
 
-/**
- * The guards encounter, headless -- the same auto-charge/sell/revenge flow
- * showTileEncounterScreen drives for a real game, just calling the target
- * action directly instead of a button that was never shown.
- */
-function resolveGuardsHeadless(
+function resolveBotToll(
   board: GameState,
   updateGameState: (board: GameState) => void,
   tile: Tile,
@@ -315,9 +339,10 @@ function resolveGuardsHeadless(
       razeUndefendedTile(board, updateGameState);
     } else {
       announce(player, 'botController.noRevenge');
+      changeKarma(player, 1, 1);
       player.hasResolvedTileEncounterThisTurn = true;
       closeTopic();
-      setEndTurn();
+      markReady(board, updateGameState);
     }
 
     return;
@@ -337,6 +362,7 @@ function resolveGuardsHeadless(
   if (toYield.length) {
     announce(player, 'botController.yieldTilesToPayFee');
     for (const t of toYield) {
+      if (remaining <= 0) break;
       yieldTile(board, player, t);
       remaining = chargeToll(player, owner, tile, opts.fee);
     }
@@ -345,7 +371,7 @@ function resolveGuardsHeadless(
   }
 
   if (remaining > 0) {
-    if (opts.hasSellableTiles && opts.sellable.gold >= remaining) {
+    if (opts.hasSellableTiles) {
       announce(player, 'botController.sellTilesToPayFee');
       for (const t of sortTilesBySacrifice(board, player)) {
         if (remaining <= 0) break;
@@ -364,13 +390,18 @@ function resolveGuardsHeadless(
   }
 
   player.hasSettledTollThisTurn = true;
-  if (shouldSeekRevenge(board, player, tile)) {
-    announce(player, razesInstead(board, player, tile) ? 'botController.razeTile' : 'botController.fight', { tile: tile.shortName });
+  if (opts.canFight && shouldSeekRevenge(board, player, tile)) {
+    announce(
+      player,
+      razesInstead(board, player, tile) ? 'botController.razeTile' : 'botController.fight',
+      { tile: tile.shortName }
+    );
     fightTile(board, updateGameState);
   } else {
     announce(player, 'botController.noRevenge');
+    changeKarma(player, 1, 1);
     player.hasResolvedTileEncounterThisTurn = true;
     closeTopic();
-    setEndTurn();
+    markReady(board, updateGameState);
   }
 }

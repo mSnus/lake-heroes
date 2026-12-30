@@ -1,3 +1,4 @@
+import { isHeadlessRun } from '../utils/headlessStore';
 import { GameState } from './GameState';
 import { GAME_START_YEAR } from './constants';
 import { currentYear, currentYearTurn } from './yearCore';
@@ -20,6 +21,7 @@ let current: TurnSnapshot | null = null;
 
 /** Remembers where the active player stands as their turn begins. */
 export function startTurnSummary(board: GameState): void {
+  if (isHeadlessRun()) return;
   const player = board.activePlayer;
   if (!player) return;
   const season = SEASON_EMOJI[(currentYearTurn(board) - 1) % SEASON_EMOJI.length] ?? '';
@@ -35,16 +37,18 @@ export function startTurnSummary(board: GameState): void {
 
 /** Whose turn is being summarised, or null between turns and right after a reload. */
 export function turnPlayerId(): number | null {
-  return current?.playerId ?? null;
+  return isHeadlessRun() ? null : current?.playerId ?? null;
 }
 
 /** A Joker or Dragon event during this turn, as its own short sentence. */
 export function noteTurnEvent(sentence: string): void {
+  if (isHeadlessRun()) return;
   current?.events.push(sentence);
 }
 
 /** Gold paid toward a tile's toll this turn; instalments for the same tile add up. */
 export function noteTollPaid(tileName: string, ownerName: string, gold: number): void {
+  if (isHeadlessRun()) return;
   const paid = current?.tolls.find((toll) => toll.tileName === tileName && toll.ownerName === ownerName);
   if (paid) paid.gold += gold;
   else current?.tolls.push({ tileName, ownerName, gold });
@@ -61,6 +65,7 @@ function list(items: string[]): string {
  * Joker and Dragon events -- or null when none of that happened.
  */
 export function finishTurnSummary(board: GameState): string | null {
+  if (isHeadlessRun()) return null;
   const snap = current;
   current = null;
   const player = board.activePlayer;

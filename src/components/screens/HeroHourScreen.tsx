@@ -1,15 +1,12 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Player } from '../../game/Player';
 import { Tile } from '../../game/Tile';
 import { GameState } from '../../game/GameState';
-import { showScreen } from '../../utils/screenStore';
+import { prepareFight } from '../../actions/fight';
 import { ScreenBackground } from './ScreenBackground';
 import { Fade } from './Fade';
-import { BattleScreen } from './BattleScreen';
 import { PlayerLabel } from '../snippets/PlayerLabel';
-import { pickHeroHourTarget } from '../../ai/decisions';
 import { changeKarma } from '../../utils/karma';
-import { say } from '../../utils/say';
 import { formatArmy } from '../../utils/formatArmy';
 import { useT } from '../../i18n';
 import '../../styles/BattleScreen.css';
@@ -40,39 +37,17 @@ export const HeroHourScreen: React.FC<HeroHourScreenProps> = ({
     // Karma judges the choice to attack, not whether it pays off.
     changeKarma(activePlayer, -1);
     const battlefieldUnits = Math.min(activePlayer.units, opponent.units);
-    showScreen({
-      screenType: 'player-battle',
-      defenderId: opponent.id,
-      battlefieldUnits,
-      content: React.createElement(BattleScreen, {
-        mode: 'player' as const,
-        attacker: activePlayer,
-        defender: opponent,
-        battlefieldUnits,
-        gameState,
-        updateGameState,
-        onClose: onFightDone,
-      }),
-    });
+    prepareFight(
+      gameState,
+      updateGameState,
+      { kind: 'duel', opponent: opponent.id, units: battlefieldUnits },
+      onFightDone
+    )();
   };
 
   const handleGreet = () => {
     onGreetDone();
   };
-
-  useEffect(() => {
-    if (!activePlayer.isComputer) return;
-    const timer = setTimeout(() => {
-      const target = pickHeroHourTarget(activePlayer, opponents);
-      if (target) {
-        say(t('heroHourScreen.decidedToAttack', { playerName: activePlayer.name, targetName: target.name }), 'info');
-        handleFight(target);
-      } else {
-        handleGreet();
-      }
-    }, 600);
-    return () => clearTimeout(timer);
-  }, []);
 
   const greetLabel = tileOwner
     ? t('heroHourScreen.goToGuards', { tileName: tile.name })

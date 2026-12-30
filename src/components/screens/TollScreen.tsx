@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { GameState } from '../../game/GameState';
 import { Player } from '../../game/Player';
 import { Tile } from '../../game/Tile';
@@ -14,22 +14,14 @@ import { DecoratedButton } from '../ui/DecoratedButton';
 import { ResourceTradeBlock } from './ResourceTradeBlock';
 import { harvestSellPrice } from '../../game/resources';
 import { clearScreen } from '../../utils/screenStore';
-import { setEndTurn } from '../../utils/endTurnStore';
+import { markReady } from '../../game/turn';
 import { chargeToll, triggerPrisonerOfWar } from '../../actions/afterMoveLogic';
 import { fightTile } from '../../actions/fightTile';
 import { claimUndefendedTile, razeUndefendedTile } from '../../actions/claimUndefendedTile';
 import { sellTile, sellRefund } from '../../actions/sellTile';
 import { yieldTile, yieldRefund } from '../../actions/yieldTile';
-import {
-  shouldSeekRevenge,
-  sortTilesBySacrifice,
-  pickTilesToYield,
-  sellResourcesForToll,
-  razesInstead,
-  razeWillingness,
-} from '../../ai/decisions';
+import { razesInstead } from '../../ai/decisions';
 import { fmtPrice } from '../board/TileCard';
-import { announce } from '../../utils/announce';
 import { closeTopic } from '../../utils/say';
 import { changeKarma } from '../../utils/karma';
 import { MAX_OWNED_TILES } from '../../game/constants';
@@ -54,8 +46,6 @@ interface TollScreenProps {
   defenceless?: boolean;
   updateGameState: (board: GameState) => void;
 }
-
-const BOT_STEP_DELAY_MS = 600;
 
 /**
  * The owned-tile encounter from landing on another player's land: the toll
@@ -135,7 +125,7 @@ export const TollScreen: React.FC<TollScreenProps> = ({
     closeTopic();
     changeKarma(player, 1, 1);
     clearScreen();
-    setEndTurn();
+    markReady(gameState, updateGameState);
   };
 
   const handleRevenge = () => {
@@ -145,79 +135,6 @@ export const TollScreen: React.FC<TollScreenProps> = ({
   };
 
   const handlePrison = () => triggerPrisonerOfWar(gameState, updateGameState, owner);
-
-  // A live (non-headless) bot's turn through this same screen: sell the
-  // least valuable tile at a time until the toll is covered (or there's
-  // nothing left, then prison), exactly the decision afterMoveLogic.ts's
-  // own headless path makes -- then the same peace/revenge call a human's
-  // buttons would make.
-  const stepRef = useRef(false);
-  useEffect(() => {
-    if (!player.isComputer || stepRef.current) return;
-    stepRef.current = true;
-    let cancelled = false;
-    const wait = () => new Promise<void>((resolve) => setTimeout(resolve, BOT_STEP_DELAY_MS));
-
-    (async () => {
-      if (defenceless) {
-        const take = !razing || Math.random() < razeWillingness(gameState, player, tile);
-        announce(player, !take ? 'botController.noRevenge' : razing ? 'botController.razeTile' : 'botController.takeUndefendedTile', { tile: tile.shortName });
-        await wait();
-        if (cancelled) return;
-        if (take) handleRevenge();
-        else handleGoWithPeace();
-        return;
-      }
-
-      if (player.owedToll > 0 && (player.food > 0 || player.arms > 0)) {
-        announce(player, 'botController.sellResourcesToPayFee');
-        await wait();
-        if (cancelled) return;
-        sellResourcesForToll(gameState, player, player.owedToll);
-        settleAfterSale();
-      }
-
-      const toYield = player.owedToll > 0 ? pickTilesToYield(gameState, player, player.owedToll) : [];
-      if (toYield.length) {
-        announce(player, 'botController.yieldTilesToPayFee');
-        for (const target of toYield) {
-          await wait();
-          if (cancelled) return;
-          yieldTile(gameState, player, target);
-          settleAfterSale();
-        }
-      }
-
-      while (!cancelled && player.owedToll > 0) {
-        const target = sortTilesBySacrifice(gameState, player)[0];
-        if (!target) break;
-        announce(player, 'botController.sellTilesToPayFee');
-        await wait();
-        if (cancelled) return;
-        sellTile(gameState, player, target);
-        settleAfterSale();
-      }
-
-      if (cancelled) return;
-      if (player.owedToll > 0) {
-        announce(player, 'botController.acceptTheLoss');
-        await wait();
-        if (!cancelled) handlePrison();
-        return;
-      }
-
-      const revenge = canFight && shouldSeekRevenge(gameState, player, tile);
-      announce(player, !revenge ? 'botController.noRevenge' : razing ? 'botController.razeTile' : 'botController.fight', { tile: tile.shortName });
-      await wait();
-      if (cancelled) return;
-      if (revenge) handleRevenge();
-      else handleGoWithPeace();
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const tileRow = (withYield: boolean) => (
     <div className="toll-tile-row">

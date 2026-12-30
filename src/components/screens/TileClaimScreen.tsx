@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { completeAction } from '../../game/turn';
+import React, { useRef, useState } from 'react';
 import { Player } from '../../game/Player';
 import { Tile } from '../../game/Tile';
 import { GameState } from '../../game/GameState';
@@ -23,7 +24,6 @@ import { tJsx } from '../../i18n/tJsx';
 import '../../styles/TileCard.css';
 import '../../styles/TileClaim.css';
 import '../../styles/GameMenu.css';
-import { planClaimGarrison } from '../../ai/botPlans';
 import Army from '../snippets/Army';
 import Tower from '../snippets/Tower';
 import Militia from '../snippets/Militia';
@@ -120,24 +120,18 @@ export const TileInfoScreen: React.FC<TileInfoScreenProps> = ({
   const defenceBonusPct = (level: number) =>
     Math.round(tile.getGarrisonAbsorbBonus(level) * ABSORB_PER_ROLL_POINT * 100);
 
-  useEffect(() => {
-    if (variant !== 'claimed' || !player.isComputer) return;
-    const amount = planClaimGarrison(player, maxGarrison, totalMilitiaPool, tile.level);
-    const timer = setTimeout(() => {
-      if (amount > 0) {
-        setTileGarrison(gameState, player, tile, amount);
-        updateGameState(gameState);
-      }
+  const dismiss = () => {
+    if (variant === 'claimed' && gameState.turn.kind === 'pending' && gameState.turn.action.kind === 'garrison') {
+      completeAction(gameState, updateGameState);
+    }
 
-      clearScreen();
-    }, 800);
-    return () => clearTimeout(timer);
-  }, [player]);
+    clearScreen();
+  };
 
   const handleSetGarrison = () => {
     setTileGarrison(gameState, player, tile, garrisonAmount);
     updateGameState(gameState);
-    clearScreen();
+    dismiss();
   };
 
   const currentLevel = tile.level || 1;
@@ -486,7 +480,7 @@ export const TileInfoScreen: React.FC<TileInfoScreenProps> = ({
       <div className="game-menu">
         <div>
           {tile.isYielded ? (
-            <DecoratedButton onClick={() => clearScreen()}>
+            <DecoratedButton onClick={dismiss}>
               {t('tileClaimScreen.kingSeesTheWay')}
             </DecoratedButton>
           ) : (

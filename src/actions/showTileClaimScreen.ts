@@ -1,3 +1,4 @@
+import { completeAction, waitFor } from '../game/turn';
 import React from 'react';
 import { GameState } from '../game/GameState';
 import { Player } from '../game/Player';
@@ -16,23 +17,20 @@ export interface TileClaimScreenParams {
   updateGameState: (board: GameState) => void;
 }
 
-/**
- * Show (or headlessly resolve) the garrison-setting screen after claiming a
- * tile -- a real player gets the interactive TileClaimScreen (which
- * self-drives for a bot via its own effect); a headless run applies the
- * exact same garrison decision (planClaimGarrison) with nothing rendered,
- * so the two can't diverge. The one place both real-battle wins
- * (BattleScreen's handleClose) and a free undefended-tile claim
- * (claimUndefendedTile.ts) should reach for this screen from.
- */
 export function showTileClaimScreen(params: TileClaimScreenParams): void {
   const { tile, player, gameState, updateGameState } = params;
-  if (isHeadlessRun()) {
+  if (player.isComputer || isHeadlessRun()) {
     // Mirrors TileClaimScreen's own totalMilitiaPool/maxGarrison derivation.
     const totalMilitiaPool = player.militia + tile.garrisonMilitia;
     const maxGarrison = Math.min(
       tile.garrisonMilitia +
-        remainingCapacity(tile.garrisonMilitia, tile.garrisonRiders, tile.garrisonSlots, 'militia', garrisonSlotCapacity()),
+        remainingCapacity(
+          tile.garrisonMilitia,
+          tile.garrisonRiders,
+          tile.garrisonSlots,
+          'militia',
+          garrisonSlotCapacity()
+        ),
       totalMilitiaPool
     );
     const amount = planClaimGarrison(player, maxGarrison, totalMilitiaPool, tile.level);
@@ -41,8 +39,13 @@ export function showTileClaimScreen(params: TileClaimScreenParams): void {
       updateGameState(gameState);
     }
 
+    if (gameState.turn.kind === 'pending' && gameState.turn.action.kind === 'garrison') {
+      completeAction(gameState, updateGameState);
+    }
+
     return;
   }
 
+  waitFor(gameState, updateGameState, { kind: 'garrison' });
   showScreen({ content: React.createElement(TileClaimScreen, params) });
 }

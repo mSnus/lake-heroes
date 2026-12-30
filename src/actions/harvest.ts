@@ -8,9 +8,7 @@ import { eventHeralded, eventOfYear, eventResultHtml } from '../game/kingdomEven
 import { currentYear, GROUP_EMOJI, luckyGroups } from '../game/year';
 import { isHeadlessRun } from '../utils/headlessStore';
 import { loadFromStorage, saveToStorage } from '../utils/storage';
-import { resetEndTurn, setEndTurn } from '../utils/endTurnStore';
 import { showScreen, clearScreen } from '../utils/screenStore';
-import { gameEvent } from '../utils/events';
 import { say } from '../utils/say';
 import { t } from '../i18n';
 import { endTurn } from './endTurn';
@@ -30,13 +28,17 @@ function botHarvest(player: Player, board: GameState): void {
     .map(([k, emoji]) => [player[k] - before[k], emoji] as const)
     .filter(([d]) => d !== 0)
     .map(([d, emoji]) => `${d > 0 ? '+' : ''}${d}${emoji}`);
-  if (parts.length > 0) say(t('harvest.botTraded', { playerName: player.name, summary: parts.join(' ') }), 'debug');
+  if (parts.length > 0)
+    say(t('harvest.botTraded', { playerName: player.name, summary: parts.join(' ') }), 'debug');
 }
 
 /** Ends a Harvest turn -- the screen's close button. */
-export function finishHarvestTurn(board: GameState, updateGameState: (board: GameState) => void): void {
+export function finishHarvestTurn(
+  board: GameState,
+  updateGameState: (board: GameState) => void
+): void {
   clearScreen();
-  gameEvent('setPhase', 'before-move');
+  board.advance({ kind: 'harvest', stage: 'done' });
   endTurn(board, updateGameState);
 }
 
@@ -55,7 +57,8 @@ function showHarvestScreen(board: GameState, updateGameState: (board: GameState)
 export const YEAR_ANNOUNCED_KEY = 'year-announced';
 
 const needsYearAnnouncement = (board: GameState): boolean =>
-  board.players.some(isLocalHuman) && loadFromStorage<number>(YEAR_ANNOUNCED_KEY, 0) !== currentYear(board) + 1;
+  board.players.some(isLocalHuman) &&
+  loadFromStorage<number>(YEAR_ANNOUNCED_KEY, 0) !== currentYear(board) + 1;
 
 /** The announcement's paragraphs, as HTML: last year's winners, the Herald's news, lucky groups and a new contract. */
 export function yearNews(board: GameState, year: number): string[] {
@@ -67,8 +70,11 @@ export function yearNews(board: GameState, year: number): string[] {
   const event = eventOfYear(board, year);
   if (event) news.push(eventHeralded(event));
 
-  const groups = luckyGroups(board, year).map((g) => `${GROUP_EMOJI[g] ?? ''} ${t(`year.groupName.${g}`)}`);
-  if (groups.length > 0) news.push(t('year.doubleIncomeAnnounce', { groups: groups.join(` ${t('common.and')} `) }));
+  const groups = luckyGroups(board, year).map(
+    (g) => `${GROUP_EMOJI[g] ?? ''} ${t(`year.groupName.${g}`)}`
+  );
+  if (groups.length > 0)
+    news.push(t('year.doubleIncomeAnnounce', { groups: groups.join(` ${t('common.and')} `) }));
 
   for (const c of board.kingsContracts.filter((c) => c.untilYear === year + CONTRACT_YEARS - 1)) {
     news.push(
@@ -85,8 +91,6 @@ export function yearNews(board: GameState, year: number): string[] {
 
 function showYearAnnouncement(board: GameState, onContinue: () => void): void {
   const year = currentYear(board) + 1;
-  // A bot's previous turn may have left this set, which would end its turn behind the screen.
-  resetEndTurn();
   showScreen({
     background: 'assets/screens/king.jpg',
     fade: true,
@@ -106,11 +110,14 @@ function showYearAnnouncement(board: GameState, onContinue: () => void): void {
 }
 
 /** Rebuilds a Harvest turn interrupted by a reload. */
-export function resumeHarvestTurn(board: GameState, updateGameState: (board: GameState) => void): void {
+export function resumeHarvestTurn(
+  board: GameState,
+  updateGameState: (board: GameState) => void
+): void {
   const player = board.activePlayer;
   if (!isLocallyDriven(player, board)) return;
-  if (needsYearAnnouncement(board)) beginHarvestTurn(board, updateGameState);
-  else if (player.isComputer) setEndTurn();
+  if (board.turn.kind !== 'harvest' || board.turn.stage === 'done') return;
+  if (board.turn.stage === 'announce') beginHarvestTurn(board, updateGameState);
   else showHarvestScreen(board, updateGameState);
 }
 
@@ -120,11 +127,14 @@ export function resumeHarvestTurn(board: GameState, updateGameState: (board: Gam
  * by closing it; a bot trades by rule and ends it straight away. The first
  * one on each device waits for the new year's announcement to be closed.
  */
-export function beginHarvestTurn(board: GameState, updateGameState: (board: GameState) => void): void {
+export function beginHarvestTurn(
+  board: GameState,
+  updateGameState: (board: GameState) => void
+): void {
   const player = board.activePlayer;
-  board.skippingTurn = false;
 
   if (!isHeadlessRun() && needsYearAnnouncement(board)) {
+    board.advance({ kind: 'harvest', stage: 'announce' });
     updateGameState(board);
     showYearAnnouncement(board, () => beginHarvestTurn(board, updateGameState));
     return;
@@ -132,11 +142,12 @@ export function beginHarvestTurn(board: GameState, updateGameState: (board: Game
 
   if (player.isComputer || isHeadlessRun()) {
     botHarvest(player, board);
+    board.advance({ kind: 'harvest', stage: 'done' });
     updateGameState(board);
-    setEndTurn();
     return;
   }
 
+  board.advance({ kind: 'harvest', stage: 'trade' });
   updateGameState(board);
   showHarvestScreen(board, updateGameState);
 }

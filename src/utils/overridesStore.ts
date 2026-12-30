@@ -143,7 +143,7 @@ const listeners = new Set<() => void>();
 // to test settings without touching the real game's live overrides -- this
 // module-level `current` is a singleton, so writing to it directly while a
 // real game is mounted would rescale its prices mid-sim, same class of leak
-// gameEvent/screenStore/endTurnStore already had to be gated against.
+// gameEvent/screenStore already had to be gated against.
 let headlessOverrides: GameOverrides | null = null;
 
 /** Sim-only overrides layer, read instead of `current` while isHeadlessRun()

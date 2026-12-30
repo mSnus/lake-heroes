@@ -1,6 +1,5 @@
 import { GameState } from '../game/GameState';
 import { say, sayLocal } from '../utils/say';
-import { setEndTurn } from '../utils/endTurnStore';
 import { unitCost, scaleCost, canPay, pay } from '../game/resources';
 import { UnitTier } from '../game/army';
 import { formatArmy } from '../utils/formatArmy';
@@ -43,6 +42,4 @@ export function buyUnits(
   } else {
     sayLocal(t('buyUnits.notEnoughGold'), 'error');
   }
-
-  setEndTurn();
 }

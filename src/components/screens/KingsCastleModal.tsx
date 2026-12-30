@@ -1,5 +1,5 @@
 import { canPay, hireMax, scaleCost, unitCost } from '../../game/resources';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { GameState } from '../../game/GameState';
 import '../../styles/modal.css';
 import GameModal from './GameModal';
@@ -15,7 +15,6 @@ import { Rider } from '../snippets/Rider';
 import { formatArmy } from '../../utils/formatArmy';
 import { useT } from '../../i18n';
 import { tJsx } from '../../i18n/tJsx';
-import { planArmyPurchase } from '../../ai/botPlans';
 
 interface GraceReceived {
   gold: number;
@@ -110,21 +109,6 @@ const KingsCastleModal: React.FC<BuyUnitsModalProps> = ({
   const footerLabel = isHiring
     ? t('squadHirePanel.hireButton', { army: formatArmy(toHire.militia, toHire.riders) })
     : t('kingsCastle.iAmTheGreatest');
-
-  useEffect(() => {
-    if (!player.isComputer) return;
-    const plan = planArmyPurchase(player);
-    const timer = setTimeout(() => {
-      for (const step of plan) {
-        if (step.kind === 'sell') onSell(step.tier, step.count);
-        else if (step.kind === 'upgrade') onUpgrade(step.count);
-        else onBuy(step.count, step.tier);
-      }
-
-      onSkip();
-    }, 600);
-    return () => clearTimeout(timer);
-  }, []);
 
   return (
     <GameModal

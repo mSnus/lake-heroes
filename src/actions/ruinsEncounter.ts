@@ -1,6 +1,7 @@
+import { markReady } from '../game/turn';
 import { GameState } from '../game/GameState';
 import { clearScreen, showScreen } from '../utils/screenStore';
-import { showBattleScreen } from '../game/battleGrid/battleResolution';
+import { prepareFight } from './fight';
 import { isHeadlessRun } from '../utils/headlessStore';
 import { say } from '../utils/say';
 import { t } from '../i18n';
@@ -30,13 +31,16 @@ export function showRuinsEncounter(
       return;
     }
 
+    markReady(board, updateGameState);
     showScreen({
       screenType: 'ruins',
       background: 'assets/screens/ruins.jpg',
       title: t('ruinsEncounter.title'),
       fade: true,
       spriteImage: 'assets/sprites/ruins.png',
-      htmlMessage: t('ruinsEncounter.sneakMessage', { playerSpan: playerSpanHtml(player.name, player.color) }),
+      htmlMessage: t('ruinsEncounter.sneakMessage', {
+        playerSpan: playerSpanHtml(player.name, player.color),
+      }),
       buttons: [
         {
           label: t('ruinsEncounter.sneakBy'),
@@ -50,24 +54,16 @@ export function showRuinsEncounter(
     return;
   }
 
-  const ratio = RUINS_FORCE_RATIO_MIN + Math.random() * (RUINS_FORCE_RATIO_MAX - RUINS_FORCE_RATIO_MIN);
+  const ratio =
+    RUINS_FORCE_RATIO_MIN + Math.random() * (RUINS_FORCE_RATIO_MAX - RUINS_FORCE_RATIO_MIN);
   const attackerUnits = Math.max(1, Math.round(player.units * ratio));
 
-  const startBattle = () => {
-    showBattleScreen(
-      {
-        mode: 'ambush',
-        attacker: player,
-        ambushAttackerUnits: attackerUnits,
-        isZombieAmbush: true,
-        isRuins: true,
-        gameState: board,
-        updateGameState,
-        onClose: onContinue,
-      },
-      { screenType: 'ruins-battle', ambushAttackerUnits: attackerUnits }
-    );
-  };
+  const startBattle = prepareFight(
+    board,
+    updateGameState,
+    { kind: 'ambush', enemy: 'ruins', units: attackerUnits, riders: 0 },
+    onContinue
+  );
 
   // No decision -- the Ruins always have to be fought.
   if (isHeadlessRun()) {

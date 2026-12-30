@@ -1,8 +1,12 @@
 import { GameState } from '../game/GameState';
 import { Player } from '../game/Player';
 import { say } from '../utils/say';
-import { showDragonChallengeScreen, clearScreen } from '../utils/screenStore';
-import { showBattleScreen } from '../game/battleGrid/battleResolution';
+import { shouldChallengeDragon } from '../ai/decisions';
+import { announce } from '../utils/announce';
+import { isHeadlessRun } from '../utils/headlessStore';
+import { completeAction, waitFor } from '../game/turn';
+import { showDragonChallengeScreen } from '../utils/screenStore';
+import { prepareFight } from './fight';
 import { DRAGON_UNITS_THRESHOLD, DRAGON_EXAMPLE_ARMY } from '../game/constants';
 import { t } from '../i18n';
 import { playerSpanHtml } from '../utils/html';
@@ -17,26 +21,40 @@ export function canFightDragon(player: Player): boolean {
 export function fightDragon(board: GameState | null, updateGameState: (board: GameState) => void) {
   if (!board) return;
 
-  const player = board.activePlayer;
-
-  showBattleScreen(
-    { mode: 'dragon', attacker: player, gameState: board, updateGameState },
-    { screenType: 'dragon-battle' }
-  );
+  prepareFight(board, updateGameState, { kind: 'dragon' }, () => {})();
 }
 
 export function offerDragonChallenge(
   board: GameState,
   updateGameState: (board: GameState) => void,
-  onDecline: () => void
+  surprise = false,
+  onContinue?: () => void
 ) {
   const p = board.activePlayer;
+  const then = board.turn.kind === 'pending' ? board.turn.then : board.turn;
+  if (then.kind !== 'roll' && then.kind !== 'ready' && then.kind !== 'moving') return;
+  waitFor(board, updateGameState, { kind: 'challenge', surprise }, then);
+  const decline = () => {
+    if (board.turn.kind !== 'pending' || board.turn.action.kind !== 'challenge') return;
+    completeAction(board, updateGameState);
+    if (then.kind === 'moving') onContinue?.();
+  };
+
+  if (p.isComputer || isHeadlessRun()) {
+    if (shouldChallengeDragon(p)) {
+      announce(p, 'botController.fightTheDragon');
+      fightDragon(board, updateGameState);
+    } else decline();
+    return;
+  }
+
   showDragonChallengeScreen(
-    t('fightDragon.willDareChallenge', {
+    t(surprise ? 'dragonEncounter.descends' : 'fightDragon.willDareChallenge', {
       playerSpan: playerSpanHtml(p.name, p.color),
     }),
     () => fightDragon(board, updateGameState),
-    onDecline
+    decline,
+    surprise ? t('dragonEncounter.flee') : undefined
   );
 }
 
@@ -56,5 +74,6 @@ export function challengeDragonFromBoard(
     return;
   }
 
-  offerDragonChallenge(board, updateGameState, () => clearScreen());
+  if (board.turn.kind === 'roll' || board.turn.kind === 'ready')
+    offerDragonChallenge(board, updateGameState);
 }

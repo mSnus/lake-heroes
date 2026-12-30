@@ -429,7 +429,11 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
         return;
       }
 
-      const isActivePlayerTile = board.activePlayer.position === i;
+      const isActivePlayerTile =
+        board.activePlayer.position === i &&
+        isLocalTurn(board) &&
+        !board.activePlayer.isComputer &&
+        (board.turn.kind === 'roll' || board.turn.kind === 'ready');
       if (tile.id === 'king-castle' && isActivePlayerTile) {
         handleKingCastle(board, updateGameState);
         return;
@@ -743,7 +747,7 @@ export const BoardCanvas: React.FC<BoardCanvasProps> = ({ board, updateGameState
   const routePicker =
     diceActive &&
     !rolling &&
-    board.turnPhase === 'before-move' &&
+    board.turn.kind === 'roll' &&
     !board.harvest &&
     !board.activePlayer.isComputer &&
     isLocalTurn(board)

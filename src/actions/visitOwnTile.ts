@@ -1,6 +1,6 @@
 import { GameState } from '../game/GameState';
 import { say } from '../utils/say';
-import { setEndTurn } from '../utils/endTurnStore';
+import { markReady } from '../game/turn';
 import { syndicateMultiplier } from '../game/syndicate';
 import { groupEffectMultiplier } from '../game/groupEffects';
 import { setGameMessage } from '../utils/gameMessage';
@@ -23,7 +23,7 @@ export function handleVisitOwnTile(
   if (tile.isYielded) {
     setGameMessage(board, t('visitOwnTile.yourTileYielded', { tileName: tile.name }));
     updateGameState(board);
-    setEndTurn();
+    markReady(board, updateGameState);
     return;
   }
 
@@ -48,5 +48,5 @@ export function handleVisitOwnTile(
   say(t('visitOwnTile.provides', { tileName: tile.name, playerName: player.name, rewards: rewardsStr, syndicateTag }), 'info');
 
   updateGameState(board);
-  setEndTurn();
+  markReady(board, updateGameState);
 }

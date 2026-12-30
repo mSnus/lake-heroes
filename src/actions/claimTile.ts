@@ -1,8 +1,8 @@
 import { GameState } from '../game/GameState';
-import { showBattleScreen } from '../game/battleGrid/battleResolution';
+import { prepareFight } from './fight';
 
 export function claimTile(board: GameState | null, updateGameState: (board: GameState) => void) {
-  if (!board) return;
+  if (!board || board.turn.kind !== 'ready') return;
 
   const attacker = board.activePlayer;
   const tile = board.activeTile;
@@ -13,8 +13,5 @@ export function claimTile(board: GameState | null, updateGameState: (board: Game
 
   attacker.hasClaimedThisTurn = true;
 
-  showBattleScreen(
-    { attacker, tile, gameState: board, updateGameState },
-    { screenType: 'tile-battle' }
-  );
+  prepareFight(board, updateGameState, { kind: 'tile' }, () => {})();
 }

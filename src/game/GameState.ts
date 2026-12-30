@@ -1,7 +1,15 @@
+import { transition, phaseOf, TurnState } from './turn';
 export type TurnPhase = 'before-move' | 'rolling' | 'moving' | 'after-move';
 
 /** Cheat-forced random encounter (see GameState.forcedEncounter). */
-export type ForcedEncounter = 'dragon' | 'caravan-gold' | 'caravan-slaves' | 'caravan-horses' | 'rogue' | 'workers' | 'joker';
+export type ForcedEncounter =
+  | 'dragon'
+  | 'caravan-gold'
+  | 'caravan-slaves'
+  | 'caravan-horses'
+  | 'rogue'
+  | 'workers'
+  | 'joker';
 
 import { Player } from './Player';
 import { Tile } from './Tile';
@@ -24,7 +32,36 @@ export class GameState {
   turns: number = 0;
   round: number = 1;
   gameStarted: boolean = false;
-  turnPhase: TurnPhase;
+  turn: TurnState = { kind: 'roll' };
+  get turnPhase(): TurnPhase {
+    return phaseOf(this.turn);
+  }
+  get gameOver() {
+    return this.turn.kind === 'finished';
+  }
+  get harvest() {
+    return this.turn.kind === 'harvest' || (this.turn.kind === 'handoff' && this.turn.fromHarvest);
+  }
+  get skippingTurn() {
+    return this.turn.kind === 'skip';
+  }
+
+  advance(next: TurnState) {
+    this.turn = transition(this.turn, next);
+  }
+
+  // Read-only projections keep older readers and Laravel's gameOver check working.
+  toJSON() {
+    return {
+      ...this,
+      turnVersion: 1,
+      turnPhase: this.turnPhase,
+      gameOver: this.gameOver,
+      harvest: this.harvest,
+      skippingTurn: this.skippingTurn,
+      turnStarted: this.turn.kind !== 'handoff',
+    };
+  }
   gameMessage: string = '';
   // Set while a sticky banner (a Joker result) stays up: blanking is ignored
   // until this player's next turn begins or another message replaces it.
@@ -36,7 +73,7 @@ export class GameState {
   // which is exactly "nothing in force".
   yearEffects: YearEffect[] = [];
   kingdomEvents: KingdomEvent[] = [];
-  gameOver: boolean = false;
+
   /** Id of the player who ended the game, once gameOver is true -- the
    * victory screen falls back to activePlayer when unset (a save from
    * before this existed, which can only mean a Dragon win, since that was
@@ -45,18 +82,6 @@ export class GameState {
   /** How the game was won, for the victory screen's flavor text -- unset
    * only for the same pre-existing-save case `winner` is. */
   winCondition?: 'dragon' | 'stars';
-  /** True for the Harvest round between two years: nobody moves and it is
-   * not a day -- each player in turn trades food/arms, then ends their turn
-   * (see actions/harvest.ts). */
-  harvest: boolean = false;
-  // True while the active player is serving a skipped (prison) turn — persisted
-  // so a reload doesn't offer them the dice.
-  skippingTurn: boolean = false;
-  // Has the current player's turn-start work (flag resets, tile income, prison
-  // tick, dragon offer — see actions/beginTurn.ts) already run? Guards against
-  // running it twice when the same state is applied more than once, which a
-  // reload or a re-synced online turn can do.
-  turnStarted: boolean = false;
   // Per-player-per-turn history for the Statistics screen.
   turnStats: PlayerTurnStat[] = [];
   statEvents: PlayerStatEvent[] = [];
@@ -70,7 +95,6 @@ export class GameState {
     this.playerOrder = this.shuffle(Array.from({ length: players.length }, (_, i) => i));
     this.activePlayerIndex = 0;
     this.lastDice = 1;
-    this.turnPhase = 'before-move';
   }
 
   shuffle(arr: number[]): number[] {
@@ -88,10 +112,6 @@ export class GameState {
 
   get activeTile(): Tile {
     return this.tiles[this.activePlayer.position];
-  }
-
-  setPhase(phase: TurnPhase) {
-    this.turnPhase = phase;
   }
 
   incTurns() {

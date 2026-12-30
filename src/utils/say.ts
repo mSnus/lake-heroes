@@ -154,6 +154,7 @@ let topic: Topic | null = null;
 
 /** Starts a topic about `actor` at `subject` (e.g. a tile), opened by `message`. */
 export function openTopic(actor: string, subject: string, message: string, level: SayLevel, narrated = false): void {
+  if (isHeadlessRun()) return;
   closeTopic();
   topic = { actor, subject, opening: { message, level, narrated }, parts: [] };
 }
@@ -169,7 +170,7 @@ export function sayInTopic(
   level: SayLevel,
   about: { actor: string; subject?: string }
 ): void {
-  if (topic && topic.actor === about.actor && (!about.subject || about.subject === topic.subject)) {
+  if (!isHeadlessRun() && topic && topic.actor === about.actor && (!about.subject || about.subject === topic.subject)) {
     topic.parts.push({ text: part, level });
     return;
   }
@@ -179,11 +180,12 @@ export function sayInTopic(
 
 /** The open topic's subject, when it is about `actor` -- lets a message refer to it as "it". */
 export function topicSubject(actor: string): string | null {
-  return topic && topic.actor === actor ? topic.subject : null;
+  return !isHeadlessRun() && topic && topic.actor === actor ? topic.subject : null;
 }
 
 /** Shows the open topic as one line (or its opening alone) and ends it. */
 export function closeTopic(): void {
+  if (isHeadlessRun()) return;
   const done = topic;
   topic = null;
   if (!done) return;

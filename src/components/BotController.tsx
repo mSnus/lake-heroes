@@ -1,31 +1,13 @@
 import { isLocallyDriven } from '../game/seats';
 import { useEffect } from 'react';
 import { GameState } from '../game/GameState';
-import { Player } from '../game/Player';
 import { ScreenConfig, useScreen } from '../utils/screenStore';
 import { useModal, startDiceRoll } from '../utils/diceStore';
 import { isHalted } from '../utils/haltStore';
-import { useEndTurnReady } from '../utils/endTurnStore';
 import { gameEvent } from '../utils/events';
-import { announce } from '../utils/announce';
 import { endTurn } from '../actions/endTurn';
-import { claimTile } from '../actions/claimTile';
-import { canLoot, lootTile } from '../actions/lootTile';
-import { sellTile } from '../actions/sellTile';
-import { setTileGarrison } from '../actions/garrisonTile';
-import { rollDice } from '../game/Dice';
-import {
-  getCharacterConfig,
-  shouldClaimTile,
-  shouldLootTile,
-  pickUpgradeCandidate,
-  shouldAttackCaravan,
-  shouldChallengeDragon,
-  pickGarrisonAction,
-} from '../ai/decisions';
-import { findSyndicateSaleCandidate } from '../ai/syndicate';
+import { nextBotDecision } from '../ai/botTurn';
 import { useTransitionPhase } from '../utils/transitionStore';
-import { provokeZombiesByLoot } from '../actions/zombieAmbushEncounter';
 
 // Matches the ~600ms auto-roll delay BattleScreen already uses for NPC sides.
 const BOT_ACTION_DELAY_MS = 600;
@@ -49,157 +31,42 @@ interface Props {
 
 interface BotContext {
   board: GameState;
-  player: Player;
   screen: ScreenConfig | null;
   diceActive: boolean;
   rolling: boolean;
-  endTurnReady: boolean;
   updateGameState: (gs: GameState) => void;
 }
 
-function pickGenericScreenAction(ctx: BotContext): BotAction | null {
-  const { screen, player } = ctx;
-  const buttons = screen?.buttons;
-  if (!buttons || buttons.length === 0) return null;
-
-  // Undefended tile — a single free-takeover button, no decision to make.
-  const claimUndefended = buttons.find((b) => b.action === 'claim-undefended');
-  if (claimUndefended) {
-    announce(player, 'botController.takeUndefendedTile');
-    return action(claimUndefended.onClick);
-  }
-
-  // Dragon challenge (proactive offer or random ambush) — screenType 'dragon'.
-  if (screen!.screenType === 'dragon') {
-    const fight = shouldChallengeDragon(player);
-    if (fight) announce(player, 'botController.fightTheDragon');
-    const button = buttons.find((b) => b.action === (fight ? 'fight' : 'continue'));
-    return button ? action(button.onClick) : null;
-  }
-
-  // Caravan — screenType 'caravan', buttons carry no action tag: [0]=pass, [1]=attack.
-  if (screen!.screenType === 'caravan' && buttons.length === 2) {
-    const attack = shouldAttackCaravan(player, screen!.caravanDefence ?? 0);
-    if (attack) announce(player, 'botController.attackTheCaravan');
-    return action(buttons[attack ? 1 : 0].onClick);
-  }
-
-  // Single-button "Continue"-style screens (prison, joker, dice prompts,
-  // result screens, dragon-sky/dragon-attack, portal) — no real decision, just
-  // dismissing a screen, so give it the longer close delay.
-  if (buttons.length === 1) return action(buttons[0].onClick, BOT_CLOSE_DELAY_MS);
-
-  return null;
-}
-
 function computeNextBotAction(ctx: BotContext): BotAction | null {
-  const { board, player, screen, diceActive, rolling, endTurnReady, updateGameState } = ctx;
+  const { board, screen, diceActive, rolling, updateGameState } = ctx;
+  if (rolling) return null;
 
-  // Custom content: screens self-drive (HeroHourScreen, KingsCastleModal,
-  // BattleScreen) — hand off entirely.
-  if (screen?.content) return null;
-
-  // Harvest round: the bot already traded in beginHarvestTurn -- nothing else
-  // to do but end the turn.
-  if (board.harvest) {
-    return endTurnReady ? action(() => endTurn(board, updateGameState)) : null;
+  // Combat and the human's year announcement have their own controls.
+  // Single-button notices (e.g. prison or rewards) need only acknowledgement.
+  if (screen) {
+    if (screen.content || board.harvest || screen.buttons?.length !== 1) return null;
+    return action(screen.buttons[0].onClick, BOT_CLOSE_DELAY_MS);
   }
 
-  if (screen?.buttons?.length) {
-    return pickGenericScreenAction(ctx); // unrecognized multi-button screen -> null, don't guess
-  }
-
-  if (diceActive && !rolling) {
-    return action(() => startDiceRoll());
-  }
-
-  if (diceActive && rolling) return null; // mid-animation, wait
-  if (screen) return null; // some other screen we don't recognize is up
-
-  // Claim decision — not a screen at all, TileCard's button calls claimTile().
-  // Gated on hasConsideredClaimThisTurn (not hasClaimedThisTurn) so a "decide
-  // not to claim" outcome is still recorded — otherwise, since that outcome
-  // doesn't change any state, this branch would keep matching forever and
-  // the bot would never progress to the upgrade/end-turn checks below.
-  const tile = board.activeTile;
-  if (
-    board.turnPhase === 'after-move' &&
-    tile.isOwnable &&
-    !tile.isOwned() &&
-    !player.hasConsideredClaimThisTurn
-  ) {
-    return action(() => {
-      if (getCharacterConfig(player)?.buildsSyndicates && tile.requiredFame <= player.fame) {
-        const saleCandidate = findSyndicateSaleCandidate(board, player, tile);
-        if (saleCandidate) {
-          announce(player, 'botController.sellForSyndicate', { saleName: saleCandidate.name, tileName: tile.name });
-          sellTile(board, player, saleCandidate);
-        }
-      }
-
-      player.hasConsideredClaimThisTurn = true;
-      if (shouldClaimTile(player, tile, board)) {
-        announce(player, 'botController.claimTile', { tileName: tile.name });
-        claimTile(board, updateGameState);
-      } else if (canLoot(player) && shouldLootTile(player, tile, board)) {
-        announce(player, 'botController.lootTile', { tileName: tile.name });
-        lootTile(board, player, tile, rollDice());
-        provokeZombiesByLoot(board, updateGameState);
-      }
-
-      updateGameState(board);
-    });
-  }
-
-  // Upgrade decision — up to the character's per-turn cap, scanning all owned tiles.
-  const upgradeCfg = getCharacterConfig(player);
-  if (upgradeCfg && player.upgradesThisTurn < upgradeCfg.upgrade.maxPerTurn) {
-    const candidate = pickUpgradeCandidate(board, player);
-    if (candidate) {
+  const decision = nextBotDecision(board, updateGameState);
+  switch (decision?.kind) {
+    case 'roll':
+      return diceActive ? action(startDiceRoll) : null;
+    case 'act':
+      return action(decision.run);
+    case 'end':
       return action(() => {
-        player.gold -= candidate.prices[candidate.level + 1];
-        candidate._level = candidate.level + 1;
-        player.upgradesThisTurn += 1;
-        updateGameState(board);
+        gameEvent('displayTile', {});
+        endTurn(board, updateGameState);
       });
-    }
+    default:
+      return null;
   }
-
-  // Garrison decision — top up the weakest-defended owned tile once claim/
-  // upgrade decisions for this tick are exhausted.
-  const garrisonPick = pickGarrisonAction(board, player);
-  if (garrisonPick) {
-    return action(() => {
-      announce(player, 'botController.garrisonTile', { amount: garrisonPick.amount, tileName: garrisonPick.tile.name });
-      setTileGarrison(
-        board,
-        player,
-        garrisonPick.tile,
-        garrisonPick.tile.garrisonMilitia + garrisonPick.amount
-      );
-      player.garrisonSpentThisTurn = (player.garrisonSpentThisTurn ?? 0) + garrisonPick.amount;
-      updateGameState(board);
-    });
-  }
-
-  if (endTurnReady) {
-    return action(() => {
-      // Matches ShieldColumn/ActionBar's human end-turn path: clears any
-      // tile a human inspector had pinned and resets the phase, otherwise
-      // the bot's last-viewed tile sticks around into the next turn.
-      gameEvent('setPhase', 'before-move');
-      gameEvent('displayTile', {});
-      endTurn(board, updateGameState);
-    });
-  }
-
-  return null;
 }
 
 export function BotController({ gameState, updateGameState }: Props) {
   const screen = useScreen();
   const { active: diceActive, rolling } = useModal();
-  const endTurnReady = useEndTurnReady();
   const transitionPhase = useTransitionPhase();
 
   useEffect(() => {
@@ -207,18 +74,22 @@ export function BotController({ gameState, updateGameState }: Props) {
     // isLocallyDriven: online, exactly one client drives each bot (the host),
     // or every connected player would run the same bot turn independently.
     // Offline it is always true, so this is unchanged for a local game.
-    if (!gameState || !player?.isComputer || !isLocallyDriven(player, gameState)) return;
+    if (
+      !gameState ||
+      gameState.gameOver ||
+      !player?.isComputer ||
+      !isLocallyDriven(player, gameState)
+    )
+      return;
 
     // A screen still behind the black transition would be dismissed before anyone saw it.
     if (transitionPhase !== 'idle') return;
 
     const nextAction = computeNextBotAction({
       board: gameState,
-      player,
       screen,
       diceActive,
       rolling,
-      endTurnReady,
       updateGameState,
     });
     if (!nextAction) return;
@@ -226,11 +97,11 @@ export function BotController({ gameState, updateGameState }: Props) {
     // Re-checked inside the timer, not just here: the game can be torn down
     // during the delay, and this action captures the board it was planned for.
     const t = setTimeout(() => {
-      if (isHalted()) return;
+      if (isHalted() || gameState.gameOver || gameState.activePlayer !== player) return;
       nextAction.run();
     }, nextAction.delayMs);
     return () => clearTimeout(t);
-  }, [gameState, screen, diceActive, rolling, endTurnReady, transitionPhase, updateGameState]);
+  }, [gameState, screen, diceActive, rolling, transitionPhase, updateGameState]);
 
   return null;
 }

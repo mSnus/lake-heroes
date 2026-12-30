@@ -1,12 +1,9 @@
 import type { JokerEvent } from '../actions/joker';
-import type { CaravanPrize } from '../game/caravanPrize';
 import { useSyncExternalStore } from 'react';
 import React from 'react';
-import { setEndTurn } from './endTurnStore';
-import { showDice, startDiceRoll } from './diceStore';
+import { startDiceRoll } from './diceStore';
 import { isHeadlessRun } from './headlessStore';
 import { playFogTransition } from './transitionStore';
-import { removeFromStorage } from './storage';
 import { Tile } from '../game/Tile';
 import { t } from '../i18n';
 import { escapeHtml, playerSpanHtml } from './html';
@@ -16,26 +13,6 @@ export interface ScreenButton {
   action?: string;
   onClick: () => void;
   disabled?: boolean;
-}
-
-export interface SavedScreen {
-  type: string;
-  message?: string;
-  htmlMessage?: string;
-  title?: string;
-  jokerEvent?: JokerEvent;
-  caravanDefence?: number;
-  caravanDefenceRiders?: number;
-  caravanPrize?: CaravanPrize;
-  // Battle-resume identifiers only — enough to reconstruct who's fighting
-  // whom and over what, not the fight's in-progress state. A restored
-  // battle always restarts fresh from turn 0.
-  tileIndex?: number;
-  defenderId?: number;
-  battlefieldUnits?: number;
-  ambushAttackerUnits?: number;
-  ambushAttackerRiders?: number;
-  hordeUnits?: number;
 }
 
 export interface ScreenConfig {
@@ -73,21 +50,8 @@ export interface ScreenConfig {
   };
   message?: string;
   htmlMessage?: string;
-  caravanDefence?: number;
-  caravanDefenceRiders?: number;
-  caravanPrize?: CaravanPrize;
   buttons?: ScreenButton[];
   content?: React.ReactNode;
-  doNotPersist?: boolean;
-  // Mirrors the same fields on SavedScreen — set alongside `content` for a
-  // battle screen so a reload can reconstruct it (see App.tsx's save
-  // effect and restore switch).
-  tileIndex?: number;
-  defenderId?: number;
-  battlefieldUnits?: number;
-  ambushAttackerUnits?: number;
-  ambushAttackerRiders?: number;
-  hordeUnits?: number;
 }
 
 let state: ScreenConfig | null = null;
@@ -129,19 +93,9 @@ export function showScreenWithFog(config: ScreenConfig): void {
   playFogTransition(() => showScreen(config));
 }
 
-export function markScreenResolved(): void {
-  if (isHeadlessRun()) return;
-  if (state) {
-    state = { ...state, doNotPersist: true };
-    removeFromStorage('game-screen');
-    emit();
-  }
-}
-
 export function clearScreen(): void {
   if (isHeadlessRun()) return;
   state = null;
-  removeFromStorage('game-screen');
   emit();
   document.body.classList.remove('screen-open');
 }
@@ -158,15 +112,13 @@ export function showPrisonScreen(message: string): void {
         action: 'end-turn',
         onClick: () => {
           clearScreen();
-          setEndTurn();
         },
       },
     ],
   });
 }
 
-export function showTreasureScreen(title: string, handler: (roll: number) => void): void {
-  showDice(handler);
+export function showTreasureScreen(title: string): void {
   showScreen({
     screenType: 'treasure',
     background: 'assets/screens/treasure.jpg',
@@ -175,8 +127,7 @@ export function showTreasureScreen(title: string, handler: (roll: number) => voi
   });
 }
 
-export function showTavernScreen(title: string, handler: (roll: number) => void): void {
-  showDice(handler);
+export function showTavernScreen(title: string): void {
   showScreen({
     screenType: 'tavern',
     background: 'assets/screens/tavern.jpg',
@@ -187,8 +138,7 @@ export function showTavernScreen(title: string, handler: (roll: number) => void)
   });
 }
 
-export function showSphynxScreen(handler: (roll: number) => void): void {
-  showDice(handler);
+export function showSphynxScreen(): void {
   showScreen({
     screenType: 'sphynx',
     background: 'assets/screens/sphynx.jpg',

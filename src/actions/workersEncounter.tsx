@@ -1,9 +1,10 @@
 import React from 'react';
+import { waitFor, UpdateBoard } from '../game/turn';
+import { afterEncounter } from './fight';
 import { GameState } from '../game/GameState';
 import { showScreenWithFog, clearScreen } from '../utils/screenStore';
 import { isHeadlessRun } from '../utils/headlessStore';
 import { currentYear } from '../game/year';
-import { resetEndTurn } from '../utils/endTurnStore';
 import { planArmyPurchase } from '../ai/botPlans';
 import { buyUnits } from './buyUnits';
 import { sellUnits } from './sellUnits';
@@ -80,8 +81,19 @@ export function startWorkersEncounter(
   player.workersEncounters = (player.workersEncounters ?? 0) + 1;
   updateGameState(board);
 
-  if (Math.random() < TRADING_FAIR_CHANCE) {
-    const demandResource: Resource = Math.random() < 0.5 ? 'food' : 'arms';
+  const demand =
+    Math.random() < TRADING_FAIR_CHANCE ? (Math.random() < 0.5 ? 'food' : 'arms') : undefined;
+  return offerWorkers(board, updateGameState, onContinue, demand);
+}
+
+export function offerWorkers(
+  board: GameState,
+  updateGameState: UpdateBoard,
+  onContinue: () => void,
+  demandResource?: Resource
+): boolean {
+  const player = board.activePlayer;
+  if (demandResource) {
     const visit = t('travelingTraders.narrateVisit', { playerName: player.name });
 
     // Bots already hire every turn through their own regular budget (planTurnHire),
@@ -92,6 +104,12 @@ export function startWorkersEncounter(
       return true;
     }
 
+    waitFor(
+      board,
+      updateGameState,
+      { kind: 'trade', demand: demandResource },
+      afterEncounter(board)
+    );
     narrate(visit);
     showScreenWithFog({
       screenType: 'traveling-traders',
@@ -112,26 +130,33 @@ export function startWorkersEncounter(
   }
 
   const visit = t('workersEncounter.narrateVisit', { playerName: player.name });
-  const moveOn = () => {
-    // Hiring marks the turn as ready to end, but the move is still to come.
-    resetEndTurn();
-    onContinue();
-  };
-
   if (player.isComputer || isHeadlessRun()) {
     say(visit, 'info');
-    const steps = planArmyPurchase(player, { militiaPrice: freeFolkMilitiaPrice(), riderPrice: freeFolkRiderPrice() });
+    const steps = planArmyPurchase(player, {
+      militiaPrice: freeFolkMilitiaPrice(),
+      riderPrice: freeFolkRiderPrice(),
+    });
     if (steps.length > 0) announce(player, 'botController.hireWorkers');
     for (const step of steps) {
       if (step.kind === 'sell') sellUnits(board, step.count, updateGameState, step.tier);
-      else if (step.kind === 'upgrade') upgradeSquad(board, step.count, updateGameState, freeFolkUpgradePrice());
-      else buyUnits(board, step.count, updateGameState, step.tier, step.tier === 'riders' ? freeFolkRiderPrice() : freeFolkMilitiaPrice(), true);
+      else if (step.kind === 'upgrade')
+        upgradeSquad(board, step.count, updateGameState, freeFolkUpgradePrice());
+      else
+        buyUnits(
+          board,
+          step.count,
+          updateGameState,
+          step.tier,
+          step.tier === 'riders' ? freeFolkRiderPrice() : freeFolkMilitiaPrice(),
+          true
+        );
     }
 
-    moveOn();
+    onContinue();
     return true;
   }
 
+  waitFor(board, updateGameState, { kind: 'recruit', market: 'workers' }, afterEncounter(board));
   narrate(visit);
   showScreenWithFog({
     screenType: 'workers',
@@ -140,7 +165,14 @@ export function startWorkersEncounter(
     content: React.createElement(WorkersModal, {
       gameState: board,
       onBuy: (amount, tier) => {
-        buyUnits(board, amount, updateGameState, tier, tier === 'riders' ? freeFolkRiderPrice() : freeFolkMilitiaPrice(), true);
+        buyUnits(
+          board,
+          amount,
+          updateGameState,
+          tier,
+          tier === 'riders' ? freeFolkRiderPrice() : freeFolkMilitiaPrice(),
+          true
+        );
       },
       onSell: (tier, amount) => {
         sellUnits(board, amount, updateGameState, tier);
@@ -150,7 +182,7 @@ export function startWorkersEncounter(
       },
       onSkip: () => {
         clearScreen();
-        moveOn();
+        onContinue();
       },
     }),
   });

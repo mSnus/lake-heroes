@@ -1,5 +1,5 @@
 import { hireMax } from '../../game/resources';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { GameState } from '../../game/GameState';
 import '../../styles/modal.css';
 import GameModal from './GameModal';
@@ -14,7 +14,6 @@ import { Fame } from '../snippets/Fame';
 import { formatArmy } from '../../utils/formatArmy';
 import { useT } from '../../i18n';
 import { tJsx } from '../../i18n/tJsx';
-import { planArmyPurchase } from '../../ai/botPlans';
 
 interface StablesModalProps {
   gameState: GameState;
@@ -70,21 +69,6 @@ const StablesModal: React.FC<StablesModalProps> = ({
   const footerLabel = isHiring
     ? t('squadHirePanel.hireButton', { army: formatArmy(0, pendingRiders) })
     : t('stables.leave');
-
-  useEffect(() => {
-    if (!player.isComputer) return;
-    const plan = planArmyPurchase(player, { militiaPrice, riderPrice }, { ridersOnly: true });
-    const timer = setTimeout(() => {
-      for (const step of plan) {
-        if (step.kind === 'sell') onSell(step.tier, step.count);
-        else if (step.kind === 'upgrade') onUpgrade(step.count);
-        else onBuy(step.count, step.tier);
-      }
-
-      onSkip();
-    }, 600);
-    return () => clearTimeout(timer);
-  }, []);
 
   return (
     <GameModal

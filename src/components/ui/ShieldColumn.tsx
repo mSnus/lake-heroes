@@ -4,8 +4,8 @@ import { GameState } from '../../game/GameState';
 import { endTurn } from '../../actions/endTurn';
 import { gameEvent } from '../../utils/events';
 import { useModal, startDiceRoll } from '../../utils/diceStore';
-import { useEndTurnReady } from '../../utils/endTurnStore';
-import { showScreen } from '../../utils/screenStore';
+import { canEnd } from '../../game/turn';
+import { showScreen, useScreen } from '../../utils/screenStore';
 import { useShakeToRoll } from '../../utils/useShakeToRoll';
 import HelpScreen from '../screens/HelpScreen';
 import CheatScreen from '../godmode/CheatScreen';
@@ -40,8 +40,9 @@ export const ShieldColumn: React.FC<ShieldColumnProps> = ({
   updateGameState,
 }) => {
   const { active: diceActive, rolling } = useModal();
-  const endTurnReady = useEndTurnReady();
-  const canEndTurn = endTurnReady && !diceActive;
+  const endTurnReady = !!gameState && canEnd(gameState.turn);
+  const screen = useScreen();
+  const canEndTurn = endTurnReady && !diceActive && !screen;
   // Covers a remote human's turn as well as a bot's -- both mean "this
   // browser offers no roll/end-turn controls". Offline this is !isComputer.
   const isBotTurn = !isLocalHuman(gameState.activePlayer);
@@ -135,7 +136,6 @@ export const ShieldColumn: React.FC<ShieldColumnProps> = ({
 
   function handleEndTurn() {
     if (!canEndTurn) return;
-    gameEvent('setPhase', 'before-move');
     gameEvent('displayTile', {});
     document.querySelector('.side-pane')?.scrollTo({ top: 0, behavior: 'smooth' });
     endTurn(gameState, updateGameState);
@@ -212,7 +212,7 @@ export const ShieldColumn: React.FC<ShieldColumnProps> = ({
                 <button
                   onClick={() => {
                     closeMenu();
-                    showScreen({ content: <SaveSlotsScreen />, doNotPersist: true });
+                    showScreen({ content: <SaveSlotsScreen /> });
                   }}
                   className="shield-button"
                 >
@@ -239,7 +239,6 @@ export const ShieldColumn: React.FC<ShieldColumnProps> = ({
                       closeMenu();
                       showScreen({
                         content: <ShareCodesScreen gameState={gameState} />,
-                        doNotPersist: true,
                       });
                     }}
                     className="shield-button"

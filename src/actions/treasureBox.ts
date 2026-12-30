@@ -3,7 +3,7 @@ import { say, narrate } from '../utils/say';
 import { TREASURE_BOX_MULTIPLIER } from '../game/constants';
 import { currentYear } from '../game/year';
 import { showScreen, clearScreen } from '../utils/screenStore';
-import { setEndTurn } from '../utils/endTurnStore';
+import { markReady } from '../game/turn';
 import { grantArtifact, pickRandomUnownedArtifact } from '../game/artifacts';
 import { recordStatEvent } from '../game/statistics';
 import { t } from '../i18n';
@@ -56,8 +56,16 @@ export function handleTreasureBox(
     grantArtifact(player, foundArtifact);
 
     updateGameState(board);
-    say(t('treasureBox.foundArtifact', { playerName: player.name, size: sizeLabel, artifactName: foundArtifact.name }), 'success');
+    say(
+      t('treasureBox.foundArtifact', {
+        playerName: player.name,
+        size: sizeLabel,
+        artifactName: foundArtifact.name,
+      }),
+      'success'
+    );
 
+    markReady(board, updateGameState);
     showScreen({
       screenType: 'treasure-result',
       background: 'assets/screens/treasure.jpg',
@@ -75,7 +83,7 @@ export function handleTreasureBox(
           action: 'end-turn',
           onClick: () => {
             clearScreen();
-            setEndTurn();
+            markReady(board, updateGameState);
           },
         },
       ],
@@ -91,20 +99,26 @@ export function handleTreasureBox(
   // the same as the leader's at any given moment.
   const years = currentYear(board);
   const yearMultiplier =
-    years >= 12
-      ? MULTIPLIER_YEARS_12
-      : years >= 6
-        ? MULTIPLIER_YEARS_6
-        : MULTIPLIER_YEARS_START;
+    years >= 12 ? MULTIPLIER_YEARS_12 : years >= 6 ? MULTIPLIER_YEARS_6 : MULTIPLIER_YEARS_START;
 
   const sizeMultiplier = TREASURE_SIZE_MULTIPLIERS[size];
-  const goldReward = roundGold(effectiveRoll * TREASURE_BOX_MULTIPLIER * yearMultiplier * sizeMultiplier);
+  const goldReward = roundGold(
+    effectiveRoll * TREASURE_BOX_MULTIPLIER * yearMultiplier * sizeMultiplier
+  );
 
   player.gold += goldReward;
 
   updateGameState(board);
-  narrate(t('treasureBox.foundGold', { playerName: player.name, size: sizeLabel, roll: effectiveRoll, gold: goldReward }));
+  narrate(
+    t('treasureBox.foundGold', {
+      playerName: player.name,
+      size: sizeLabel,
+      roll: effectiveRoll,
+      gold: goldReward,
+    })
+  );
 
+  markReady(board, updateGameState);
   showScreen({
     screenType: 'treasure-result',
     background: 'assets/screens/treasure.jpg',
@@ -121,7 +135,7 @@ export function handleTreasureBox(
         action: 'end-turn',
         onClick: () => {
           clearScreen();
-          setEndTurn();
+          markReady(board, updateGameState);
         },
       },
     ],

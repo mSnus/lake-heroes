@@ -4,7 +4,6 @@ import { Player } from '../../game/Player';
 import { buildBoardFromTemplates } from '../../game/TileSet';
 import tilesData from '../../settings/tiles.json';
 import { TileJSON } from '../../game/Tile';
-import { gameStart } from '../../actions/gameStart';
 import { runHeadlessGame, HeadlessStopReason } from '../../game/economy/headlessDriver';
 import { getOverrides, setHeadlessOverrides } from '../../utils/overridesStore';
 import { playerScore } from '../../game/score';
@@ -194,7 +193,6 @@ const EconomySimScreen: React.FC = () => {
       const board = Object.assign(new GameState(tiles, players), { map, links });
       board.playerOrder = players.map((_, i) => i);
       board.activePlayerIndex = 0;
-      gameStart(board, () => {});
 
       const rows: CircleRow[] = [];
       let lastCircle = 0;

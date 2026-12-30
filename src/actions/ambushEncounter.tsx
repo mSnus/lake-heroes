@@ -1,9 +1,14 @@
 import { GameState } from '../game/GameState';
 import { showScreenWithFog } from '../utils/screenStore';
-import { showBattleScreen } from '../game/battleGrid/battleResolution';
+import { prepareFight } from './fight';
 import { isHeadlessRun } from '../utils/headlessStore';
 import { formatArmy, HORDE_EMOJI } from '../utils/formatArmy';
-import { KNIGHT_FAME, KARMA_HOSTILE_ENCOUNTER_MULTIPLIER, KARMA_BLESSED_HOSTILE_MULTIPLIER, UPRISING_ENCOUNTER_MULT } from '../game/constants';
+import {
+  KNIGHT_FAME,
+  KARMA_HOSTILE_ENCOUNTER_MULTIPLIER,
+  KARMA_BLESSED_HOSTILE_MULTIPLIER,
+  UPRISING_ENCOUNTER_MULT,
+} from '../game/constants';
 import { isCursed, isBlessed } from '../utils/karma';
 import { currentYear, eventInForce } from '../game/yearCore';
 import { t } from '../i18n';
@@ -24,7 +29,11 @@ export function drawsAmbush(board: GameState): boolean {
   const encounterChance =
     (1 / 14) *
     (eventInForce(board, 'bandits') ? UPRISING_ENCOUNTER_MULT : 1) *
-    (isCursed(player) ? KARMA_HOSTILE_ENCOUNTER_MULTIPLIER : isBlessed(player) ? KARMA_BLESSED_HOSTILE_MULTIPLIER : 1);
+    (isCursed(player)
+      ? KARMA_HOSTILE_ENCOUNTER_MULTIPLIER
+      : isBlessed(player)
+        ? KARMA_BLESSED_HOSTILE_MULTIPLIER
+        : 1);
   return Math.random() < encounterChance;
 }
 
@@ -42,27 +51,18 @@ export function startAmbushEncounter(
   // mounted bandits.
   const scale = () => 0.5 + Math.random() * 0.2;
   const attackerRiders = Math.round(scale() * player.riders);
-  const attackerMilitia = Math.max(attackerRiders > 0 ? 0 : 1, Math.round(scale() * player.militia));
+  const attackerMilitia = Math.max(
+    attackerRiders > 0 ? 0 : 1,
+    Math.round(scale() * player.militia)
+  );
   const attackerUnits = attackerMilitia + attackerRiders;
 
-  const startBattle = () => {
-    showBattleScreen(
-      {
-        mode: 'ambush',
-        attacker: player,
-        ambushAttackerUnits: attackerUnits,
-        ambushAttackerRiders: attackerRiders,
-        gameState: board,
-        updateGameState,
-        onClose: onContinue,
-      },
-      {
-        screenType: 'ambush-battle',
-        ambushAttackerUnits: attackerUnits,
-        ambushAttackerRiders: attackerRiders,
-      }
-    );
-  };
+  const startBattle = prepareFight(
+    board,
+    updateGameState,
+    { kind: 'ambush', enemy: 'brigands', units: attackerUnits, riders: attackerRiders },
+    onContinue
+  );
 
   // No decision here -- an ambush always has to be fought, so there's
   // nothing for a bot or a headless run to do but go straight to the battle.

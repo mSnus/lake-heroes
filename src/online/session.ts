@@ -1,5 +1,4 @@
 import { GameState } from '../game/GameState';
-import { SavedGameState } from '../game/TileSet';
 import { rehydrateGameState } from '../game/rehydrate';
 import { say, sayLocal } from '../utils/say';
 import { createGame, fetchState, SeatCode } from './api';
@@ -78,6 +77,14 @@ export async function joinGame(codes: string[]): Promise<GameState | null> {
     return null;
   }
 
+  let board: GameState;
+  try {
+    board = rehydrateGameState(parsed.raw);
+  } catch {
+    sayLocal('This game contains an invalid or unsupported turn.', 'error');
+    return null;
+  }
+
   const players = (parsed.raw.players ?? []) as { name?: string; color?: string }[];
   const seats = results.map((r) => r.playerIndex);
   // A code from some other game would otherwise seat a stranger here. The seat
@@ -111,7 +118,6 @@ export async function joinGame(codes: string[]): Promise<GameState | null> {
   resetRemoteMove();
   setCursor(first.lastEvent ?? 0);
 
-  const board = rehydrateGameState(parsed.raw as SavedGameState);
   updateOnline({ sync: 'ready' });
   return board;
 }
