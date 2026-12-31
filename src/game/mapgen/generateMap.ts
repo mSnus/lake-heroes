@@ -19,10 +19,13 @@ export const MAP_COLS = 11;
 export const MAP_ROWS = 8;
 // A 2-player game gets a narrower map and fewer tiles, for a faster pace.
 export const TWO_PLAYER_MAP_COLS = MAP_COLS - 2;
-const ROAD_SHARE = 0.65;
+const ROAD_SHARE = 0.535;
+// Road cells kept free for each side road still to be carved.
+const SIDE_ROAD_RESERVE = 2;
 const MIN_SIDE_ROAD_GAP = 3;
 // Each side road adds one fork (a 3-exit cell with a choice of way).
 export const MAX_FORKS = 3;
+const MIN_FORKS = 2;
 // No fork in the first this many steps after the castle (no quick way back to it).
 export const CASTLE_CLEAR_STEPS = 3;
 // The shortest lap must be at least this share of the longest one.
@@ -228,7 +231,7 @@ class Builder {
 }
 
 function tryGenerate(cols: number, rows: number): GeneratedMap | null {
-  const baseLen = Math.round((40 * (cols + rows)) / (MAP_COLS + MAP_ROWS));
+  const baseLen = Math.round((36 * (cols + rows)) / (MAP_COLS + MAP_ROWS));
   const outline = blobOutline(cols, rows, baseLen + randInt(6));
   if (!outline) return null;
   const loop = cutCorners(outline);
@@ -257,7 +260,8 @@ function tryGenerate(cols: number, rows: number): GeneratedMap | null {
     const startIdx = plain[randInt(plain.length)];
     const road = b.carveSideRoad({ x: startIdx % cols, y: Math.floor(startIdx / cols) });
     if (!road) continue;
-    if (b.roadCount() + road.length - 2 > target + 4) continue;
+    const reserve = SIDE_ROAD_RESERVE * (MAX_FORKS - 1 - sideRoads);
+    if (b.roadCount() + road.length - 2 > target + 1 - reserve) continue;
 
     const r0 = b.rank.get(b.idx(road[0]))!;
     const r1 = b.rank.get(b.idx(road[road.length - 1]))!;
@@ -268,7 +272,7 @@ function tryGenerate(cols: number, rows: number): GeneratedMap | null {
     for (let k = 1; k < road.length - 1; k++) b.rank.set(b.idx(road[k]), r0 + ((r1 - r0) * k) / (road.length - 1));
   }
 
-  if (b.roadCount() < target - 6) return null;
+  if (b.roadCount() < target - 1 || sideRoads < MIN_FORKS) return null;
 
   const order = Array.from(b.rank.keys()).sort((p, q) => b.rank.get(p)! - b.rank.get(q)!);
   const slotOf = new Map(order.map((cellIdx, slot) => [cellIdx, slot]));
@@ -287,7 +291,7 @@ function tryGenerate(cols: number, rows: number): GeneratedMap | null {
 }
 
 export function generateMap(cols = MAP_COLS, rows = MAP_ROWS): GeneratedMap {
-  for (let attempt = 0; attempt < 200; attempt++) {
+  for (let attempt = 0; attempt < 1000; attempt++) {
     const result = tryGenerate(cols, rows);
     if (result && validateMap(result).length === 0) return result;
   }
